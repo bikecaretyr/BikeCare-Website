@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { useErrorToast } from '@/shared/hooks/useErrorToast'
 import { useShelves } from '../queries'
 
 interface ShelfFieldProps {
@@ -10,7 +11,8 @@ interface ShelfFieldProps {
 /** Offers the branch's shelves; a name not among them joins the list when the part is saved */
 export function ShelfField({ branchId, value, onChange }: ShelfFieldProps) {
   const id = useId()
-  const { data: shelves } = useShelves(branchId)
+  const { data: shelves, error } = useShelves(branchId)
+  useErrorToast(error)
   const typed = value.trim().replace(/\s+/g, ' ')
   const isNew = !!typed && !!shelves && !shelves.some(shelf => shelf.name === typed)
 

@@ -4,7 +4,7 @@ import { useSave } from '@/shared/api/useSave'
 import type { PaymentMode, Sale } from '@/shared/types'
 import { Field, FormActions, Spinner } from '@/shared/ui'
 import { returnSaleItems, type ReturnInput } from '../api'
-import { estimateReturn, lineKey } from '../refund'
+import { estimateReturn, lineKey } from '@/shared/utils/money'
 import { ReturnEstimate } from './ReturnEstimate'
 import { ReturnLines } from './ReturnLines'
 

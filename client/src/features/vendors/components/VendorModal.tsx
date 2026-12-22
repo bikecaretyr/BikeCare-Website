@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useAccess } from '@/features/auth'
 import { useBranches } from '@/features/branches'
+import { useErrorToast } from '@/shared/hooks/useErrorToast'
 import { useSave } from '@/shared/api/useSave'
 import { Field, FormActions, FormGrid, Modal, Spinner, toast } from '@/shared/ui'
 import type { Vendor } from '@/shared/types'
@@ -8,7 +9,8 @@ import { createVendor, updateVendor } from '../api'
 
 export function VendorModal({ vendor, onClose }: { vendor?: Vendor; onClose: () => void }) {
   const { isGlobal } = useAccess()
-  const { data: branches = [] } = useBranches()
+  const { data: branches = [], error } = useBranches()
+  useErrorToast(error)
   const [form, setForm] = useState({
     name: vendor?.name ?? '',
     phone: vendor?.phone ?? '',
