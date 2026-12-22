@@ -97,6 +97,12 @@ test('refresh stops working for a deactivated user', async () => {
   assert.match(res.cookie, /bms_refresh=;/);
 });
 
+// The website keeps a session unless the answer is 401 or 403, so a bad token must not look like a server fault
+test('a refresh token that cannot be read is refused with 401', async () => {
+  const res = await post('refresh', {}, 'bms_refresh=not-a-token');
+  assert.equal(res.status, 401);
+});
+
 test('logout ends the refresh session', async () => {
   const session = await signIn(t.admin);
   assert.equal((await post('logout', {}, session)).status, 200);
