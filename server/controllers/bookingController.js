@@ -7,6 +7,7 @@ const { sendEmail, emailTemplates } = require('../utils/email');
 const audit = require('../utils/audit');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { scopedBranch, assertBranch } = require('../utils/branch');
+const { actorId } = require('../utils/actor');
 
 // ── Public: Create Booking ────────────────────────────────
 exports.createBooking = asyncHandler(async (req, res) => {
@@ -81,7 +82,7 @@ exports.updateBooking = asyncHandler(async (req, res) => {
   booking.status = status || booking.status;
   booking.adminNote = adminNote || booking.adminNote;
   if (status === 'Confirmed') {
-    booking.confirmedBy = req.user.id;
+    booking.confirmedBy = actorId(req);
     booking.confirmedAt = new Date();
   }
   await booking.save();
@@ -107,7 +108,7 @@ exports.convertToJobCard = asyncHandler(async (req, res) => {
     mechanic: req.body.mechanic || 'Unassigned',
     serviceMode: req.body.serviceMode || 'General Service',
     complaint: booking.serviceNote,
-    createdBy: req.user.role === 'superadmin' ? null : req.user.id,
+    createdBy: actorId(req),
   });
 
   booking.convertedToJobCard = job._id;

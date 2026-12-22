@@ -93,6 +93,8 @@ exports.getMe = asyncHandler(async (req, res) => {
 
 // ── Change Password ─────────────────────────────────────
 exports.changePassword = asyncHandler(async (req, res) => {
+  if (req.user.role === 'superadmin')
+    throw new AppError('The superadmin password is set in the server environment.', 400);
   const { currentPassword, newPassword } = req.body;
   if (!currentPassword || !newPassword) throw new AppError('Both fields required.', 400);
   if (newPassword.length < 8) throw new AppError('New password must be at least 8 characters.', 400);

@@ -6,6 +6,7 @@ const audit = require('../utils/audit');
 const { notifyAdmins } = require('../utils/notification');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { ownBranch, scopedBranch, assertBranch } = require('../utils/branch');
+const { actorId } = require('../utils/actor');
 
 // Spare parts must come from the job's own branch. Checked before any stock moves.
 const assertPartsInBranch = async (items, branchId) => {
@@ -45,7 +46,7 @@ exports.createJobCard = asyncHandler(async (req, res) => {
 
       // Deduct stock from the specific batch
       batch.stock -= qty;
-      part.lastModifiedBy = req.user.id;
+      part.lastModifiedBy = actorId(req);
       await part.save(); // pre-save recalculates totalStock
 
       resolvedSpares.push({
@@ -60,11 +61,10 @@ exports.createJobCard = asyncHandler(async (req, res) => {
     }
   }
 
-  const createdByValue = req.user.role === 'superadmin' ? null : req.user.id;
   const jobData = {
     ...req.body,
     branch: branchId,
-    createdBy: createdByValue,
+    createdBy: actorId(req),
     sparesUsed: resolvedSpares,
     // sparesCost is recalculated by the pre-save hook from resolvedSpares
   };
@@ -216,12 +216,12 @@ exports.updateJob = asyncHandler(async (req, res) => {
           throw new AppError(`Not enough stock for ${part.partName}. Available: ${batch.stock}.`, 400);
         }
         batch.stock -= delta;
-        part.lastModifiedBy = req.user.id;
+        part.lastModifiedBy = actorId(req);
         await part.save();
       } else if (delta < 0) {
         // Qty decreased — restore stock difference
         batch.stock += Math.abs(delta);
-        part.lastModifiedBy = req.user.id;
+        part.lastModifiedBy = actorId(req);
         await part.save();
       }
 
@@ -256,7 +256,7 @@ exports.updateJob = asyncHandler(async (req, res) => {
         const batch = part.vendorBatches.id(spare.vendorBatchId);
         if (batch && batch.isActive) {
           batch.stock += Number(spare.qty) || 0;
-          part.lastModifiedBy = req.user.id;
+          part.lastModifiedBy = actorId(req);
           await part.save();
         }
       }
@@ -265,7 +265,7 @@ exports.updateJob = asyncHandler(async (req, res) => {
     job.sparesUsed = merged;
   }
 
-  job.lastModifiedBy = req.user.id;
+  job.lastModifiedBy = actorId(req);
   await job.save();
 
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'UPDATE_JOB', targetModel: 'JobCard', targetId: job._id, req });
@@ -305,7 +305,7 @@ exports.addJobSpares = asyncHandler(async (req, res) => {
     }
 
     batch.stock -= qty;
-    part.lastModifiedBy = req.user.id;
+    part.lastModifiedBy = actorId(req);
     await part.save();
 
     additions.push({
@@ -336,7 +336,7 @@ exports.addJobSpares = asyncHandler(async (req, res) => {
   }
 
   job.sparesUsed = merged;
-  job.lastModifiedBy = req.user.id;
+  job.lastModifiedBy = actorId(req);
   await job.save();
 
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'ADD_JOB_SPARES', targetModel: 'JobCard', targetId: job._id, req });
@@ -406,10 +406,10 @@ exports.addPayment = asyncHandler(async (req, res) => {
     amount,
     mode,
     note: note || 'Credit balance collected',
-    receivedBy: req.user.id,
+    receivedBy: actorId(req),
   });
 
-  job.lastModifiedBy = req.user.id;
+  job.lastModifiedBy = actorId(req);
   await job.save();
 
   await audit({

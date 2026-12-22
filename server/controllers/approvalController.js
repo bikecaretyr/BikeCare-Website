@@ -5,6 +5,7 @@ const { notify } = require('../utils/notification');
 const audit = require('../utils/audit');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { assertBranch } = require('../utils/branch');
+const { actorId } = require('../utils/actor');
 
 exports.getRequests = asyncHandler(async (req, res) => {
   const filter = {};
@@ -51,7 +52,7 @@ exports.reviewRequest = asyncHandler(async (req, res) => {
   if (request.status !== 'Pending') throw new AppError('Request already reviewed.', 409);
 
   request.status = action === 'approve' ? 'Approved' : 'Rejected';
-  request.reviewedBy = req.user.id;
+  request.reviewedBy = actorId(req);
   request.reviewedAt = new Date();
   request.reviewNote = note || '';
   await request.save();
@@ -62,7 +63,7 @@ exports.reviewRequest = asyncHandler(async (req, res) => {
       const allowed = ['status', 'actualDelivery', 'expectedDelivery', 'mechanic', 'engineOil', 'sparesUsed', 'workDone', 'labourCharge', 'waterWash', 'sparesCost', 'discount', 'paymentMode', 'paymentStatus'];
       const update = {};
       allowed.forEach(f => { if (request.requestedData[f] !== undefined) update[f] = request.requestedData[f]; });
-      update.lastModifiedBy = req.user.id;
+      update.lastModifiedBy = actorId(req);
       await JobCard.findByIdAndUpdate(request.targetId, update);
     }
     if (request.type === 'job_delete') {
@@ -72,7 +73,7 @@ exports.reviewRequest = asyncHandler(async (req, res) => {
       const allowed = ['partName', 'brand', 'unitPrice', 'stock', 'minStock'];
       const update = {};
       allowed.forEach(f => { if (request.requestedData[f] !== undefined) update[f] = request.requestedData[f]; });
-      update.lastModifiedBy = req.user.id;
+      update.lastModifiedBy = actorId(req);
       await Part.findByIdAndUpdate(request.targetId, update);
     }
     if (request.type === 'part_delete') {
@@ -104,6 +105,7 @@ exports.reviewRequest = asyncHandler(async (req, res) => {
 
 // Employee: fetch only their own requests
 exports.getMyRequests = asyncHandler(async (req, res) => {
+  if (req.user.role === 'superadmin') return res.json({ success: true, count: 0, requests: [] });
   const filter = { requestedBy: req.user.id };
   if (req.query.status) filter.status = req.query.status;
   const requests = await ApprovalRequest.find(filter)

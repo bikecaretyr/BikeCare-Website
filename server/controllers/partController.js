@@ -8,6 +8,7 @@ const audit = require('../utils/audit');
 const { notifyAdmins } = require('../utils/notification');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { isGlobal, ownBranch, scopedBranch, assertBranch } = require('../utils/branch');
+const { actorId } = require('../utils/actor');
 
 // Vendors with no branches are shared; otherwise the user's branch must be listed
 const assertVendorVisible = (req, vendor) => {
@@ -101,7 +102,7 @@ exports.createPart = asyncHandler(async (req, res) => {
     brand: req.body.brand,
     branch: branchId,
     minStock: req.body.minStock,
-    createdBy: req.user.id,
+    createdBy: actorId(req),
     vendorBatches: [],
     totalStock: 0,
   });
@@ -136,7 +137,7 @@ exports.recordPurchase = asyncHandler(async (req, res) => {
     isActive: true,
   });
   part.lastRestockedAt = new Date();
-  part.lastModifiedBy = req.user.id;
+  part.lastModifiedBy = actorId(req);
   await part.save();
 
   const newBatch = part.vendorBatches[part.vendorBatches.length - 1];
@@ -147,7 +148,6 @@ exports.recordPurchase = asyncHandler(async (req, res) => {
     paymentDueDate.setDate(paymentDueDate.getDate() + vendor.paymentDueDays);
   }
 
-  const createdByValue = req.user.role === 'superadmin' ? null : req.user.id;
   const entry = await PurchaseEntry.create({
     vendor: vendor._id,
     part: part._id,
@@ -158,7 +158,7 @@ exports.recordPurchase = asyncHandler(async (req, res) => {
     batchId: newBatch._id,
     paymentDueDate,
     notes,
-    createdBy: createdByValue,
+    createdBy: actorId(req),
   });
 
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'RECORD_PURCHASE', targetModel: 'Part', targetId: part._id, req, meta: { vendorId, qty, sellingPrice } });
@@ -201,7 +201,7 @@ exports.updatePart = asyncHandler(async (req, res) => {
   const allowed = ['partNumber', 'partName', 'brand', 'minStock', 'isActive'];
   allowed.forEach((f) => { if (req.body[f] !== undefined) part[f] = req.body[f]; });
   if (part.partNumber) part.partNumber = part.partNumber.toUpperCase().trim();
-  part.lastModifiedBy = req.user.id;
+  part.lastModifiedBy = actorId(req);
   await part.save();
 
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'UPDATE_PART', targetModel: 'Part', targetId: part._id, req });
@@ -216,7 +216,7 @@ exports.deactivateBatch = asyncHandler(async (req, res) => {
   const batch = part.vendorBatches.id(req.params.batchId);
   if (!batch) throw new AppError('Batch not found.', 404);
   batch.isActive = false;
-  part.lastModifiedBy = req.user.id;
+  part.lastModifiedBy = actorId(req);
   await part.save();
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'DEACTIVATE_BATCH', targetModel: 'Part', targetId: part._id, req });
   res.json({ success: true, message: 'Batch deactivated.', part });
@@ -279,9 +279,8 @@ exports.getVendor = asyncHandler(async (req, res) => {
 });
 
 exports.createVendor = asyncHandler(async (req, res) => {
-  const createdByValue = req.user.role === 'superadmin' ? null : req.user.id;
   const own = ownBranch(req);
-  const vendor = await Vendor.create({ ...req.body, ...(own && { branches: [own] }), createdBy: createdByValue });
+  const vendor = await Vendor.create({ ...req.body, ...(own && { branches: [own] }), createdBy: actorId(req) });
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'CREATE_VENDOR', targetModel: 'Vendor', targetId: vendor._id, req });
   res.status(201).json({ success: true, message: 'Vendor created.', vendor });
 });
@@ -408,7 +407,6 @@ exports.createPurchase = asyncHandler(async (req, res) => {
   if (processedItems.length === 0) throw new AppError('No valid items to purchase.', 400);
 
   // Create the purchase record
-  const createdByValue = req.user.role === 'superadmin' ? null : req.user.id;
   const purchase = await Purchase.create({
     vendor: vendorId,
     branch: branchId,
@@ -417,7 +415,7 @@ exports.createPurchase = asyncHandler(async (req, res) => {
     totalCost,
     paymentDueDate: paymentDueDate ? new Date(paymentDueDate) : undefined,
     notes,
-    createdBy: createdByValue,
+    createdBy: actorId(req),
   });
 
   // Add stock to parts
@@ -433,7 +431,7 @@ exports.createPurchase = asyncHandler(async (req, res) => {
       isActive: true,
     });
     part.lastRestockedAt = new Date();
-    part.lastModifiedBy = req.user.id;
+    part.lastModifiedBy = actorId(req);
     await part.save();
   }
 

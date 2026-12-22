@@ -96,7 +96,7 @@ const jobCardSchema = new mongoose.Schema(
     creditCollected: { type: Boolean, default: false },
     creditCollectedAt: Date,
     creditCollectedMode: String,
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // null for superadmin
     lastModifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   },
   { timestamps: true, toJSON: { virtuals: true } }

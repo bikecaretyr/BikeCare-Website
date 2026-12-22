@@ -3,6 +3,7 @@ const Branch = require('../models/Branch');
 const audit = require('../utils/audit');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { scopedBranch } = require('../utils/branch');
+const { actorId } = require('../utils/actor');
 
 // ── Create Employee (Admin only) ─────────────────────────
 exports.createEmployee = asyncHandler(async (req, res) => {
@@ -22,8 +23,7 @@ exports.createEmployee = asyncHandler(async (req, res) => {
     throw new AppError('Manager must be assigned to a branch.', 400);
   }
 
-  const createdByValue = req.user.role === 'superadmin' ? null : req.user.id;
-  const user = await User.create({ name, email, password, role: role || 'employee', branch: branch || null, phone, createdBy: createdByValue });
+  const user = await User.create({ name, email, password, role: role || 'employee', branch: branch || null, phone, createdBy: actorId(req) });
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'CREATE_USER', targetModel: 'User', targetId: user._id, meta: { name, email, role }, req, severity: 'medium' });
   res.status(201).json({ success: true, message: 'Employee created.', user: { id: user._id, name: user.name, email: user.email, role: user.role, branch: user.branch } });
 });
