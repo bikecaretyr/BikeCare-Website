@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/shared/theme'
 import { ToastProvider } from '@/shared/ui'
 import { ErrorBoundary } from './ErrorBoundary'
 import { AppRoutes } from './router'
+import { UpdatePrompt } from './UpdatePrompt'
 
 export function App() {
   return (
@@ -16,6 +17,7 @@ export function App() {
             <AuthProvider>
               <AppRoutes />
               <ToastProvider />
+              <UpdatePrompt />
             </AuthProvider>
           </BrowserRouter>
         </QueryClientProvider>

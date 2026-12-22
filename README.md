@@ -23,6 +23,7 @@ The system combines:
 * Approval workflows
 * Secure authentication architecture
 * Mobile-first operational workflows
+* Light and dark themes, installable as an app
 * Docker-ready deployment
 
 ---
@@ -76,6 +77,7 @@ The system is designed to scale across multiple branches while maintaining stric
 * TypeScript
 * TanStack Query
 * Tailwind CSS
+* Radix UI (dialogs and menus) and Lucide icons
 * Vite
 
 ## Security
@@ -699,11 +701,20 @@ server/
   modules/<name>/     routes, controller, service and model of one area
 client/src/
   app/                providers, routes, layouts, menus
-  shared/             API client, UI components, hooks, helpers
+  shared/             API client, UI components, theme, hooks, helpers
   features/<name>/    api, queries, components and pages of one area
 tests/                API and calculation tests
+client/e2e/           browser tests
 scripts/              seed and inventory migration
 ```
+
+## Interface
+
+* Colours are CSS variables in `client/src/styles/tokens.css`. Use the Tailwind names (`bg-surface`, `text-muted`, `text-brand-ink`), not fixed colours
+* The public website and sign-in pages are always dark; signed-in users can switch between light (default) and dark
+* Signed-in pages: Ctrl+K searches pages. On phones the portal has a bottom bar
+* Printed bills and job sheets keep their own font and colours, whatever the theme
+* The installed app caches only its own files, never anything from `/api`, and asks before loading a new version
 
 ## Rules
 
@@ -736,7 +747,6 @@ ESLint checks those marked with \*.
 ## Planned Features
 
 * Branch selector tabs
-* PWA support
 * SMS integration
 * Automated backups
 * Advanced analytics
@@ -784,7 +794,14 @@ docker exec bms-test-mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", mem
 TEST_MONGO_URI='mongodb://127.0.0.1:27018/?directConnection=true' npm test
 npm run lint
 npm run format:check
-cd client && npm run build
+cd client
+npm run build
+npm test                                             # components
+npx playwright install chromium                      # once
+E2E_MONGO_URI='mongodb://127.0.0.1:27018/?directConnection=true' npm run test:e2e
 ```
+
+The browser tests build the app, serve it on port 5099 with a temporary database, and check the main flows, sideways
+overflow and accessibility at 360, 768 and 1440 px wide.
 
 GitHub Actions runs the same checks on every pull request and on pushes to `main` and `dev`.

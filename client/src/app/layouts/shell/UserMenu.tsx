@@ -16,11 +16,15 @@ export function UserMenu({ profilePath }: { profilePath: string }) {
   return (
     <>
       <Menu.Root modal={false}>
-        <Menu.Trigger className="btn-ghost gap-2 px-2" aria-label="Account menu">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand to-orange-600 text-xs font-bold text-black">
+        <Menu.Trigger className="btn-ghost gap-2 px-2">
+          <span
+            aria-hidden
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand to-orange-600 text-xs font-bold text-black"
+          >
             {user?.name[0]?.toUpperCase()}
           </span>
           <span className="hidden max-w-32 truncate text-fg md:block">{user?.name}</span>
+          <span className="sr-only">account menu</span>
           <ChevronDown size={14} aria-hidden className="hidden md:block" />
         </Menu.Trigger>
         <Menu.Portal>

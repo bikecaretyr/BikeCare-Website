@@ -17,9 +17,12 @@ function ServiceCard({ service, number }: { service: Service; number: number }) 
   const Icon = ICONS[service.category] ?? Wrench
   return (
     <li className="reveal group relative overflow-hidden rounded-2xl border border-border bg-bg p-6 transition-colors hover:border-brand">
-      <span aria-hidden className="display absolute -right-1 -top-3 text-8xl text-fg/[0.05]">
-        {String(number).padStart(2, '0')}
-      </span>
+      {/* Decoration, so it is drawn by CSS rather than put in the text */}
+      <span
+        aria-hidden
+        data-number={String(number).padStart(2, '0')}
+        className="display absolute -right-1 -top-3 text-8xl text-fg/[0.05] before:content-[attr(data-number)]"
+      />
       <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-brand/10 text-brand-ink transition-colors group-hover:bg-brand group-hover:text-black">
         <Icon size={24} aria-hidden />
       </div>

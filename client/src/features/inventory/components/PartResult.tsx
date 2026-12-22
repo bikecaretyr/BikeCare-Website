@@ -67,7 +67,7 @@ export function PartResult({ part, onAdd }: PartResultProps) {
             <div className="text-xs text-subtle mt-0.5">
               {batch.stock} units in stock
               {batch.purchasedAt && (
-                <span className="ml-2 opacity-60">
+                <span className="ml-2">
                   · purchased{' '}
                   {new Date(batch.purchasedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                 </span>
