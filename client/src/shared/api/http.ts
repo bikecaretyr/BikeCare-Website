@@ -12,6 +12,9 @@ export class ApiError extends Error {
   }
 }
 
+/** The server refusing the session. Any other failure means it could not answer, and the session may well be good */
+export const isSignedOut = (error: unknown) => error instanceof ApiError && [401, 403].includes(error.status)
+
 let token = ''
 export const setToken = (next: string) => {
   token = next
@@ -34,6 +37,8 @@ function send(method: string, path: string, body: unknown, accessToken: string) 
     body: body === undefined ? undefined : JSON.stringify(body),
     credentials: 'include',
     cache: 'no-store', // a 304 would show stale data after a save
+  }).catch(() => {
+    throw new ApiError('Cannot reach the server', 0)
   })
 }
 
@@ -70,7 +75,8 @@ async function request<T>(method: string, path: string, body?: unknown, { auth =
     try {
       // Another call may have renewed the token while this one was in flight
       if (token === sentWith) await refreshSession()
-    } catch {
+    } catch (error) {
+      if (!isSignedOut(error)) throw error
       clearToken()
       window.location.href = '/login'
       throw new ApiError('Session expired', 401)
