@@ -78,6 +78,12 @@ module.exports = tseslint.config(
     },
   },
   {
+    files: ['client/e2e/**/*.ts'],
+    extends: [...tseslint.configs.recommended],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+    rules: shared,
+  },
+  {
     files: ['client/*.js', 'client/*.ts'],
     languageOptions: { globals: globals.node },
   }
