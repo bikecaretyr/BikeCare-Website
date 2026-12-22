@@ -1,7 +1,14 @@
 const { env } = require('../config/env');
 const logger = require('../shared/logger');
 
-const capitalise = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+// 'partNumber' → 'Part number'
+const label = (field) => {
+  const words = field.replace(/([A-Z])/g, ' $1').toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+// In a compound index the last field is the one that repeats, e.g. { branch, partNumber }
+const duplicateMessage = (err) => `${label(Object.keys(err.keyValue || { value: 1 }).at(-1))} already exists.`;
 
 // Database and token errors that are the client's doing
 const CLIENT_ERRORS = {
@@ -17,7 +24,7 @@ const CLIENT_ERRORS = {
 };
 
 const describe = (err) => {
-  if (err.code === 11000) return [400, `${capitalise(Object.keys(err.keyValue || { value: 1 })[0])} already exists.`];
+  if (err.code === 11000) return [400, duplicateMessage(err)];
   if (CLIENT_ERRORS[err.name]) return CLIENT_ERRORS[err.name](err);
   const status = err.statusCode || 500;
   const hidden = status >= 500 && !err.isOperational && env.isProduction;
