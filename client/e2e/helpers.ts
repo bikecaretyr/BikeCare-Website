@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
-export const ADMIN = { email: 'admin@example.test', password: 'Admin@1234' }
-export const EMPLOYEE = { email: 'employee@balajimotor.in', password: 'Employee@1234' }
+export const ADMIN = { email: 'admin@example.test', password: 'e2e-admin-password' }
+export const EMPLOYEE = { email: 'employee@balajimotor.in', password: 'e2e-employee-password' }
 
 export async function signIn(page: Page, who: typeof ADMIN) {
   await page.goto('/login')
