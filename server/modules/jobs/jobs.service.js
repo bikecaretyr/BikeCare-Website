@@ -1,6 +1,7 @@
 const JobCard = require('./job.model');
 const ApprovalRequest = require('../approvals/approval.model');
 const { newLines, addLines, replaceLines } = require('./job-spares');
+const { creationFields, assertMayChange, moneyValues, moneyChanges } = require('./job-rules');
 const { audit } = require('../../shared/audit');
 const { notifyAdmins } = require('../../shared/notify');
 const { AppError } = require('../../shared/errors');
@@ -42,11 +43,6 @@ const UPDATE_FIELDS = [
 
 const INVOICE_BRANCH = 'name code address phone whatsapp email gst';
 
-const assertMayDeliver = (user, status) => {
-  if (user.role === 'employee' && status === 'Delivered')
-    throw new AppError('Employees may update jobs until Ready only.', 403);
-};
-
 const findJob = async (ctx, id) => {
   const job = await JobCard.findById(id);
   if (!job) throw new AppError('Job card not found.', 404);
@@ -62,8 +58,7 @@ const getJob = async (ctx, { id }) => {
 };
 
 const createJob = async (ctx, input) => {
-  const fields = pick(input, CREATE_FIELDS);
-  assertMayDeliver(ctx.user, fields.status);
+  const fields = creationFields(ctx.user, pick(input, CREATE_FIELDS));
   const branch = scopedBranch(ctx.user, input.branch);
   if (!branch) throw new AppError('Branch is required.', 400);
 
@@ -93,7 +88,8 @@ const saveWithStock = async (ctx, job, heldBefore) => {
 const updateJob = (ctx, { id, changes }) =>
   withTransaction(async () => {
     const job = await findJob(ctx, id);
-    assertMayDeliver(ctx.user, changes.status);
+    assertMayChange(ctx.user, job, changes);
+    const before = moneyValues(job);
     // Old records hold lines that would no longer pass validation
     job.sparesUsed = job.sparesUsed.filter((line) => line.partId && line.vendorBatchId && line.qty > 0);
     const previousStatus = job.status;
@@ -105,7 +101,8 @@ const updateJob = (ctx, { id, changes }) =>
     job.stockReturned = job.status === 'Cancelled' && (job.stockReturned || previousStatus !== 'Cancelled');
 
     await saveWithStock(ctx, job, heldBefore);
-    await audit(ctx, { action: 'UPDATE_JOB', targetModel: 'JobCard', targetId: job._id });
+    const meta = moneyChanges(before, job);
+    await audit(ctx, { action: 'UPDATE_JOB', targetModel: 'JobCard', targetId: job._id, meta });
     return job;
   });
 

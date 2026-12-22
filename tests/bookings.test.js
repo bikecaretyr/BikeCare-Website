@@ -108,8 +108,9 @@ test('a booking is updated only within its branch', async () => {
   const other = await makeBooking({ branch: t.B._id });
   const confirm = (user, booking) => t.call(user, 'PATCH', `/bookings/${booking._id}`, { status: 'Confirmed' });
   assert.equal((await confirm(t.employee, other)).status, 403);
-  assert.equal((await confirm(t.employee, own)).status, 200);
-  assert.equal(String((await reload(own)).confirmedBy), String(t.employee._id));
+  assert.equal((await confirm(t.manager, other)).status, 403);
+  assert.equal((await confirm(t.manager, own)).status, 200);
+  assert.equal(String((await reload(own)).confirmedBy), String(t.manager._id));
   assert.equal((await confirm('superadmin', other)).status, 200);
   assert.equal((await reload(other)).confirmedBy, null);
 });
