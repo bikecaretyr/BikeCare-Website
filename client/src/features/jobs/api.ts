@@ -47,6 +47,9 @@ export const createJob = (input: JobInput) => http.post<{ message: string; job: 
 export const updateJob = (id: string, input: JobInput) =>
   http.patch<{ message: string; job?: JobCard }>(`/jobs/${id}`, input)
 
+/** Employees only ask: the server answers that the request was sent for approval */
+export const deleteJob = (id: string, reason: string) => http.del<{ message: string }>(`/jobs/${id}`, { reason })
+
 export const lookupVehicle = (vehicle: string) =>
   http.get<{ found: boolean; data?: JobCard }>(`/jobs/vehicle-lookup${qs({ vehicle })}`)
 
