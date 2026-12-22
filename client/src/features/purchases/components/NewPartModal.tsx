@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAccess } from '@/features/auth'
+import { ShelfField } from '@/features/shelves'
 import { useSave } from '@/shared/api/useSave'
 import { Field, FormActions, FormGrid, Modal, Spinner, toast } from '@/shared/ui'
 import type { Part } from '@/shared/types'
@@ -11,12 +13,13 @@ interface NewPartModalProps {
 }
 
 export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) {
-  const [form, setForm] = useState({ partNumber: '', partName: '', brand: '' })
+  const { branchId: ownBranch } = useAccess()
+  const [form, setForm] = useState({ partNumber: '', partName: '', brand: '', shelf: '' })
   const set = (changes: Partial<typeof form>) => setForm(current => ({ ...current, ...changes }))
 
   const save = useSave({
     mutationFn: () => createPurchasablePart({ ...form, partNumber: form.partNumber.toUpperCase().trim(), branch }),
-    invalidates: ['parts'],
+    invalidates: ['parts', 'shelves'],
     onSuccess: ({ part, message }) => {
       if (part) {
         onCreated(part)
@@ -53,7 +56,7 @@ export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) 
             placeholder="e.g. Front Brake Pad"
           />
         </Field>
-        <Field label="Brand" span>
+        <Field label="Brand">
           <input
             className="input"
             value={form.brand}
@@ -61,6 +64,7 @@ export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) 
             placeholder="Optional"
           />
         </Field>
+        <ShelfField branchId={branch ?? ownBranch} value={form.shelf} onChange={shelf => set({ shelf })} />
       </FormGrid>
       <FormActions>
         <button type="button" className="btn-outline" onClick={onClose}>

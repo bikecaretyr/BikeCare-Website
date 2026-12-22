@@ -1,23 +1,30 @@
 import { useState } from 'react'
 import { useAccess } from '@/features/auth'
 import { BranchSelect } from '@/features/branches'
+import { ShelvesModal } from '@/features/shelves'
 import { usePagedList } from '@/shared/api/usePagedList'
 import { Pagination, QueryState, SearchInput } from '@/shared/ui'
 import { listParts } from '../api'
 import { PartList } from './PartList'
 
 export function PartsTab() {
-  const { isGlobal, isEmployee } = useAccess()
+  const { isGlobal, isEmployee, canManage } = useAccess()
   const [search, setSearch] = useState('')
   const [lowStock, setLowStock] = useState(false)
   const [branch, setBranch] = useState('')
+  const [managingShelves, setManagingShelves] = useState(false)
   const parts = usePagedList(['parts', 'page'], listParts, { search, lowStock, branch })
   const filtered = !!(search || lowStock || branch)
 
   return (
     <div className="space-y-3">
       <div className={isEmployee ? 'card p-3' : 'flex flex-wrap gap-2'}>
-        <SearchInput value={search} onChange={setSearch} placeholder="Search parts..." className="flex-1 min-w-40" />
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search part, brand or shelf..."
+          className="flex-1 min-w-40"
+        />
         {!isEmployee && (
           <select
             className="input w-auto text-xs"
@@ -34,6 +41,11 @@ export function PartsTab() {
             <BranchSelect value={branch} onChange={setBranch} allLabel="All branches" />
           </div>
         )}
+        {canManage && (
+          <button type="button" className="btn-outline text-xs" onClick={() => setManagingShelves(true)}>
+            🗄 Shelves
+          </button>
+        )}
       </div>
 
       <QueryState
@@ -47,6 +59,8 @@ export function PartsTab() {
         <PartList parts={parts.rows} />
         <Pagination page={parts.page} pages={parts.pages} total={parts.total} onPage={parts.setPage} />
       </QueryState>
+
+      {managingShelves && <ShelvesModal initialBranch={branch} onClose={() => setManagingShelves(false)} />}
     </div>
   )
 }

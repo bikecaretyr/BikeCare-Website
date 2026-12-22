@@ -29,6 +29,7 @@ export function PartCard({ part, showBranch, actions }: PartCardProps) {
           <div className="font-heading font-bold text-amber">{part.partNumber}</div>
           <div className="text-xs text-gray-300">{part.partName}</div>
           {part.brand && <div className="text-xs text-gray-500 mt-0.5">{part.brand}</div>}
+          {part.shelf && <div className="text-xs text-gray-300 mt-0.5">Shelf: {part.shelf}</div>}
           {showBranch && <div className="text-xs text-gray-500 mt-0.5">{branchName(part)}</div>}
         </div>
         <div className="text-right shrink-0">

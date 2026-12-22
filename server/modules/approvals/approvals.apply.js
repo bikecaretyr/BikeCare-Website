@@ -1,6 +1,7 @@
 // What approving each type of request does. Runs inside the review's transaction.
 const JobCard = require('../jobs/job.model');
 const Part = require('../inventory/part.model');
+const { rememberShelf } = require('../shelves/shelves.service');
 const { AppError } = require('../../shared/errors');
 const { pick } = require('../../shared/pick');
 const { heldSpares, moveStock } = require('../../shared/stock');
@@ -17,7 +18,7 @@ const JOB_FIELDS = [
   'discount',
   'paymentMode',
 ];
-const PART_FIELDS = ['partNumber', 'partName', 'brand', 'minStock'];
+const PART_FIELDS = ['partNumber', 'partName', 'brand', 'shelf', 'minStock'];
 
 const assertPartNumberFree = async (partNumber, branch, ignoreId) => {
   const number = String(partNumber).toUpperCase().trim();
@@ -49,7 +50,8 @@ const deleteJob = async ({ targetId }, userId) => {
 
 const addPart = async ({ branch, requestedBy, requestedData = {} }) => {
   await assertPartNumberFree(requestedData.partNumber, branch);
-  await Part.create({ ...pick(requestedData, PART_FIELDS), branch, createdBy: requestedBy });
+  const part = await Part.create({ ...pick(requestedData, PART_FIELDS), branch, createdBy: requestedBy });
+  await rememberShelf(part.branch, part.shelf);
 };
 
 const editPart = async ({ targetId, requestedData = {} }, userId) => {
@@ -58,6 +60,7 @@ const editPart = async ({ targetId, requestedData = {} }, userId) => {
   part.set(pick(requestedData, PART_FIELDS));
   part.lastModifiedBy = userId;
   await part.save();
+  if (requestedData.shelf !== undefined) await rememberShelf(part.branch, part.shelf);
 };
 
 const deletePart = async ({ targetId }, userId) => {

@@ -10,6 +10,7 @@ router.use(
   require('./modules/notifications/notifications.routes'),
   require('./modules/jobs/jobs.routes'),
   require('./modules/inventory/inventory.routes'),
+  require('./modules/shelves/shelves.routes'),
   require('./modules/vendors/vendors.routes'),
   require('./modules/purchases/purchases.routes'),
   require('./modules/sales/sales.routes'),

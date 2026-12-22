@@ -19,7 +19,7 @@ export function PartList({ parts }: { parts: Part[] }) {
   const { confirm, ConfirmDialog } = useConfirm()
   const remove = useSave({
     mutationFn: (part: Part) => removePart(part._id),
-    invalidates: ['parts', 'reports'],
+    invalidates: ['parts', 'shelves', 'reports'],
     success: 'Part removed',
   })
 

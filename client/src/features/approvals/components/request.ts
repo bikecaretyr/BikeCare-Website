@@ -12,6 +12,7 @@ const LABELS: Record<string, string> = {
   partNumber: 'Part Number',
   partName: 'Part Name',
   brand: 'Brand',
+  shelf: 'Shelf',
   minStock: 'Min Stock',
   totalStock: 'Stock',
   mechanic: 'Mechanic',

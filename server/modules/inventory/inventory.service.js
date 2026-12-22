@@ -1,5 +1,6 @@
 const Part = require('./part.model');
 const requests = require('./part-requests');
+const { rememberShelf } = require('../shelves/shelves.service');
 const { audit } = require('../../shared/audit');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch, assertBranch } = require('../../shared/branch');
@@ -7,8 +8,9 @@ const { actorId } = require('../../shared/actor');
 const { LOW_STOCK } = require('../../shared/filters');
 const { pageParams, searchFilter, pageOf } = require('../../shared/paginate');
 const { pick } = require('../../shared/pick');
+const { withTransaction } = require('../../shared/transaction');
 
-const CREATE_FIELDS = ['partNumber', 'partName', 'brand', 'minStock'];
+const CREATE_FIELDS = ['partNumber', 'partName', 'brand', 'shelf', 'minStock'];
 const UPDATE_FIELDS = [...CREATE_FIELDS, 'isActive'];
 
 const normaliseNumber = (partNumber) =>
@@ -33,7 +35,7 @@ const listFilter = (user, query) => {
   const filter = {
     isActive: true,
     $and: [
-      searchFilter(query.search, ['partNumber', 'partName', 'brand']),
+      searchFilter(query.search, ['partNumber', 'partName', 'brand', 'shelf']),
       query.lowStock === 'true' ? LOW_STOCK : {},
       query.inStock === 'true' ? { totalStock: { $gt: 0 } } : {},
     ],
@@ -76,24 +78,29 @@ const createPart = async (ctx, input) => {
   const fields = pick(input, CREATE_FIELDS);
   if (ctx.user.role === 'employee') return { request: await requests.requestAdd(ctx, fields, branch, input.reason) };
 
-  await assertNumberFree(input.partNumber, branch);
-  const part = await Part.create({ ...fields, partNumber, branch, createdBy: actorId(ctx.user) });
-  await audit(ctx, { action: 'CREATE_PART', targetModel: 'Part', targetId: part._id });
-  return { part };
+  return withTransaction(async () => {
+    await assertNumberFree(input.partNumber, branch);
+    const part = await new Part({ ...fields, partNumber, branch, createdBy: actorId(ctx.user) }).save();
+    await rememberShelf(part.branch, part.shelf);
+    await audit(ctx, { action: 'CREATE_PART', targetModel: 'Part', targetId: part._id });
+    return { part };
+  });
 };
 
-const updatePart = async (ctx, id, input) => {
-  const part = await loadPart(ctx.user, id);
-  const fields = pick(input, UPDATE_FIELDS);
-  if (ctx.user.role === 'employee') return { request: await requests.requestEdit(ctx, part, fields, input.reason) };
+const updatePart = (ctx, id, input) =>
+  withTransaction(async () => {
+    const part = await loadPart(ctx.user, id);
+    const fields = pick(input, UPDATE_FIELDS);
+    if (ctx.user.role === 'employee') return { request: await requests.requestEdit(ctx, part, fields, input.reason) };
 
-  if (fields.partNumber) await assertNumberFree(fields.partNumber, part.branch, part._id);
-  part.set(fields);
-  part.lastModifiedBy = actorId(ctx.user);
-  await part.save();
-  await audit(ctx, { action: 'UPDATE_PART', targetModel: 'Part', targetId: part._id });
-  return { part };
-};
+    if (fields.partNumber) await assertNumberFree(fields.partNumber, part.branch, part._id);
+    part.set(fields);
+    part.lastModifiedBy = actorId(ctx.user);
+    await part.save();
+    if (fields.shelf !== undefined) await rememberShelf(part.branch, part.shelf);
+    await audit(ctx, { action: 'UPDATE_PART', targetModel: 'Part', targetId: part._id });
+    return { part };
+  });
 
 const deactivateBatch = async (ctx, partId, batchId) => {
   const part = await loadPart(ctx.user, partId);

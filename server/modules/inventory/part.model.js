@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { shelfField } = require('../shelves/shelf.model');
 
 const vendorBatchSchema = new mongoose.Schema(
   {
@@ -27,6 +28,7 @@ const partSchema = new mongoose.Schema(
       trim: true,
     },
     brand: { type: String, trim: true },
+    shelf: shelfField,
     branch: { type: mongoose.Schema.Types.ObjectId, ref: 'Branch', required: true },
     vendorBatches: [vendorBatchSchema],
     totalStock: { type: Number, default: 0, min: 0 },

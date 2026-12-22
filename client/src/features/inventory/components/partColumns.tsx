@@ -15,6 +15,11 @@ export function partColumns(showBranch: boolean, actions: (part: Part) => ReactN
       ),
     },
     { header: 'Brand', className: 'text-gray-400 text-xs', cell: (part: Part) => part.brand || '—' },
+    {
+      header: 'Shelf',
+      className: 'text-xs font-semibold text-gray-300',
+      cell: (part: Part) => part.shelf || '—',
+    },
     ...(showBranch ? [{ header: 'Branch', className: 'text-xs text-gray-400', cell: branchName }] : []),
     {
       header: 'Total Stock',

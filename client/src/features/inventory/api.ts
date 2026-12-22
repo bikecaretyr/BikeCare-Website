@@ -11,6 +11,7 @@ export interface PartInput {
   partNumber?: string
   partName?: string
   brand?: string
+  shelf?: string
   branch?: string
   minStock?: number
   reason?: string

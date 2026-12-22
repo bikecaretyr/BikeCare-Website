@@ -51,5 +51,6 @@ export const createPurchasablePart = (input: {
   partNumber: string
   partName: string
   brand: string
+  shelf?: string
   branch?: string
 }) => http.post<{ message: string; part?: Part }>('/parts', { ...input, minStock: 5 })

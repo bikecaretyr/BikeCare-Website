@@ -403,6 +403,7 @@ Supports:
 {
   name,
   branch,
+  shelf,
   totalStock,
   vendorBatches: [],
   minStock
@@ -428,6 +429,7 @@ Supports:
 * `totalStock` is auto-synced
 * Stock is deducted batch-wise
 * Vendor pricing is preserved historically
+* `shelf` says where the part is kept. Each branch has its own shelf list, which grows as names are typed on parts; managers and admins can rename or remove shelves
 * Old `stock` and `unitPrice` fields no longer exist
 
 ---
@@ -524,6 +526,7 @@ Credits     GET /credits
 Bookings    GET /bookings · PATCH /bookings/:id · POST /bookings/:id/convert
 Parts       GET, POST /parts · GET, PATCH, DELETE /parts/:id · POST /parts/:id/purchase
             PATCH /parts/:id/batches/:batchId/deactivate
+Shelves     GET /shelves · PATCH, DELETE /shelves/:id
 Purchases   GET, POST /purchases · PATCH /purchases/:id/paid
 Vendors     GET, POST /vendors · GET, PATCH, DELETE /vendors/:id
 Approvals   GET /approvals · /approvals/my · POST /approvals/:id/review

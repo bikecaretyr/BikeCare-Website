@@ -138,6 +138,7 @@ export interface Part {
   partNumber: string
   partName: string
   brand?: string
+  shelf?: string
   branch?: Branch | string
   vendorBatches: VendorBatch[]
   totalStock: number
