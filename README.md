@@ -62,7 +62,7 @@ The system is designed to scale across multiple branches while maintaining stric
 
 ## Backend
 
-* Node.js 20
+* Node.js 20+
 * Express 4
 * MongoDB 7
 * Mongoose 8
@@ -72,8 +72,9 @@ The system is designed to scale across multiple branches while maintaining stric
 
 ## Frontend
 
-* React
+* React 18
 * TypeScript
+* TanStack Query
 * Tailwind CSS
 * Vite
 
@@ -88,10 +89,9 @@ The system is designed to scale across multiple branches while maintaining stric
 
 ## Infrastructure
 
-* Docker
-* Docker Compose
-* Nginx Reverse Proxy
-* Certbot SSL
+* Vercel (website and API as two projects)
+* MongoDB Atlas
+* Docker Compose (local use, or any other host)
 
 ---
 
@@ -155,7 +155,7 @@ Managers and employees only access data belonging to their assigned branch.
 | Manager    | Assigned branch only |
 | Employee   | Assigned branch only |
 
-The `branchFilter` middleware automatically scopes queries.
+The `branchScope` middleware and `server/shared/branch.js` keep every query and change inside the branch.
 
 ---
 
@@ -170,7 +170,6 @@ The `branchFilter` middleware automatically scopes queries.
 * Branch finder
 * WhatsApp integration
 * Service catalog
-* Tamil + English language toggle
 * Mobile-responsive design
 
 ## Vehicle Tracking
@@ -199,6 +198,7 @@ Search methods:
 * Convert bookings into jobs
 * Submit approval requests
 * Assign spare parts
+* Sell parts over the counter
 * View own request status
 * Mobile-first workflow UI
 
@@ -241,6 +241,7 @@ Employees:
 * Revenue analytics
 * Purchase history
 * Vendor payment tracking
+* Counter sales, returns and credit notes
 
 ### Reports
 
@@ -446,6 +447,17 @@ Supports:
 
 ---
 
+# 🧾 Counter Sales
+
+Parts sold without a job card, at `/admin/sales`, `/manager/sales` and `/portal/sales`.
+
+* Full, partial or no payment by Cash, UPI or Card; an unpaid balance needs a name and phone, and appears in Credit Manager
+* All staff can sell from their own branch; only managers and admins can discount, change prices or process returns
+* GST bill in the same number series as job bills, or a plain bill for a branch without a GSTIN
+* Returns by item: stock goes back to its batch, a credit note is issued, and the refund reduces an unpaid balance first
+
+---
+
 # 🧱 Spare Item Architecture
 
 ```js
@@ -499,57 +511,30 @@ Snapshots ensure historical accuracy even if vendor or pricing changes later.
 
 # 📡 API Endpoints
 
-# Authentication
+All under `/api`. Lists accept `page`, `limit` (up to 100) and, where it makes sense, `search`.
 
 ```txt
-POST   /api/auth/login
-POST   /api/auth/refresh
-POST   /api/auth/logout
-GET    /api/auth/me
+Auth        POST /auth/login · /auth/superadmin · /auth/refresh · /auth/logout
+            GET /auth/me · PATCH /auth/password
+Public      GET /public/services · /public/branches · /public/track · POST /public/bookings
+Jobs        GET, POST /jobs · GET, PATCH, DELETE /jobs/:id · GET /jobs/vehicle-lookup
+            POST /jobs/:id/spares · /jobs/:id/payment · /jobs/:id/invoice
+Sales       GET, POST /sales · GET /sales/:id · POST /sales/:id/payments · /sales/:id/returns
+Credits     GET /credits
+Bookings    GET /bookings · PATCH /bookings/:id · POST /bookings/:id/convert
+Parts       GET, POST /parts · GET, PATCH, DELETE /parts/:id · POST /parts/:id/purchase
+            PATCH /parts/:id/batches/:batchId/deactivate
+Purchases   GET, POST /purchases · PATCH /purchases/:id/paid
+Vendors     GET, POST /vendors · GET, PATCH, DELETE /vendors/:id
+Approvals   GET /approvals · /approvals/my · POST /approvals/:id/review
+Branches    GET, POST /branches · GET, PATCH, DELETE /branches/:id · PATCH /branches/:id/gst
+Services    GET, POST /services · PATCH, DELETE /services/:id
+Users       GET, POST /users · GET, PATCH, DELETE /users/:id · POST /users/:id/reset-password
+Reports     GET /reports/dashboard · /reports/revenue · /reports/inventory
+Other       GET /notifications/summary · PATCH /notifications/read · GET /superadmin/audit
 ```
 
----
-
-# Vendors
-
-```txt
-GET    /api/vendors
-POST   /api/vendors
-GET    /api/vendors/:id
-PATCH  /api/vendors/:id
-DELETE /api/vendors/:id
-```
-
----
-
-# Purchases
-
-```txt
-POST   /api/purchases
-GET    /api/purchases
-PATCH  /api/purchases/:id/paid
-```
-
----
-
-# Inventory
-
-```txt
-POST   /api/parts/:id/purchase
-PATCH  /api/parts/:id/batches/:batchId/deactivate
-```
-
----
-
-# Jobs
-
-```txt
-GET    /api/jobs
-POST   /api/jobs
-PATCH  /api/jobs/:id
-DELETE /api/jobs/:id
-GET    /api/jobs/vehicle-lookup
-```
+The routes of each area are in `server/modules/<name>/<name>.routes.js`.
 
 ---
 
@@ -557,8 +542,8 @@ GET    /api/jobs/vehicle-lookup
 
 # Prerequisites
 
-* Node.js >= 18
-* MongoDB 7
+* Node.js 20 or newer
+* MongoDB 7 running as a replica set (one member is enough), because transactions need one
 * npm
 
 ---
@@ -566,26 +551,15 @@ GET    /api/jobs/vehicle-lookup
 # Installation
 
 ```bash
-# Clone repository
-cd bms
+cp .env.example .env        # then fill it in
 
-# Install dependencies
-npm install
+npm ci
+npm run seed                # first run only
+npm run dev                 # API on http://localhost:5000
 
-# Configure environment
-cp .env.example .env
-
-# Seed database
-npm run seed
-
-# Start development server
-npm run dev
-```
-
-Application runs at:
-
-```txt
-http://localhost:5000
+cd client
+npm ci
+npm run dev                 # website on http://localhost:5173, forwards /api to the API
 ```
 
 ---
@@ -596,12 +570,19 @@ http://localhost:5000
 MONGO_URI=
 JWT_SECRET=
 JWT_REFRESH_SECRET=
+SUPERADMIN_USERNAME=
+SUPERADMIN_PASSWORD=
+SUPERADMIN_SECRET_KEY=
 ADMIN_EMAIL=
 ADMIN_PASSWORD=
 GMAIL_USER=
 GMAIL_APP_PASSWORD=
 CLIENT_URL=
+RATE_LIMIT_MAX=
+LOGIN_RATE_LIMIT_MAX=
 ```
+
+The full list is in `.env.example`. The website needs no variables: it calls `/api` on its own domain.
 
 ---
 
@@ -613,86 +594,30 @@ node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 
 ---
 
-# 🐳 Docker Deployment
+# 🌐 Deployment on Vercel
 
-## Start Services
+Two projects from this repository:
+
+| Project | Root Directory   | Notes                                                            |
+| ------- | ---------------- | ---------------------------------------------------------------- |
+| API     | repository root  | `index.js` exports the app; runs in Mumbai (`bom1`), next to Atlas |
+| Website | `client`         | `client/vercel.json` forwards `/api` to the API project          |
+
+The website forwards to the production API, previews included, so don't create test records on a preview. If the API's
+address changes, update it in `client/vercel.json`. `GET /health` on the API reports the region and database state.
+
+---
+
+# 🐳 Docker
+
+Runs the API and MongoDB. The API also serves the website if `client/dist` was built before the image.
 
 ```bash
+cp .env.example .env        # then fill it in
 docker compose up -d
-```
-
-## Seed Database
-
-```bash
 docker compose exec app npm run seed
-```
-
-## View Logs
-
-```bash
 docker compose logs -f
-```
-
-## Stop Services
-
-```bash
 docker compose down
-```
-
----
-
-# 🌐 Production Deployment
-
-# Recommended Stack
-
-* Ubuntu 22.04 VPS
-* Docker
-* Docker Compose
-* Nginx
-* Certbot SSL
-
----
-
-# Install Docker
-
-```bash
-curl -fsSL https://get.docker.com | sh
-sudo usermod -aG docker $USER
-```
-
----
-
-# Deploy Application
-
-```bash
-scp -r ./bms user@server-ip:/home/user/bms
-
-ssh user@server-ip
-cd bms
-
-cp .env.example .env
-nano .env
-
-docker compose up -d
-```
-
----
-
-# SSL Setup
-
-```bash
-sudo apt install certbot -y
-
-sudo certbot certonly --standalone \
--d yourdomain.com \
--d www.yourdomain.com
-```
-
-Certificates:
-
-```txt
-/etc/letsencrypt/live/yourdomain.com/fullchain.pem
-/etc/letsencrypt/live/yourdomain.com/privkey.pem
 ```
 
 ---
@@ -743,7 +668,7 @@ Used to migrate old inventory architecture.
 ## Run Migration
 
 ```bash
-node server/utils/migrateInventory.js
+npm run migrate:inventory
 ```
 
 ## What It Does
@@ -761,30 +686,32 @@ Safe to run multiple times.
 # 📂 Project Structure
 
 ```txt
-bms/
-├── server/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── utils/
-│   └── index.js
-│
-├── client/
-│   ├── components/
-│   ├── layouts/
-│   ├── pages/
-│   ├── api/
-│   ├── context/
-│   └── main.tsx
-│
-├── logs/
-├── Dockerfile
-├── docker-compose.yml
-├── nginx.conf
-└── README.md
+index.js              Vercel entry, exports the app
+server/
+  app.js              middleware and routes
+  index.js            plain Node or Docker: listens on a port
+  config/             environment and database connection
+  middleware/         sign-in checks, rate limits, error handling
+  shared/             one place for each rule: stock, numbering, money, branch, transactions...
+  modules/<name>/     routes, controller, service and model of one area
+client/src/
+  app/                providers, routes, layouts, menus
+  shared/             API client, UI components, hooks, helpers
+  features/<name>/    api, queries, components and pages of one area
+tests/                API and calculation tests
+scripts/              seed and inventory migration
 ```
+
+## Rules
+
+ESLint checks those marked with \*.
+
+* Controllers handle HTTP only; services hold the logic and never see `req` or `res` \*
+* A feature is imported through its `index.ts`, and `client/src/shared` never imports features \*
+* Files stay under 250 lines, and errors are never swallowed \*
+* Stock changes only through `server/shared/stock.js`, bill numbers only through `server/shared/numbering.js`
+* Changes to several records run in one transaction, so they succeed or fail together
+* Every error reply carries a request ID that is also in the log
 
 ---
 
@@ -805,12 +732,10 @@ bms/
 
 ## Planned Features
 
-* React Query integration
 * Branch selector tabs
 * PWA support
 * SMS integration
 * Automated backups
-* Full invoice printing
 * Advanced analytics
 * Customer billing portal
 * Live notifications
@@ -845,10 +770,18 @@ Tamil Nadu, India
 
 ---
 
-# 🧪 Tests
+# 🧪 Tests and checks
 
-Tests run against a real MongoDB. Each run creates its own temporary database and drops it afterwards.
+Tests need a real MongoDB replica set. Each run creates its own temporary database and drops it afterwards.
 
 ```bash
-TEST_MONGO_URI=mongodb://127.0.0.1:27017 npm test
+docker run -d --name bms-test-mongo -p 27018:27017 mongo:7.0 --replSet rs0
+docker exec bms-test-mongo mongosh --quiet --eval 'rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] })'
+
+TEST_MONGO_URI='mongodb://127.0.0.1:27018/?directConnection=true' npm test
+npm run lint
+npm run format:check
+cd client && npm run build
 ```
+
+GitHub Actions runs the same checks on every pull request and on pushes to `main` and `dev`.
