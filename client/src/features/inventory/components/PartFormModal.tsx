@@ -28,7 +28,7 @@ export function PartFormModal({ part, onClose }: { part?: Part; onClose: () => v
         brand: form.brand,
       }
       if (isEmployee) return createPart({ ...details, reason: form.reason })
-      const input = { ...details, minStock: +form.minStock || 5 }
+      const input = { ...details, minStock: form.minStock === '' ? 5 : +form.minStock }
       if (part) return updatePart(part._id, input)
       return createPart({ ...input, branch: needsBranch ? form.branch : undefined })
     },
