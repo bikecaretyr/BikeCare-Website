@@ -28,7 +28,7 @@ before(async () => {
       ...extra,
     });
   await request(t.A._id);
-  await request(t.A._id, { adminSeen: true });
+  await request(t.A._id, { adminSeen: true }); // still waiting, so still counted
   await request(t.B._id);
 
   for (let i = 0; i < 22; i++) {
@@ -46,7 +46,7 @@ test('summary holds the latest notifications and the counts of the branch', asyn
   assert.equal(body.unreadCount, 21);
   assert.equal(body.notifications.length, 20);
   assert.equal(body.notifications[0].title, 'n21');
-  assert.equal(body.pendingApprovals, 1);
+  assert.equal(body.pendingApprovals, 2);
   assert.equal(body.pendingBookings, 1);
   assert.equal((await t.call(t.manager, 'GET', '/approvals/count')).body.count, body.pendingApprovals);
 });
@@ -59,7 +59,7 @@ test('employees get no approval count and see only their own notifications', asy
 test('admin and superadmin count every branch; the superadmin has no notifications', async () => {
   for (const user of [t.admin, 'superadmin']) {
     const body = await summary(user);
-    assert.equal(body.pendingApprovals, 2);
+    assert.equal(body.pendingApprovals, 3);
     assert.equal(body.pendingBookings, 3);
     assert.deepEqual(body.notifications, []);
   }
