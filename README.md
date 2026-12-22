@@ -842,3 +842,13 @@ Private proprietary software built for Balaji Motors Bike Care.
 
 Balaji Motors Bike Care
 Tamil Nadu, India
+
+---
+
+# 🧪 Tests
+
+Tests run against a real MongoDB. Each run creates its own temporary database and drops it afterwards.
+
+```bash
+TEST_MONGO_URI=mongodb://127.0.0.1:27017 npm test
+```
