@@ -1,6 +1,6 @@
 import { useAccess } from '@/features/auth'
 import { useDashboardReport } from '@/features/reports'
-import { QueryState } from '@/shared/ui'
+import { PageHeader, QueryState } from '@/shared/ui'
 import { LowStockPanel } from '../components/LowStockPanel'
 import { PendingBookingsPanel } from '../components/PendingBookingsPanel'
 import { RecentJobsPanel } from '../components/RecentJobsPanel'
@@ -12,8 +12,11 @@ export function DashboardPage() {
   const { data: stats, isLoading, error, refetch } = useDashboardReport()
 
   return (
-    <div className="space-y-5 max-w-7xl">
-      <h1 className="page-title">{isManager ? 'Manager Dashboard' : 'Admin Dashboard'}</h1>
+    <div className="space-y-5">
+      <PageHeader
+        title={isManager ? 'Manager Dashboard' : 'Admin Dashboard'}
+        description={new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
+      />
       <QueryState isLoading={isLoading} error={error} onRetry={refetch}>
         {stats && <StatsGrid stats={stats} basePath={basePath} />}
       </QueryState>

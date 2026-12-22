@@ -1,5 +1,6 @@
+import { ClipboardList, IndianRupee, Settings, Wrench } from 'lucide-react'
 import { useState } from 'react'
-import { QueryState, StatCard } from '@/shared/ui'
+import { PageHeader, QueryState, StatCard } from '@/shared/ui'
 import { fmtMoney } from '@/shared/utils/format'
 import { CounterSalesCard } from '../components/CounterSalesCard'
 import { RevenueCharts } from '../components/RevenueCharts'
@@ -10,43 +11,40 @@ export function ReportsPage() {
   const { data, isLoading, error, refetch } = useRevenueReport({ period })
 
   return (
-    <div className="space-y-5 max-w-7xl">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="page-title mb-0">📈 Reports</h1>
-        <select
-          className="input w-auto text-xs"
-          aria-label="Period"
-          value={period}
-          onChange={e => setPeriod(e.target.value)}
-        >
-          <option value="today">Today</option>
-          <option value="week">Last 7 Days</option>
-          <option value="month">Last 30 Days</option>
-          <option value="year">Last Year</option>
-        </select>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Reports"
+        actions={
+          <select className="input w-auto" aria-label="Period" value={period} onChange={e => setPeriod(e.target.value)}>
+            <option value="today">Today</option>
+            <option value="week">Last 7 Days</option>
+            <option value="month">Last 30 Days</option>
+            <option value="year">Last Year</option>
+          </select>
+        }
+      />
       <QueryState isLoading={isLoading} error={error} onRetry={refetch}>
         {data && (
           <div className="space-y-5">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <StatCard
-                icon="💰"
+                icon={<IndianRupee size={20} />}
                 label="Total Revenue"
                 value={fmtMoney(data.totals.totalRevenue ?? 0)}
-                color="text-green-400"
+                color="text-success"
               />
-              <StatCard icon="📋" label="Total Jobs" value={data.totals.totalJobs ?? 0} />
+              <StatCard icon={<ClipboardList size={20} />} label="Total Jobs" value={data.totals.totalJobs ?? 0} />
               <StatCard
-                icon="🔧"
+                icon={<Wrench size={20} />}
                 label="Labour Revenue"
                 value={fmtMoney(data.totals.totalLabour ?? 0)}
-                color="text-blue-400"
+                color="text-info"
               />
               <StatCard
-                icon="⚙️"
+                icon={<Settings size={20} />}
                 label="Spares Revenue"
                 value={fmtMoney(data.totals.totalSpares ?? 0)}
-                color="text-purple-400"
+                color="text-accent"
               />
             </div>
             <CounterSalesCard sales={data.counterSales} />

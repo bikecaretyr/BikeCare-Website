@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useBookings } from '@/features/bookings'
 import { Empty, QueryState } from '@/shared/ui'
@@ -9,9 +10,9 @@ export function PendingBookingsPanel({ basePath }: { basePath: string }) {
   const { data, isLoading, error, refetch } = useBookings({ status: 'Pending', limit: 6 })
 
   return (
-    <Panel title="Pending Bookings" link={{ label: 'All →', onClick: () => navigate(`${basePath}/bookings`) }}>
+    <Panel title="Pending Bookings" link={{ label: 'View all', onClick: () => navigate(`${basePath}/bookings`) }}>
       <QueryState isLoading={isLoading} error={error} onRetry={refetch}>
-        {data?.rows.length === 0 && <Empty icon="📅" text="No pending bookings 🎉" />}
+        {data?.rows.length === 0 && <Empty icon={<CalendarDays size={26} />} text="No pending bookings" />}
         <div className="space-y-1">
           {data?.rows.map(booking => (
             <div
@@ -20,9 +21,9 @@ export function PendingBookingsPanel({ basePath }: { basePath: string }) {
             >
               <div className="min-w-0">
                 <div className="text-sm font-semibold truncate">{booking.customerName}</div>
-                <div className="text-xs text-gray-500">{booking.customerPhone}</div>
+                <div className="text-xs text-subtle">{booking.customerPhone}</div>
               </div>
-              <div className="text-xs font-semibold text-amber shrink-0">{fmtDate(booking.preferredDate)}</div>
+              <div className="text-xs font-semibold text-brand-ink shrink-0">{fmtDate(booking.preferredDate)}</div>
             </div>
           ))}
         </div>

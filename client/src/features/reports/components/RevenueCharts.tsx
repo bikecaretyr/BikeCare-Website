@@ -4,8 +4,8 @@ import type { RevenueReport } from '@/shared/types'
 import { PaymentModes } from './PaymentModes'
 
 const Panel = ({ title, children }: { title: string; children: ReactNode }) => (
-  <div className="card p-4">
-    <div className="font-heading text-sm font-semibold mb-1">{title}</div>
+  <div className="card min-w-0 p-4">
+    <div className="card-title mb-1">{title}</div>
     {children}
   </div>
 )

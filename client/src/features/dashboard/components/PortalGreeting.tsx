@@ -8,10 +8,10 @@ export function PortalGreeting() {
   const branch = branches?.find(b => b._id === branchId)
 
   return (
-    <div className="bg-gradient-to-br from-amber/10 to-transparent border border-amber/20 rounded-xl p-4">
-      <div className="font-heading text-lg font-bold">👋 Hey, {user?.name.split(' ')[0]}!</div>
-      <div className="text-xs text-gray-400 mt-1">
-        {branch && `📍 ${branch.name} · `}
+    <div className="bg-gradient-to-br from-brand/10 to-transparent border border-brand/20 rounded-xl p-4">
+      <div className="font-heading text-3xl font-bold uppercase">Hey, {user?.name.split(' ')[0]}!</div>
+      <div className="text-xs text-muted mt-1">
+        {branch && `${branch.name} · `}
         {new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}
       </div>
     </div>
