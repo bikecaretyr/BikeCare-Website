@@ -1,4 +1,7 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
+
+// Dialogs can open on top of each other; Escape closes only the last one
+const openDialogs: symbol[] = []
 
 export function Modal({
   open,
@@ -13,18 +16,27 @@ export function Modal({
   children: ReactNode
   wide?: boolean
 }) {
+  const close = useRef(onClose)
+  close.current = onClose
+
   useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+    if (!open) return
+    const id = Symbol('dialog')
+    openDialogs.push(id)
+    const closeOnEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && openDialogs[openDialogs.length - 1] === id) close.current()
     }
-    if (open) document.addEventListener('keydown', h)
-    return () => document.removeEventListener('keydown', h)
-  }, [open, onClose])
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      openDialogs.splice(openDialogs.indexOf(id), 1)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [open])
 
   if (!open) return null
   return (
     <div
-      className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 !m-0 bg-black/80 z-50 flex items-center justify-center p-0 sm:p-4"
       onClick={e => {
         if (e.target === e.currentTarget) onClose()
       }}

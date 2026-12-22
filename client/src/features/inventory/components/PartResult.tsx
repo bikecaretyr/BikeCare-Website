@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Part, VendorBatch } from '@/shared/types'
+import { sellableBatches } from './stock'
 
 interface PartResultProps {
   part: Part
@@ -9,7 +10,7 @@ interface PartResultProps {
 /** A found part with one row, and so one price, per vendor batch in stock */
 export function PartResult({ part, onAdd }: PartResultProps) {
   const [qtys, setQtys] = useState<Record<string, string>>({})
-  const batches = part.vendorBatches.filter(b => b.isActive && b.stock > 0)
+  const batches = sellableBatches(part)
   const hasMultiplePrices = new Set(batches.map(b => b.sellingPrice)).size > 1
 
   const add = (batch: VendorBatch) => {

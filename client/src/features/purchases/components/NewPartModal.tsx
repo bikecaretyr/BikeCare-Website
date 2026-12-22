@@ -1,5 +1,5 @@
+import { useState } from 'react'
 import { useSave } from '@/shared/api/useSave'
-import { useForm } from '@/shared/hooks/useForm'
 import { Field, FormActions, FormGrid, Modal, Spinner, toast } from '@/shared/ui'
 import type { Part } from '@/shared/types'
 import { createPurchasablePart } from '../api'
@@ -11,7 +11,8 @@ interface NewPartModalProps {
 }
 
 export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) {
-  const { form, set } = useForm({ partNumber: '', partName: '', brand: '' })
+  const [form, setForm] = useState({ partNumber: '', partName: '', brand: '' })
+  const set = (changes: Partial<typeof form>) => setForm(current => ({ ...current, ...changes }))
 
   const save = useSave({
     mutationFn: () => createPurchasablePart({ ...form, partNumber: form.partNumber.toUpperCase().trim(), branch }),
@@ -19,7 +20,7 @@ export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) 
     onSuccess: ({ part, message }) => {
       if (part) {
         onCreated(part)
-        toast(`Part ${form.partNumber} created and selected`, 'success')
+        toast(`Part ${part.partNumber} created and selected`, 'success')
       } else toast(message || 'Part request submitted for approval', 'warn')
       onClose()
     },
@@ -40,7 +41,7 @@ export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) 
           <input
             className="input uppercase"
             value={form.partNumber}
-            onChange={e => set('partNumber', e.target.value.toUpperCase())}
+            onChange={e => set({ partNumber: e.target.value.toUpperCase() })}
             placeholder="e.g. BRK-PAD-001"
           />
         </Field>
@@ -48,7 +49,7 @@ export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) 
           <input
             className="input"
             value={form.partName}
-            onChange={e => set('partName', e.target.value)}
+            onChange={e => set({ partName: e.target.value })}
             placeholder="e.g. Front Brake Pad"
           />
         </Field>
@@ -56,16 +57,16 @@ export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) 
           <input
             className="input"
             value={form.brand}
-            onChange={e => set('brand', e.target.value)}
+            onChange={e => set({ brand: e.target.value })}
             placeholder="Optional"
           />
         </Field>
       </FormGrid>
       <FormActions>
-        <button className="btn-outline" onClick={onClose}>
+        <button type="button" className="btn-outline" onClick={onClose}>
           Cancel
         </button>
-        <button className="btn-primary" onClick={submit} disabled={save.isPending}>
+        <button type="button" className="btn-primary" onClick={submit} disabled={save.isPending}>
           {save.isPending ? <Spinner size="sm" /> : 'Create & Select'}
         </button>
       </FormActions>

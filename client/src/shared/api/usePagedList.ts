@@ -18,6 +18,10 @@ export function usePagedList<T, F extends object, R extends PageResult<T> = Page
     placeholderData: keepPreviousData,
   })
 
+  // The last row of the last page may have been removed
+  const lastPage = Math.max(1, query.data?.pages ?? page)
+  if (page > lastPage && !query.isPlaceholderData) setState({ signature, page: lastPage })
+
   return {
     rows: query.data?.rows ?? [],
     total: query.data?.total ?? 0,

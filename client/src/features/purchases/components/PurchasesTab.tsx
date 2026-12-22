@@ -1,51 +1,57 @@
 import { useState } from 'react'
-import { QueryState, Table, Tr, Td } from '@/shared/ui'
-import type { PurchaseRow } from '@/shared/types'
-import { fmtDate } from '@/shared/utils/format'
-import { usePurchases } from '../queries'
+import { usePagedList } from '@/shared/api/usePagedList'
+import { Pagination, QueryState, SearchInput } from '@/shared/ui'
+import { listPurchases } from '../api'
 import { BulkPurchaseModal } from './BulkPurchaseModal'
+import { DueNotices } from './DueNotices'
 import { PurchaseDetailModal } from './PurchaseDetailModal'
-import { detailsOf, typeOf, vendorName } from './describe'
+import { PurchaseList } from './PurchaseList'
 
 export function PurchasesTab() {
-  const { data, isLoading, error, refetch } = usePurchases({ limit: 100 })
-  const [viewing, setViewing] = useState<PurchaseRow | null>(null)
+  const [search, setSearch] = useState('')
+  const [unpaid, setUnpaid] = useState(false)
+  const [viewing, setViewing] = useState<string | null>(null)
   const [bulk, setBulk] = useState(false)
-  const rows = data?.rows ?? []
+  const purchases = usePagedList(['purchases', 'page'], listPurchases, { search, unpaid })
+  const viewed = purchases.rows.find(row => row._id === viewing)
 
   return (
     <div className="space-y-3">
-      <div className="flex justify-end">
-        <button className="btn-primary text-xs" onClick={() => setBulk(true)}>
+      <DueNotices summary={purchases.data?.summary} />
+      <div className="flex flex-wrap gap-2 items-center">
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search vendor or part..."
+          className="flex-1 min-w-40 text-xs"
+        />
+        <select
+          className="input w-auto text-xs"
+          aria-label="Payment"
+          value={unpaid ? 'unpaid' : ''}
+          onChange={e => setUnpaid(e.target.value === 'unpaid')}
+        >
+          <option value="">All payments</option>
+          <option value="unpaid">Unpaid only</option>
+        </select>
+        <button type="button" className="btn-primary text-xs ml-auto" onClick={() => setBulk(true)}>
           + Bulk Purchase
         </button>
       </div>
-      <div className="card">
-        <QueryState isLoading={isLoading} error={error} onRetry={refetch}>
-          <Table
-            headers={['Type', 'Details', 'Vendor', 'Qty', 'Total Cost', 'Due Date', 'Paid', 'Actions']}
-            empty={rows.length === 0}
-          >
-            {rows.map(row => (
-              <Tr key={row._id}>
-                <Td>{typeOf(row)}</Td>
-                <Td>{detailsOf(row)}</Td>
-                <Td>{vendorName(row)}</Td>
-                <Td>{row.items.reduce((sum, item) => sum + item.qty, 0)}</Td>
-                <Td>₹{row.totalCost}</Td>
-                <Td>{row.paymentDueDate ? fmtDate(row.paymentDueDate) : '—'}</Td>
-                <Td>{row.paymentPaid ? 'Yes' : 'No'}</Td>
-                <Td>
-                  <button className="btn-outline px-2 py-1 text-[10px]" onClick={() => setViewing(row)}>
-                    View
-                  </button>
-                </Td>
-              </Tr>
-            ))}
-          </Table>
-        </QueryState>
-      </div>
-      {viewing && <PurchaseDetailModal purchase={viewing} onClose={() => setViewing(null)} />}
+
+      <QueryState
+        isLoading={purchases.isLoading}
+        error={purchases.error}
+        onRetry={purchases.refetch}
+        isEmpty={purchases.rows.length === 0}
+        emptyIcon="📥"
+        emptyText={search || unpaid ? 'No matching purchases' : 'No purchases yet'}
+      >
+        <PurchaseList rows={purchases.rows} onView={row => setViewing(row._id)} />
+        <Pagination page={purchases.page} pages={purchases.pages} total={purchases.total} onPage={purchases.setPage} />
+      </QueryState>
+
+      {viewed && <PurchaseDetailModal purchase={viewed} onClose={() => setViewing(null)} />}
       {bulk && <BulkPurchaseModal onClose={() => setBulk(false)} />}
     </div>
   )
