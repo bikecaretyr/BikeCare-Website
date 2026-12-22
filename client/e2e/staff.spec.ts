@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ADMIN, EMPLOYEE, expectUsable, signIn, stockedPart, visit } from './helpers'
+import { ADMIN, adminApi, EMPLOYEE, expectUsable, signIn, stockedPart, visit } from './helpers'
 
 const ADMIN_PAGES = [
   'dashboard',
@@ -77,4 +77,26 @@ test('the command palette opens a page', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Search pages' }).fill('report')
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/admin\/reports/)
+})
+
+test('a manager signs in to the manager pages', async ({ page, request }, { project }) => {
+  const api = await adminApi(request)
+  const { branches } = await api.get('/branches')
+  const manager = { email: `manager-${project.name}@example.test`, password: 'Manager@1234' }
+  await api.post('/users', { ...manager, name: 'E2E Manager', role: 'manager', branch: branches[0]._id })
+
+  await signIn(page, manager)
+  await expect(page).toHaveURL(/manager\/dashboard/)
+  await expectUsable(page)
+})
+
+test('the super admin signs in and can open the audit log', async ({ page }) => {
+  await page.goto('/superadmin')
+  await page.getByLabel('Username').fill('e2e')
+  await page.getByLabel('Password', { exact: true }).fill('E2e@12345')
+  await page.getByRole('button', { name: 'Access System' }).click()
+  await page.waitForURL(/admin\/dashboard/)
+  await visit(page, '/admin/audit')
+  await expect(page.locator('main h1')).toHaveText('Audit Logs')
+  await expectUsable(page)
 })
