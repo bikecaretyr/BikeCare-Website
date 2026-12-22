@@ -25,6 +25,7 @@ export function PartResult({ part, onAdd }: PartResultProps) {
           <span className="font-heading font-bold text-amber">{part.partNumber}</span>
           <span className="text-xs text-gray-400 ml-1.5">{part.partName}</span>
           {part.brand && <span className="text-xs text-gray-500 ml-2">{part.brand}</span>}
+          {part.shelf && <div className="text-xs text-gray-300">Shelf: {part.shelf}</div>}
         </div>
         <div className="flex items-center gap-2 shrink-0">
           {hasMultiplePrices && (

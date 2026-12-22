@@ -19,7 +19,9 @@ const keyOf = (line: SpareItem) => `${line.partId}|${line.vendorBatchId}`
 const sellable = (part: Part, search: string) =>
   part.isActive &&
   part.totalStock > 0 &&
-  `${part.partNumber} ${part.partName} ${part.brand ?? ''}`.toLowerCase().includes(search.toLowerCase())
+  `${part.partNumber} ${part.partName} ${part.brand ?? ''} ${part.shelf ?? ''}`
+    .toLowerCase()
+    .includes(search.toLowerCase())
 
 // The picker sits inside forms: Enter in one of its boxes, or from a barcode scanner, must not save the form
 const ignoreEnter = (e: KeyboardEvent) => {
@@ -92,7 +94,7 @@ export function PartsPicker({ branchId, lines, onChange, canEditPrice }: PartsPi
         <>
           <input
             className="input text-xs"
-            placeholder="Search parts by name or brand..."
+            placeholder="Search parts by name, brand or shelf..."
             aria-label="Search parts"
             value={search}
             onChange={e => setSearch(e.target.value)}
