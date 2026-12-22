@@ -1,11 +1,14 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { BUSINESS } from '@/shared/constants'
+import { mapSearch } from '../maps'
 import { WHATSAPP_URL } from '../whatsapp'
 import { ContactForm } from './ContactForm'
 import { SectionHeading } from './SectionHeading'
 
+const HEAD_OFFICE = '4HGM+V8H Thuraiyur, Trichy — 621010'
+
 const DETAILS = [
-  { Icon: MapPin, label: 'Head Office', value: '4HGM+V8H Thuraiyur, Trichy — 621010' },
+  { Icon: MapPin, label: 'Head Office', value: HEAD_OFFICE, href: mapSearch('4HGM+V8H Thuraiyur') },
   { Icon: Phone, label: 'Phone', value: BUSINESS.phone, href: 'tel:04327223224' },
   { Icon: MessageCircle, label: 'WhatsApp', value: '+91 98424 19401', href: WHATSAPP_URL },
   { Icon: Mail, label: 'Email', value: BUSINESS.email, href: `mailto:${BUSINESS.email}` },
@@ -27,7 +30,11 @@ export function ContactSection() {
                 <div className="min-w-0">
                   <div className="text-xs uppercase tracking-wider text-subtle">{label}</div>
                   {href ? (
-                    <a href={href} className="break-words font-medium hover:text-brand-ink hover:underline">
+                    <a
+                      href={href}
+                      {...(href.startsWith('https:') && { target: '_blank', rel: 'noopener noreferrer' })}
+                      className="break-words font-medium hover:text-brand-ink hover:underline"
+                    >
                       {value}
                     </a>
                   ) : (

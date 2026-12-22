@@ -1,12 +1,27 @@
 import { Clock, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react'
 import { QueryState } from '@/shared/ui'
 import type { Branch } from '@/shared/types'
+import { branchMapUrl } from '../maps'
 import { usePublicBranches } from '../queries'
 import { SectionHeading } from './SectionHeading'
 
 function BranchActions({ branch }: { branch: Branch }) {
+  const mapUrl = branchMapUrl(branch)
+
   return (
-    <div className="mt-auto flex gap-2 pt-4">
+    <div className="mt-auto flex flex-wrap gap-2 pt-4">
+      {mapUrl && (
+        <a
+          href={mapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-primary w-full"
+          aria-label={`Directions to ${branch.name}`}
+        >
+          <Navigation size={16} aria-hidden />
+          Directions
+        </a>
+      )}
       {branch.phone && (
         <a href={`tel:${branch.phone}`} className="btn-outline flex-1 px-2" aria-label={`Call ${branch.name}`}>
           <Phone size={16} aria-hidden />
@@ -22,17 +37,6 @@ function BranchActions({ branch }: { branch: Branch }) {
           aria-label={`WhatsApp ${branch.name}`}
         >
           <MessageCircle size={16} aria-hidden />
-        </a>
-      )}
-      {branch.googleMapsUrl && (
-        <a
-          href={branch.googleMapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-outline px-3"
-          aria-label={`Map to ${branch.name}`}
-        >
-          <Navigation size={16} aria-hidden />
         </a>
       )}
     </div>
