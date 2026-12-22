@@ -3,7 +3,7 @@ const CreditNote = require('./credit-note.model');
 const Branch = require('../branches/branch.model');
 const { parseLines, parsePayment, parseCustomer, toPrice, text } = require('./sales.input');
 const { AppError } = require('../../shared/errors');
-const { scopedBranch, assertBranch } = require('../../shared/branch');
+const { scopedBranch, assertBranch, BILL_FIELDS } = require('../../shared/branch');
 const { actorId } = require('../../shared/actor');
 const { lineKey, assertActiveParts, resolveItems, moveStock } = require('../../shared/stock');
 const { withTransaction } = require('../../shared/transaction');
@@ -13,7 +13,6 @@ const { toPaise } = require('../../shared/money');
 const { audit } = require('../../shared/audit');
 
 const LIST_BRANCH = 'name code';
-const BILL_BRANCH = 'name code address phone whatsapp email gst';
 const SEARCH_FIELDS = ['saleNo', 'invoice.number', 'customerName', 'customerPhone'];
 
 // The price asked for each part and batch, where the client gave one
@@ -154,7 +153,7 @@ const findSale = async (user, id) => {
 const getSale = async (ctx, id) => {
   const sale = await findSale(ctx.user, id);
   await sale.populate([
-    { path: 'branch', select: BILL_BRANCH },
+    { path: 'branch', select: BILL_FIELDS },
     { path: 'createdBy', select: 'name' },
   ]);
   const creditNotes = await CreditNote.find({ sale: sale._id }).sort({ createdAt: 1, _id: 1 });

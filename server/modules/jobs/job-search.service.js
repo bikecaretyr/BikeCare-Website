@@ -1,6 +1,6 @@
 const JobCard = require('./job.model');
 const { AppError } = require('../../shared/errors');
-const { ownBranch, scopedBranch } = require('../../shared/branch');
+const { ownBranch, scopedBranch, CONTACT_FIELDS } = require('../../shared/branch');
 const { pageParams, searchFilter, pageOf } = require('../../shared/paginate');
 
 const SEARCH_FIELDS = ['jobNo', 'vehicleNumber', 'customerName', 'customerPhone', 'mechanic'];
@@ -45,7 +45,7 @@ const listJobs = async (ctx, query) => {
   const params = pageParams(query);
   const [jobs, total] = await Promise.all([
     JobCard.find(filter)
-      .populate('branch', 'name code address phone whatsapp')
+      .populate('branch', CONTACT_FIELDS)
       .populate('createdBy', 'name')
       .sort({ createdAt: -1, _id: -1 })
       .skip(params.skip)

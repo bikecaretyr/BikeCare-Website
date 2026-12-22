@@ -8,11 +8,13 @@ const { pick } = require('../../shared/pick');
 const CREATE_FIELDS = ['name', 'phone', 'paymentDueDays', 'vehicleModels', 'branches'];
 const UPDATE_FIELDS = [...CREATE_FIELDS, 'isActive'];
 
-// Vendors with no branches are shared; otherwise the user's branch must be listed
+// Vendors with no branches are shared; otherwise the branch must be listed
+const servesBranch = (vendor, branch) =>
+  !vendor.branches?.length || vendor.branches.some((b) => String(b._id || b) === String(branch));
+
 const assertVendorVisible = (user, vendor) => {
   const own = ownBranch(user);
-  if (own && vendor.branches?.length && !vendor.branches.some((b) => String(b._id || b) === String(own)))
-    throw new AppError('Access denied.', 403);
+  if (own && !servesBranch(vendor, own)) throw new AppError('Access denied.', 403);
 };
 
 const loadVendor = async (id) => {
@@ -66,4 +68,12 @@ const deleteVendor = async (ctx, id) => {
   await audit(ctx, { action: 'DELETE_VENDOR', targetModel: 'Vendor', targetId: vendor._id });
 };
 
-module.exports = { assertVendorVisible, listVendors, getVendor, createVendor, updateVendor, deleteVendor };
+module.exports = {
+  servesBranch,
+  assertVendorVisible,
+  listVendors,
+  getVendor,
+  createVendor,
+  updateVendor,
+  deleteVendor,
+};

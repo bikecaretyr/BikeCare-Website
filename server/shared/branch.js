@@ -2,6 +2,10 @@
 const mongoose = require('mongoose');
 const { AppError } = require('./errors');
 
+// The branch details printed on a document; a tax bill also needs the GST registration
+const CONTACT_FIELDS = 'name code address phone whatsapp';
+const BILL_FIELDS = `${CONTACT_FIELDS} email gst`;
+
 const isGlobal = (user) => ['superadmin', 'admin'].includes(user?.role);
 
 // The branch the user is locked to, or null for global roles
@@ -28,4 +32,4 @@ const branchMatch = (user, requested) => {
   return { branch: new mongoose.Types.ObjectId(String(branch)) };
 };
 
-module.exports = { isGlobal, ownBranch, scopedBranch, assertBranch, branchMatch };
+module.exports = { CONTACT_FIELDS, BILL_FIELDS, isGlobal, ownBranch, scopedBranch, assertBranch, branchMatch };

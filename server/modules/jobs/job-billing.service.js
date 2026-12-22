@@ -1,8 +1,9 @@
 const JobCard = require('./job.model');
 const Branch = require('../branches/branch.model');
-const { INVOICE_BRANCH, findJob } = require('./jobs.service');
+const { findJob } = require('./jobs.service');
 const { audit } = require('../../shared/audit');
 const { AppError } = require('../../shared/errors');
+const { BILL_FIELDS } = require('../../shared/branch');
 const { actorId } = require('../../shared/actor');
 const { roundMoney } = require('../../shared/money');
 const { nextInvoiceNumber } = require('../../shared/numbering');
@@ -41,7 +42,7 @@ const issueInvoice = async (ctx, { id }) => {
       meta: { number: invoice.number },
     });
   });
-  return JobCard.findById(id).populate('branch', INVOICE_BRANCH);
+  return JobCard.findById(id).populate('branch', BILL_FIELDS);
 };
 
 const assertPayable = (job, amount) => {
