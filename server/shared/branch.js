@@ -1,0 +1,22 @@
+// The single source of branch isolation: only admin and superadmin may cross branches
+const { AppError } = require('./errors');
+
+const isGlobal = (user) => ['superadmin', 'admin'].includes(user?.role);
+
+// The branch the user is locked to, or null for global roles
+const ownBranch = (user) => {
+  if (isGlobal(user)) return null;
+  if (!user?.branch) throw new AppError('No branch assigned to this account.', 403);
+  return user.branch;
+};
+
+// Branch to query or write: restricted users cannot override their own
+const scopedBranch = (user, requested) => ownBranch(user) || requested;
+
+// Guard for records loaded by ID
+const assertBranch = (user, branch) => {
+  const own = ownBranch(user);
+  if (own && String(branch?._id || branch) !== String(own)) throw new AppError('Access denied.', 403);
+};
+
+module.exports = { isGlobal, ownBranch, scopedBranch, assertBranch };

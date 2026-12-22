@@ -1,7 +1,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { setup } = require('./helpers');
-const { financialYear } = require('../server/utils/invoice');
+const { financialYear } = require('../server/shared/numbering');
 
 let t;
 before(async () => { t = await setup(); });
