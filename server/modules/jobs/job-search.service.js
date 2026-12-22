@@ -45,7 +45,7 @@ const listJobs = async (ctx, query) => {
   const params = pageParams(query);
   const [jobs, total] = await Promise.all([
     JobCard.find(filter)
-      .populate('branch', 'name code')
+      .populate('branch', 'name code address phone whatsapp')
       .populate('createdBy', 'name')
       .sort({ createdAt: -1, _id: -1 })
       .skip(params.skip)
