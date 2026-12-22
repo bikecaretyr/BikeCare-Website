@@ -13,7 +13,16 @@ export interface Branch {
   phone?: string; phoneType?: 'mobile' | 'landline'; whatsapp?: string; googleMapsUrl?: string; email?: string
   workingHours?: { open: string; close: string; days?: string[] }
   isActive: boolean
+  gst?: GstDetails
 }
+
+export interface GstDetails {
+  number?: string
+  partsHsn?: string; labourSac?: string
+  partsRate?: number; labourRate?: number
+}
+
+export interface ExtraItem { kind: 'part' | 'labour'; description: string; qty: number; rate: number }
 
 export interface Service {
   _id: string; name: string; description?: string
@@ -42,6 +51,8 @@ export interface JobCard {
   engineOil?: string
   sparesUsed?: SpareItem[]   // always structured array — never a string
   workDone?: string
+  extraItems?: ExtraItem[]
+  invoice?: Omit<GstDetails, 'number'> & { number?: string; issuedAt?: string; gstin?: string }
   status: JobStatus
   labourCharge: number; waterWash: number; sparesCost: number
   discount: number; totalAmount: number

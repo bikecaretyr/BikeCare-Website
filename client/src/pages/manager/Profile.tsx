@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
-import { auth as authApi } from '../../api/client'
+import { auth as authApi, branches as branchesApi } from '../../api/client'
+import { GstSettings } from '../../components/GstSettings'
 import { Spinner, Field, FormActions, toast } from '../../components/ui'
 import type { Branch } from '../../types'
 
@@ -10,6 +11,12 @@ export function ManagerProfile() {
   const navigate = useNavigate()
   const [pw, setPw] = useState({current:'',next:'',confirm:''})
   const [saving, setSaving] = useState(false)
+  const [branch, setBranch] = useState<Branch | null>(null)
+  // user.branch is an ID after login and an object after a reload
+  const branchId = typeof user?.branch === 'object' ? (user.branch as Branch | null)?._id : user?.branch
+  useEffect(() => {
+    branchesApi.list().then(d => setBranch(d.branches.find(b => b._id === branchId) ?? null)).catch(() => toast('Could not load GST details', 'error'))
+  }, [branchId])
   async function changePass(){
     if(!pw.current||!pw.next){toast('All fields required','error');return}
     if(pw.next!==pw.confirm){toast('Passwords do not match','error');return}
@@ -26,6 +33,12 @@ export function ManagerProfile() {
           <div><div className="text-xs text-gray-500 uppercase tracking-wide mb-0.5">Branch</div><div>{user?.branch&&typeof user.branch==='object'?(user.branch as Branch).name:'—'}</div></div>
         </div>
       </div>
+      {branch && (
+        <div className="card p-5 space-y-3">
+          <div className="card-title">GST details — {branch.name}</div>
+          <GstSettings branch={branch} />
+        </div>
+      )}
       <div className="card p-5 space-y-3">
         <div className="card-title">Change Password</div>
         {[['current','Current Password'],['next','New Password'],['confirm','Confirm Password']].map(([f,l])=>(

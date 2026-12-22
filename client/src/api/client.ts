@@ -91,6 +91,8 @@ export const pub = {
 export const jobs = {
   list:   (p?: Record<string, string>) => req<{ jobs: JobCard[]; total: number }>(`/jobs${qs(p ?? {})}`),
   create: (body: Record<string, unknown>) => post<{ job: JobCard }>('/jobs', body),
+  get:    (id: string) => req<{ job: JobCard }>(`/jobs/${id}`),
+  issueInvoice: (id: string) => post<{ job: JobCard }>(`/jobs/${id}/invoice`, {}),
   update: (id: string, body: Record<string, unknown>) => patch<{ success: boolean; message: string }>(`/jobs/${id}`, body),
   addSpares: (id: string, body: Record<string, unknown>) => post<{ job: JobCard }>(`/jobs/${id}/spares`, body),
   remove: (id: string) => del<{ success: boolean }>(`/jobs/${id}`),
@@ -137,6 +139,7 @@ export const branches = {
   activate:   (id: string) => patch<{ success: boolean }>(`/branches/${id}/activate`, {}),
   deactivate: (id: string) => patch<{ success: boolean }>(`/branches/${id}/deactivate`, {}),
   remove:     (id: string) => del<{ success: boolean }>(`/branches/${id}`),
+  updateGst:  (id: string, body: Record<string, unknown>) => patch<{ branch: Branch }>(`/branches/${id}/gst`, body),
 }
 
 // ── Services ───────────────────────────────────────────────

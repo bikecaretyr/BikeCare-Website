@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { branches as branchesApi } from '../../api/client'
 import { Spinner, StatusBadge, Modal, FormGrid, Field, FormActions, toast, Confirm } from '../../components/ui'
 import type { Branch } from '../../types'
+import { GstSettings } from '../../components/GstSettings'
 
 interface ConfirmState { title: string; message: string; onConfirm: () => Promise<void> }
 
@@ -11,6 +12,7 @@ export function AdminBranches() {
   const [modal, setModal] = useState<Branch | 'new' | null>(null)
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null)
   const [saving, setSaving] = useState(false)
+  const [gstBranch, setGstBranch] = useState<Branch | null>(null)
 
   const emptyForm = { name: '', code: '', street: '', city: 'Trichy', pincode: '', phone: '', phoneType: 'landline', whatsapp: '', open: '08:00', close: '20:00', mapsUrl: '' }
   const [form, setForm] = useState(emptyForm)
@@ -77,10 +79,12 @@ export function AdminBranches() {
               <div className="text-xs text-gray-400 space-y-0.5 mb-3">
                 {b.address?.street && <div>📍 {b.address.street}, {b.address.city}</div>}
                 {b.phone && <div>📞 {b.phone}</div>}
+                <div>🧾 GSTIN: {b.gst?.number || 'Not set'}</div>
                 <div>🕐 {b.workingHours?.open} – {b.workingHours?.close}</div>
               </div>
               <div className="flex gap-2 flex-wrap">
                 <button className="btn-outline text-xs px-3 py-1.5" onClick={() => openEdit(b)}>Edit</button>
+                <button className="btn-outline text-xs px-3 py-1.5" onClick={() => setGstBranch(b)}>GST</button>
                 {b.isActive
                   ? <button className="btn-danger text-xs px-3 py-1.5" onClick={() => confirmDeactivate(b)}>Deactivate</button>
                   : <>
@@ -191,6 +195,10 @@ export function AdminBranches() {
           <button className="btn-outline" onClick={() => setModal(null)}>Cancel</button>
           <button className="btn-primary" onClick={save} disabled={saving}>{saving ? <Spinner size="sm" /> : '💾 Save'}</button>
         </FormActions>
+      </Modal>
+
+      <Modal open={!!gstBranch} onClose={() => setGstBranch(null)} title={`GST — ${gstBranch?.name ?? ''}`}>
+        {gstBranch && <GstSettings key={gstBranch._id} branch={gstBranch} onSaved={() => { setGstBranch(null); load() }} />}
       </Modal>
 
       <Confirm
