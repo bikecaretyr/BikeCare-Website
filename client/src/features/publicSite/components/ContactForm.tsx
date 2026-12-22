@@ -1,7 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { Field, toast } from '@/shared/ui'
+import { whatsappLink } from '../whatsapp'
 
 const EMPTY = { name: '', contact: '', message: '' }
+
+const messageText = ({ name, contact, message }: typeof EMPTY) =>
+  [message.trim(), name.trim() && `Name: ${name.trim()}`, contact.trim() && `Contact: ${contact.trim()}`]
+    .filter(Boolean)
+    .join('\n')
 
 export function ContactForm() {
   const [form, setForm] = useState(EMPTY)
@@ -9,8 +15,9 @@ export function ContactForm() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    toast('Message sent! We will get back to you shortly.')
-    setForm(EMPTY)
+    if (!form.message.trim()) return toast('Please type a message', 'error')
+    // The form keeps its text: the visitor still has to press send in WhatsApp
+    window.open(whatsappLink(messageText(form)), '_blank', 'noopener')
   }
 
   return (
@@ -33,7 +40,7 @@ export function ContactForm() {
           onChange={e => set('contact', e.target.value)}
         />
       </Field>
-      <Field label="Message">
+      <Field label="Message" required>
         <textarea
           className="input resize-none"
           rows={4}
@@ -43,7 +50,7 @@ export function ContactForm() {
         />
       </Field>
       <button type="submit" className="btn-primary w-full">
-        Send Message
+        💬 Send on WhatsApp
       </button>
     </form>
   )

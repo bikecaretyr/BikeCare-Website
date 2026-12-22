@@ -1,9 +1,10 @@
+import { WHATSAPP_URL } from '../whatsapp'
 import { ContactForm } from './ContactForm'
 
 const DETAILS = [
   { icon: '📍', label: 'Head Office', value: '4HGM+V8H Thuraiyur, Trichy — 621010' },
   { icon: '📞', label: 'Phone', value: '04327 223 224', href: 'tel:04327223224' },
-  { icon: '💬', label: 'WhatsApp', value: '+91 98424 19401', href: 'https://wa.me/919842419401' },
+  { icon: '💬', label: 'WhatsApp', value: '+91 98424 19401', href: WHATSAPP_URL },
   { icon: '✉️', label: 'Email', value: 'bikecaretyr@gmail.com', href: 'mailto:bikecaretyr@gmail.com' },
   { icon: '🕐', label: 'Hours', value: 'Mon–Sat: 9:30 AM – 7:30 PM' },
 ]
