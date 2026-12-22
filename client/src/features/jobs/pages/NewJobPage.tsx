@@ -1,3 +1,4 @@
+import { PageHeader } from '@/shared/ui'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useSave } from '@/shared/api/useSave'
@@ -18,8 +19,8 @@ export function NewJobPage() {
   })
 
   return (
-    <div className="space-y-4">
-      <div className="page-title">🔧 New Job Card</div>
+    <div className="mx-auto max-w-4xl space-y-4">
+      <PageHeader title="New Job Card" />
       <div className="card">
         <div className="card-header">
           <span className="card-title">Vehicle & Customer</span>

@@ -12,7 +12,7 @@ const CHARGE_FIELDS = [
   ['discount', 'Discount (₹)'],
 ] as const
 
-const READ_ONLY = 'input bg-[#090b10] cursor-default'
+const READ_ONLY = 'input bg-bg cursor-default'
 
 interface ServiceFieldsProps {
   values: JobFormValues
@@ -53,19 +53,19 @@ export function ServiceFields({ values, set, spares, job, onCollect }: ServiceFi
         </Field>
       ))}
       <Field label="Total (₹)">
-        <div className={`${READ_ONLY} text-amber font-heading text-lg font-bold`}>{fmtRupees(total)}</div>
+        <div className={`${READ_ONLY} text-brand-ink font-heading text-lg font-bold`}>{fmtRupees(total)}</div>
       </Field>
       {job && (
         <>
           <Field label="Paid (₹)">
-            <div className={`${READ_ONLY} text-green-400 font-bold`}>{fmtRupees(job.paidAmount)}</div>
+            <div className={`${READ_ONLY} text-success font-bold`}>{fmtRupees(job.paidAmount)}</div>
           </Field>
           <Field label="Balance (₹)">
             <div className="flex gap-2">
-              <div className={`${READ_ONLY} text-red-400 font-bold`}>{fmtRupees(amountDue(total, job.paidAmount))}</div>
+              <div className={`${READ_ONLY} text-danger font-bold`}>{fmtRupees(amountDue(total, job.paidAmount))}</div>
               {onCollect && canCollect(job) && (
                 <button type="button" className="btn-success shrink-0 text-xs" onClick={onCollect}>
-                  💰 Collect
+                  Collect
                 </button>
               )}
             </div>

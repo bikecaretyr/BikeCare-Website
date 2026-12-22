@@ -44,7 +44,7 @@ export function ConvertBookingModal({ booking, onClose }: { booking: Booking; on
     <Modal open onClose={onClose} title={`${isEmployee ? 'Accept' : 'Convert'} Booking: ${booking.bookingRef}`} wide>
       <div className="space-y-4">
         <BookingSummary booking={booking} />
-        <p className="text-xs text-amber bg-amber/5 border border-amber/15 rounded-lg px-3 py-2">
+        <p className="text-xs text-brand-ink bg-brand/5 border border-brand/15 rounded-lg px-3 py-2">
           Fill in the additional details to create a job card from this booking.
         </p>
         <JobForm

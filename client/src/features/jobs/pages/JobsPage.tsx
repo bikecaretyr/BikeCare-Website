@@ -1,7 +1,9 @@
+import { ClipboardList } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useAccess } from '@/features/auth'
 import { usePagedList } from '@/shared/api/usePagedList'
-import { Pagination, QueryState } from '@/shared/ui'
+import { PageHeader, Pagination, QueryState } from '@/shared/ui'
 import { listJobs } from '../api'
 import { JobDialog, type OpenDialog } from '../components/JobDialog'
 import { JobFilters, type JobFilterValues } from '../components/JobFilters'
@@ -14,15 +16,18 @@ export function JobsPage() {
   const jobs = usePagedList(['jobs', 'paged'], listJobs, filters)
 
   return (
-    <div className={isEmployee ? 'space-y-3' : 'space-y-5 max-w-7xl'}>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="page-title mb-0">{isEmployee ? '📋 Job List' : 'Jobs'}</h1>
-        {!isEmployee && (
-          <button type="button" className="btn-primary" onClick={() => setDialog({ kind: 'new' })}>
-            + New Job
-          </button>
-        )}
-      </div>
+    <div className={'space-y-4'}>
+      <PageHeader
+        title={isEmployee ? 'Job List' : 'Job Cards'}
+        actions={
+          !isEmployee && (
+            <button type="button" className="btn-primary" onClick={() => setDialog({ kind: 'new' })}>
+              <Plus size={16} aria-hidden />
+              New Job
+            </button>
+          )
+        }
+      />
 
       <JobFilters
         filters={filters}
@@ -36,7 +41,7 @@ export function JobsPage() {
           error={jobs.error}
           onRetry={jobs.refetch}
           isEmpty={!jobs.rows.length}
-          emptyIcon="📋"
+          emptyIcon={<ClipboardList size={26} />}
           emptyText="No job cards found"
         >
           <JobList jobs={jobs.rows} open={setDialog} />

@@ -10,9 +10,7 @@ export function RejectBookingModal({ booking, onClose }: { booking: Booking; onC
   return (
     <Modal open onClose={onClose} title="Reject Booking">
       <div className="space-y-3">
-        <p className="text-sm text-gray-400">
-          Optionally provide a reason — this will be visible in the booking record.
-        </p>
+        <p className="text-sm text-muted">Optionally provide a reason — this will be visible in the booking record.</p>
         <Field label="Reason (optional)">
           <textarea
             className="input resize-none"

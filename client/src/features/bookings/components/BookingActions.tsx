@@ -1,3 +1,4 @@
+import { ArrowRight, Check, X } from 'lucide-react'
 import { useAccess } from '@/features/auth'
 import type { Booking } from '@/shared/types'
 
@@ -23,7 +24,8 @@ export function BookingActions({
     if (!open || booking.convertedToJobCard) return null
     return (
       <button type="button" className="btn-primary text-xs px-3 py-1.5" onClick={() => onConvert(booking)}>
-        Accept →
+        Accept
+        <ArrowRight size={14} aria-hidden />
       </button>
     )
   }
@@ -39,7 +41,7 @@ export function BookingActions({
             disabled={busy}
             onClick={() => onConfirm(booking)}
           >
-            ✓
+            <Check size={15} aria-hidden />
           </button>
           <button
             type="button"
@@ -47,7 +49,7 @@ export function BookingActions({
             aria-label="Reject booking"
             onClick={() => onReject(booking)}
           >
-            ✕
+            <X size={15} aria-hidden />
           </button>
         </>
       )}
@@ -57,7 +59,8 @@ export function BookingActions({
           className="btn-primary px-2 py-1 text-xs whitespace-nowrap"
           onClick={() => onConvert(booking)}
         >
-          → Job
+          <ArrowRight size={14} aria-hidden />
+          Job
         </button>
       )}
     </div>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSave } from '@/shared/api/useSave'
-import { Field, Spinner, toast } from '@/shared/ui'
+import { Field, FormActions, Spinner, toast } from '@/shared/ui'
 import type { JobCard } from '@/shared/types'
 import { updateJob, type JobInput } from '../api'
 import { isClosed, JOB_KEYS, NEXT_STATUS } from '../jobRules'
@@ -16,7 +16,7 @@ export function JobProgress({ job, onClose }: { job: JobCard; onClose: () => voi
   })
 
   if (isClosed(job)) {
-    return <p className="text-xs text-gray-500 text-center">This job is {job.status.toLowerCase()}.</p>
+    return <p className="text-xs text-subtle text-center">This job is {job.status.toLowerCase()}.</p>
   }
 
   const ready = job.status === 'Ready'
@@ -30,13 +30,13 @@ export function JobProgress({ job, onClose }: { job: JobCard; onClose: () => voi
   return (
     <>
       {job.status === 'Received' && (
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-muted">
           Changing to <strong>In Progress</strong> — confirm by tapping the button below.
         </p>
       )}
       {job.status === 'In Progress' && (
         <>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-muted">
             Changing to <strong>Ready</strong> — describe all work completed:
           </p>
           <Field label="Work Done *">
@@ -48,28 +48,22 @@ export function JobProgress({ job, onClose }: { job: JobCard; onClose: () => voi
               onChange={e => setWorkDone(e.target.value)}
             />
           </Field>
-          <p className="text-xs text-gray-600">💡 Parts/spares can be assigned directly from this job view.</p>
+          <p className="text-xs text-subtle">Parts/spares can be assigned directly from this job view.</p>
         </>
       )}
       {ready && (
-        <div className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-xs text-amber-100">
+        <div className="rounded-lg border border-brand/30 bg-brand/10 p-3 text-xs text-brand-ink">
           Employees can move jobs only up to <strong>Ready</strong>. Delivery must be completed by manager/admin.
         </div>
       )}
-      <div className="flex gap-2 justify-end pt-1">
+      <FormActions>
         <button type="button" className="btn-outline" onClick={onClose}>
           Cancel
         </button>
         <button type="button" className="btn-primary" onClick={advance} disabled={update.isPending || ready}>
-          {update.isPending ? (
-            <Spinner size="sm" />
-          ) : ready ? (
-            'Delivery restricted'
-          ) : (
-            `Mark ${NEXT_STATUS[job.status]} →`
-          )}
+          {update.isPending ? <Spinner size="sm" /> : ready ? 'Delivery restricted' : `Mark ${NEXT_STATUS[job.status]}`}
         </button>
-      </div>
+      </FormActions>
     </>
   )
 }
