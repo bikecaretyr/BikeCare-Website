@@ -1,5 +1,5 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { toast } from '@/shared/ui'
+import { useQueryClient } from '@tanstack/react-query'
+import { useSave } from '@/shared/api/useSave'
 import type { Summary } from '@/shared/types'
 import { markAllRead } from './api'
 
@@ -15,7 +15,7 @@ const allRead = (summary: Summary): Summary => ({
 export function useMarkAllRead() {
   const queryClient = useQueryClient()
 
-  return useMutation({
+  return useSave({
     mutationFn: markAllRead,
     onMutate: async () => {
       // A poll already in flight would bring the unread count back
@@ -24,10 +24,7 @@ export function useMarkAllRead() {
       if (previous) queryClient.setQueryData(SUMMARY_KEY, allRead(previous))
       return { previous }
     },
-    onError: (error, _input, context) => {
-      queryClient.setQueryData(SUMMARY_KEY, context?.previous)
-      toast(error.message, 'error')
-    },
+    onError: (_error, _input, context) => queryClient.setQueryData(SUMMARY_KEY, context?.previous),
     // Not awaited: the button need not wait for the refresh
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] })

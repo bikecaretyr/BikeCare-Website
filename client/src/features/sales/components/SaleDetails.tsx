@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { StatusBadge } from '@/shared/ui'
 import type { CreditNote, Sale } from '@/shared/types'
 import { fmtDate, fmtRupees } from '@/shared/utils/format'
-import { lineTotal } from '@/shared/utils/money'
-import { lineKey } from '../refund'
+import { lineKey, lineTotal } from '@/shared/utils/money'
 
 interface SaleDetailsProps {
   sale: Sale

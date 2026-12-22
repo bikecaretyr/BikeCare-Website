@@ -1,13 +1,6 @@
 const Part = require('../inventory/part.model');
 const { AppError } = require('../../shared/errors');
-const { resolveItems } = require('../../shared/stock');
-
-const lineKey = (line) => `${line.partId}|${line.vendorBatchId}`;
-
-const assertActive = async (lines) => {
-  const inactive = await Part.findOne({ _id: { $in: lines.map((line) => line.partId) }, isActive: false });
-  if (inactive) throw new AppError(`Part ${inactive.partName} is no longer active.`, 400);
-};
+const { lineKey, assertActiveParts, resolveItems } = require('../../shared/stock');
 
 const assertPartsInBranch = async (items, branchId) => {
   const ids = items.map((item) => item.partId);
@@ -19,7 +12,7 @@ const assertPartsInBranch = async (items, branchId) => {
 const newLines = async (items, branchId) => {
   const requested = Array.isArray(items) ? items.map((item) => item && { ...item, qty: item.qty ?? 1 }) : [];
   const lines = await resolveItems(requested, branchId);
-  await assertActive(lines);
+  await assertActiveParts(lines);
   return lines;
 };
 
@@ -70,7 +63,7 @@ const replaceLines = async (job, items) => {
   for (const [key, item] of incoming) {
     if (parseInt(item.qty, 10) >= 1) lines.push(await editedLine(item, current.get(key)));
   }
-  await assertActive(lines.filter((line) => !current.has(lineKey(line))));
+  await assertActiveParts(lines.filter((line) => !current.has(lineKey(line))));
   return lines;
 };
 

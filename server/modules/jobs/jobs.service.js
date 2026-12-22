@@ -77,6 +77,12 @@ const createJob = async (ctx, input) => {
   });
 };
 
+// With the branch details the printed job sheet needs
+const createJobForSheet = async (ctx, input) => {
+  const job = await createJob(ctx, input);
+  return job.populate('branch', 'name code address phone whatsapp');
+};
+
 // Saves a job whose spares or status changed and moves stock to match
 const saveWithStock = async (ctx, job, heldBefore) => {
   await job.validate();
@@ -165,4 +171,4 @@ const deleteJob = (ctx, { id, reason }) =>
     return { pending: false };
   });
 
-module.exports = { INVOICE_BRANCH, findJob, getJob, createJob, updateJob, addSpares, deleteJob };
+module.exports = { INVOICE_BRANCH, findJob, getJob, createJob, createJobForSheet, updateJob, addSpares, deleteJob };

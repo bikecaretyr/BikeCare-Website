@@ -195,7 +195,9 @@ The vehicle number and the phone number given at the workshop are both needed.
 * View inventory
 * Convert bookings into jobs
 * Submit approval requests
-* Assign spare parts
+* Assign spare parts, record engine oil and work done
+* Collect payments
+* Ask for a job to be deleted
 * Sell parts over the counter
 * View own request status
 * Mobile-first workflow UI
@@ -206,6 +208,7 @@ Employees:
 
 * Cannot directly modify protected data
 * Cannot deliver jobs
+* Cannot set charges, discounts or the payment mode
 * Cannot bypass approval workflows
 * Cannot access other branches
 
@@ -445,6 +448,13 @@ Supports:
 * Mechanic assignment
 * Status workflow system
 
+## Payments and Credit
+
+* A payment is money received by Cash, UPI or Card, in full or in part
+* Managers and admins can mark a job **Credit**; it stays Credit until nothing is owed
+* Delivering a job with money owed asks to collect it or to deliver on credit
+* Credit Manager lists credit jobs and delivered jobs with a balance, and sales with a balance
+
 ---
 
 # 🧾 Counter Sales
@@ -484,6 +494,8 @@ Snapshots ensure historical accuracy even if vendor or pricing changes later.
 * Part changes
 * Data updates
 * Deletions
+
+Branch managers and admins are notified of each new request, and the badge counts every request not yet decided.
 
 ## Managers/Admins Can
 

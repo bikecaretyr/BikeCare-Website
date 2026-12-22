@@ -3,13 +3,15 @@ import { PageHeader } from '@/shared/ui'
 import { useNavigate } from 'react-router-dom'
 import { useAccess, useAuth } from '@/features/auth'
 import { useBranch } from '@/features/branches'
+import { useErrorToast } from '@/shared/hooks/useErrorToast'
 import { BranchGstCard } from '../components/BranchGstCard'
 import { ChangePasswordCard } from '../components/ChangePasswordCard'
 
 function AccountCard() {
   const { user, branchId, isManager } = useAccess()
   // Right after sign-in the user holds only the branch ID
-  const { data: branch } = useBranch(branchId)
+  const { data: branch, error } = useBranch(branchId)
+  useErrorToast(error)
   const branchName = branch?.name ?? (branchId || isManager ? '—' : 'All Branches')
 
   return (

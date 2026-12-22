@@ -6,9 +6,8 @@ const { AppError } = require('../../shared/errors');
 const { actorId } = require('../../shared/actor');
 const { roundMoney } = require('../../shared/money');
 const { nextInvoiceNumber } = require('../../shared/numbering');
+const { PAYMENT_MODES } = require('../../shared/payments');
 const { withTransaction } = require('../../shared/transaction');
-
-const PAYMENT_MODES = ['Cash', 'UPI', 'Card'];
 
 // The GST details are frozen on the job together with the number
 const newInvoice = async ({ code, gst }) => {

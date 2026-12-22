@@ -1,10 +1,12 @@
 import { useAccess } from '@/features/auth'
 import { useBranches } from '@/features/branches'
+import { useErrorToast } from '@/shared/hooks/useErrorToast'
 
 export function PortalGreeting() {
   const { user, branchId } = useAccess()
   // Right after sign-in the user holds only the branch ID
-  const { data: branches } = useBranches()
+  const { data: branches, error } = useBranches()
+  useErrorToast(error)
   const branch = branches?.find(b => b._id === branchId)
 
   return (

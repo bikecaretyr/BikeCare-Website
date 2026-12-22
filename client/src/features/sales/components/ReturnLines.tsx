@@ -1,6 +1,6 @@
 import type { SaleItem } from '@/shared/types'
 import { fmtRupees } from '@/shared/utils/format'
-import { lineKey } from '../refund'
+import { lineKey } from '@/shared/utils/money'
 
 interface ReturnLinesProps {
   items: SaleItem[]

@@ -1,8 +1,9 @@
 import type { RevenueReport } from '@/shared/types'
 import { fmtMoney } from '@/shared/utils/format'
+import { sumOf } from '@/shared/utils/money'
 
 export function PaymentModes({ modes }: { modes: RevenueReport['revenueByMode'] }) {
-  const total = modes.reduce((sum, mode) => sum + (mode.revenue || 0), 0)
+  const total = sumOf(modes.map(mode => mode.revenue || 0))
 
   return (
     <div className="space-y-2 mt-2">

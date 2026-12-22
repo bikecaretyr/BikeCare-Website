@@ -1,6 +1,14 @@
 const Part = require('../modules/inventory/part.model');
 const { AppError } = require('./errors');
 
+// One line per part and vendor batch, on jobs and sales alike
+const lineKey = (line) => `${line.partId}|${line.vendorBatchId}`;
+
+const assertActiveParts = async (lines) => {
+  const inactive = await Part.findOne({ _id: { $in: lines.map((line) => line.partId) }, isActive: false });
+  if (inactive) throw new AppError(`Part ${inactive.partName} is no longer active.`, 400);
+};
+
 // Spares a job currently has out of stock
 const heldSpares = (job) => (job.stockReturned ? [] : [...(job.sparesUsed || [])]);
 
@@ -11,7 +19,7 @@ const moveStock = async (before, after, userId) => {
   const tally = (spares, sign) => {
     for (const s of spares) {
       if (!s?.partId || !s.vendorBatchId) continue;
-      const key = `${s.partId}|${s.vendorBatchId}`;
+      const key = lineKey(s);
       const change = changes.get(key) || { partId: String(s.partId), batchId: s.vendorBatchId, take: 0 };
       change.take += sign * (Number(s.qty) || 0);
       changes.set(key, change);
@@ -99,4 +107,4 @@ const addBatch = async (part, { vendor, purchasePrice, sellingPrice, qty }, user
   return part.vendorBatches[part.vendorBatches.length - 1];
 };
 
-module.exports = { heldSpares, moveStock, resolveItems, addBatch };
+module.exports = { lineKey, assertActiveParts, heldSpares, moveStock, resolveItems, addBatch };

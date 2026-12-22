@@ -19,9 +19,10 @@ const normaliseNumber = (partNumber) =>
     .trim();
 
 const assertNumberFree = async (partNumber, branch, ignoreId) => {
-  const existing = await Part.findOne({ partNumber: normaliseNumber(partNumber), branch, _id: { $ne: ignoreId } });
+  const number = normaliseNumber(partNumber);
+  const existing = await Part.findOne({ partNumber: number, branch, _id: { $ne: ignoreId } });
   if (existing)
-    throw new AppError(`Part number ${partNumber} already exists in this branch.`, 409, { partId: existing._id });
+    throw new AppError(`Part number ${number} already exists in this branch.`, 409, { partId: existing._id });
 };
 
 const loadPart = async (user, id) => {
@@ -123,4 +124,4 @@ const deletePart = async (ctx, id, input) => {
   return { part };
 };
 
-module.exports = { listParts, getPart, createPart, updatePart, deactivateBatch, deletePart };
+module.exports = { assertNumberFree, listParts, getPart, createPart, updatePart, deactivateBatch, deletePart };
