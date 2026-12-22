@@ -147,7 +147,7 @@ jobCardSchema.pre('save', async function () {
 });
 
 // Auto-calculate sparesCost from structured sparesUsed, then total
-jobCardSchema.pre('save', function (next) {
+jobCardSchema.pre('save', function () {
   this.sparesCost = (this.sparesUsed || []).reduce((sum, item) => sum + (item.sellingPrice || 0) * (item.qty || 1), 0);
   const extras = (this.extraItems || []).reduce((sum, item) => sum + item.qty * item.rate, 0);
   // Rounded to paise, or float noise would leave a paid job with a balance
@@ -168,7 +168,6 @@ jobCardSchema.pre('save', function (next) {
   } else {
     this.paymentStatus = 'Pending';
   }
-  next();
 });
 
 jobCardSchema.index({ branch: 1, createdAt: -1 });

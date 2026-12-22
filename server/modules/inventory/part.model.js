@@ -50,9 +50,8 @@ partSchema.methods.recalculateStock = function () {
 };
 
 // Keep totalStock in sync on every save
-partSchema.pre('save', function (next) {
+partSchema.pre('save', function () {
   this.recalculateStock();
-  next();
 });
 
 partSchema.virtual('isLowStock').get(function () {
