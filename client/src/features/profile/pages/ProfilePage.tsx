@@ -45,18 +45,21 @@ export function ProfilePage() {
       <h1 className="page-title">👤 My Profile</h1>
       <AccountCard />
       {isManager && <BranchGstCard />}
-      <ChangePasswordCard />
+      {/* The superadmin's password is set on the server, and its menu has the logout button */}
       {!isSuperAdmin && (
-        <button
-          type="button"
-          className="btn-danger w-full"
-          onClick={async () => {
-            await logout()
-            navigate('/login')
-          }}
-        >
-          🚪 Logout
-        </button>
+        <>
+          <ChangePasswordCard />
+          <button
+            type="button"
+            className="btn-danger w-full"
+            onClick={async () => {
+              await logout()
+              navigate('/login')
+            }}
+          >
+            🚪 Logout
+          </button>
+        </>
       )}
     </div>
   )
