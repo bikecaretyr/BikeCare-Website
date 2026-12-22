@@ -198,12 +198,32 @@ test('the list is paged, searchable and filtered within the branch', async () =>
   assert.equal((await list(t.manager, 'status[a]=b&vehicle[a]=b&search[a]=b')).total, 2);
 });
 
+const track = async (query) => {
+  const res = await fetch(`${t.url}/api/public/track?${query}`);
+  return { status: res.status, body: await res.json() };
+};
+
+test('public tracking needs the vehicle and phone number to match', async () => {
+  await t.makeJob(t.A._id, 'TRACK1', { customerPhone: '+91 98765 11111', customerName: 'Ravi' });
+  await t.makeJob(t.A._id, 'TRACK1', { customerPhone: '9876522222' });
+  await t.makeJob(t.A._id, 'TRACK2');
+
+  for (const query of ['vehicle=track1', 'phone=9876511111', '', 'vehicle=track1&phone=none'])
+    assert.equal((await track(query)).status, 400, query);
+  for (const query of ['vehicle=track1&phone=9876500000', 'vehicle=nope&phone=9876511111', 'vehicle=track2&phone=1'])
+    assert.equal((await track(query)).status, 404, query);
+
+  const { status, body } = await track('vehicle=track1&phone=9876511111');
+  assert.equal(status, 200);
+  assert.equal(body.jobs.length, 1);
+  for (const hidden of ['paymentStatus', 'customerPhone', 'customerName', 'totalAmount'])
+    assert.equal(hidden in body.jobs[0], false, hidden);
+  assert.equal(body.jobs[0].branch.name, 'A');
+});
+
 test('public tracking and lookup cope with query values that are not text', async () => {
-  const track = async (query) => (await fetch(`${t.url}/api/public/track?${query}`)).status;
-  assert.equal(await track('vehicle=list1'), 200);
-  assert.equal(await track('vehicle[a]=b'), 400);
-  assert.equal(await track('phone[a]=b'), 400);
-  assert.equal(await track('vehicle=list1&phone[a]=b'), 200);
+  for (const query of ['vehicle[a]=b&phone=1', 'phone[a]=b&vehicle=list1'])
+    assert.equal((await track(query)).status, 400, query);
   assert.equal((await t.call(t.manager, 'GET', '/jobs/vehicle-lookup?vehicle[a]=b')).status, 400);
   assert.equal((await t.call('superadmin', 'GET', '/jobs/vehicle-lookup?vehicle=list3')).body.found, true);
 });

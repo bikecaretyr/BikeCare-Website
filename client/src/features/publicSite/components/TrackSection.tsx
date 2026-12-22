@@ -14,14 +14,14 @@ function TrackForm() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const empty = !vehicle.trim() && !phone.trim()
-    setMissing(empty)
-    if (!empty) search(vehicle, phone)
+    const incomplete = !vehicle.trim() || !phone.trim()
+    setMissing(incomplete)
+    if (!incomplete) search(vehicle, phone)
   }
 
   return (
     <>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} className="space-y-3">
         <Field label="Vehicle Number">
           <input
             className="input uppercase"
@@ -30,7 +30,6 @@ function TrackForm() {
             onChange={e => setVehicle(e.target.value.toUpperCase())}
           />
         </Field>
-        <div className="my-3 text-center text-xs text-subtle">— or —</div>
         <Field label="Phone Number">
           <input
             className="input"
@@ -54,7 +53,7 @@ function TrackForm() {
         </button>
       </form>
       {missing ? (
-        <TrackError message="Enter vehicle number or phone" />
+        <TrackError message="Enter both the vehicle number and the phone number" />
       ) : (
         <>
           {error && <TrackError message={error.message} onRetry={notFound ? undefined : () => retry()} />}
@@ -76,7 +75,7 @@ export function TrackSection() {
         <SectionHeading
           tag="Real-Time Status"
           title="Track Your Vehicle"
-          intro="Enter your vehicle number or registered phone to see service status."
+          intro="Enter your vehicle number and the phone number you gave us to see service status."
         />
         <div className="min-w-0 rounded-2xl border border-border bg-bg p-5 sm:p-7">
           <TrackForm />

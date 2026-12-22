@@ -7,7 +7,7 @@ const router = express.Router();
 
 const admins = [protect, authorize(...ROLES.admins)];
 
-router.get('/public/branches', publicApiLimiter, branches.getBranches);
+router.get('/public/branches', publicApiLimiter, branches.getPublicBranches);
 router.get('/branches', protect, branches.getBranches);
 router.post('/branches', admins, branches.createBranch);
 router.get('/branches/:id', protect, branches.getBranch);

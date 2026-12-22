@@ -4,8 +4,10 @@ const User = require('../server/modules/users/user.model');
 const Branch = require('../server/modules/branches/branch.model');
 const Service = require('../server/modules/services/service.model');
 const logger = require('../server/shared/logger');
+const { seedPasswords } = require('./seed-passwords');
 
 const seed = async () => {
+  const passwords = seedPasswords(process.env); // before anything is written
   await mongoose.connect(env.mongoUri);
   logger.info('Connected to MongoDB for seeding...');
 
@@ -61,7 +63,7 @@ const seed = async () => {
     await User.create({
       name: process.env.ADMIN_NAME || 'Balaji Motors Admin',
       email: adminEmail,
-      password: process.env.ADMIN_PASSWORD || 'Admin@1234',
+      password: passwords.admin,
       role: 'admin',
       branch: null,
     });
@@ -72,11 +74,11 @@ const seed = async () => {
 
   // ── Demo Employee ─────────────────────────────────────
   const empEmail = 'employee@balajimotor.in';
-  if (!(await User.findOne({ email: empEmail }))) {
+  if (passwords.demoEmployee && !(await User.findOne({ email: empEmail }))) {
     await User.create({
       name: 'Demo Employee',
       email: empEmail,
-      password: 'Employee@1234',
+      password: passwords.demoEmployee,
       role: 'employee',
       branch: branches[0]._id,
     });
@@ -163,11 +165,7 @@ const seed = async () => {
   }
 
   logger.info('\n🎉 Database seeded successfully!');
-  logger.info(`\n📋 Login Credentials:`);
-  logger.info(`   Admin    → ${adminEmail} / ${process.env.ADMIN_PASSWORD || 'Admin@1234'}`);
-  logger.info(`   Employee → ${empEmail} / Employee@1234`);
-  logger.info(`   SuperAdmin → /superadmin (use .env credentials)`);
-  logger.info('\n⚠  Change all passwords after first login!\n');
+  logger.info(`   Admin → ${adminEmail}, with ADMIN_PASSWORD from .env if it was created just now`);
 
   await mongoose.disconnect();
   process.exit(0);

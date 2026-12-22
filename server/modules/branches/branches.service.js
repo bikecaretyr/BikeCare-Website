@@ -32,6 +32,10 @@ const listBranches = (query) => {
   return Branch.find(filter).sort({ name: 1 });
 };
 
+// Public: only what the website shows, so no GST details and no closed branches
+const PUBLIC_FIELDS = 'name address phone whatsapp googleMapsUrl workingHours';
+const listPublicBranches = () => Branch.find({ isActive: true }).select(PUBLIC_FIELDS).sort({ name: 1 });
+
 const getBranch = async (id) => found(await Branch.findById(id));
 
 const createBranch = async (ctx, input) => {
@@ -75,4 +79,13 @@ const deleteBranch = async (ctx, id) => {
   await auditBranch(ctx, 'DELETE_BRANCH', branch, 'high');
 };
 
-module.exports = { listBranches, getBranch, createBranch, updateBranch, updateGst, setActive, deleteBranch };
+module.exports = {
+  listBranches,
+  listPublicBranches,
+  getBranch,
+  createBranch,
+  updateBranch,
+  updateGst,
+  setActive,
+  deleteBranch,
+};

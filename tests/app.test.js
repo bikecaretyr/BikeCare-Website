@@ -52,6 +52,19 @@ test('an unknown origin is refused with 403', async () => {
   assert.equal(allowed.status, 200);
 });
 
+test('the public branch list has open branches only, without GST or internal details', async () => {
+  await t.A.updateOne({ gst: { number: '33AAAAA0000A1Z5' }, email: 'a@test.in' });
+  await t.B.updateOne({ isActive: false });
+  const { branches } = await (await get('/api/public/branches?activeOnly=false')).json();
+  await t.B.updateOne({ isActive: true });
+  assert.deepEqual(
+    branches.map((branch) => branch.name),
+    ['A']
+  );
+  for (const hidden of ['gst', 'email', 'code', 'isActive', 'createdAt'])
+    assert.equal(hidden in branches[0], false, hidden);
+});
+
 const login = (email, password) =>
   fetch(`${t.url}/api/auth/login`, {
     method: 'POST',

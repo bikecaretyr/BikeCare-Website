@@ -1,11 +1,11 @@
 import { Clock, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react'
 import { QueryState } from '@/shared/ui'
-import type { Branch } from '@/shared/types'
+import type { PublicBranch } from '../api'
 import { branchMapUrl } from '../maps'
 import { usePublicBranches } from '../queries'
 import { SectionHeading } from './SectionHeading'
 
-function BranchActions({ branch }: { branch: Branch }) {
+function BranchActions({ branch }: { branch: PublicBranch }) {
   const mapUrl = branchMapUrl(branch)
 
   return (
@@ -43,7 +43,7 @@ function BranchActions({ branch }: { branch: Branch }) {
   )
 }
 
-function BranchCard({ branch }: { branch: Branch }) {
+function BranchCard({ branch }: { branch: PublicBranch }) {
   return (
     <li className="reveal card flex flex-col p-5 transition-colors hover:border-brand">
       <MapPin size={24} aria-hidden className="mb-3 text-brand-ink" />

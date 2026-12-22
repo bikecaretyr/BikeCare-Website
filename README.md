@@ -181,12 +181,8 @@ Customers can track:
 * Current service status
 * Assigned mechanic
 * Delivery status
-* Payment status
 
-Search methods:
-
-* Vehicle number
-* Phone number
+The vehicle number and the phone number given at the workshop are both needed.
 
 ---
 
@@ -732,7 +728,8 @@ ESLint checks those marked with \*.
 # 🛡 Security Notes
 
 * Never commit `.env`
-* Change seeded passwords immediately
+* This repository is public: never put a password or key in it
+* The public endpoints return only what the website shows
 * Use strong JWT secrets
 * Use HTTPS in production
 * Restrict server ports
@@ -755,18 +752,13 @@ ESLint checks those marked with \*.
 
 ---
 
-# 📋 Default Seed Credentials
+# 📋 Seeded Accounts
 
-```txt
-Admin:
-admin@balajimotor.in
+There are no default passwords. `npm run seed` reads them from `.env` and stops if one is missing, too short or a
+published default.
 
-Employee:
-employee@balajimotor.in
-Employee@1234
-```
-
-Change immediately after deployment.
+* Admin: `ADMIN_EMAIL` and `ADMIN_PASSWORD`
+* Demo employee, for local use only: `employee@balajimotor.in`, created only when `DEMO_EMPLOYEE_PASSWORD` is set
 
 ---
 
