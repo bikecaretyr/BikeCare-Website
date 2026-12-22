@@ -5,7 +5,7 @@ const { creationFields, assertMayChange, moneyValues, moneyChanges } = require('
 const { audit } = require('../../shared/audit');
 const { notifyApprovers } = require('../../shared/notify');
 const { AppError } = require('../../shared/errors');
-const { scopedBranch, assertBranch } = require('../../shared/branch');
+const { scopedBranch, assertBranch, CONTACT_FIELDS, BILL_FIELDS } = require('../../shared/branch');
 const { actorId } = require('../../shared/actor');
 const { pick } = require('../../shared/pick');
 const { heldSpares, moveStock } = require('../../shared/stock');
@@ -41,8 +41,6 @@ const UPDATE_FIELDS = [
   'creditCollectedMode',
 ];
 
-const INVOICE_BRANCH = 'name code address phone whatsapp email gst';
-
 const findJob = async (ctx, id) => {
   const job = await JobCard.findById(id);
   if (!job) throw new AppError('Job card not found.', 404);
@@ -51,10 +49,11 @@ const findJob = async (ctx, id) => {
 };
 
 const getJob = async (ctx, { id }) => {
-  const job = await JobCard.findById(id).populate('branch', INVOICE_BRANCH).populate('createdBy', 'name email');
-  if (!job) throw new AppError('Job card not found.', 404);
-  assertBranch(ctx.user, job.branch);
-  return job;
+  const job = await findJob(ctx, id);
+  return job.populate([
+    { path: 'branch', select: BILL_FIELDS },
+    { path: 'createdBy', select: 'name email' },
+  ]);
 };
 
 const createJob = async (ctx, input) => {
@@ -80,7 +79,7 @@ const createJob = async (ctx, input) => {
 // With the branch details the printed job sheet needs
 const createJobForSheet = async (ctx, input) => {
   const job = await createJob(ctx, input);
-  return job.populate('branch', 'name code address phone whatsapp');
+  return job.populate('branch', CONTACT_FIELDS);
 };
 
 // Saves a job whose spares or status changed and moves stock to match
@@ -171,4 +170,4 @@ const deleteJob = (ctx, { id, reason }) =>
     return { pending: false };
   });
 
-module.exports = { INVOICE_BRANCH, findJob, getJob, createJob, createJobForSheet, updateJob, addSpares, deleteJob };
+module.exports = { findJob, getJob, createJob, createJobForSheet, updateJob, addSpares, deleteJob };

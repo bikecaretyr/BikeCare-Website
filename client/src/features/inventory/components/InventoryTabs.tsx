@@ -2,6 +2,7 @@ import { Factory, Package, PackagePlus, type LucideIcon } from 'lucide-react'
 import { useAccess } from '@/features/auth'
 import { usePurchases } from '@/features/purchases'
 import { useVendors } from '@/features/vendors'
+import { useErrorToast } from '@/shared/hooks/useErrorToast'
 import { useParts } from '../queries'
 
 export type InventoryTab = 'parts' | 'vendors' | 'purchases'
@@ -17,6 +18,9 @@ export function InventoryTabs({ tab, onChange }: InventoryTabsProps) {
   const parts = useParts({ limit: 1 })
   const vendors = useVendors()
   const purchases = usePurchases({ limit: 1 })
+  useErrorToast(parts.error)
+  useErrorToast(isGlobal ? vendors.error : null)
+  useErrorToast(purchases.error)
 
   const tabs: { key: InventoryTab; label: string; icon: LucideIcon; count?: number }[] = [
     { key: 'parts', label: 'Parts', icon: Package, count: parts.data?.total },

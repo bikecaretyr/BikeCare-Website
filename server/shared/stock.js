@@ -72,7 +72,7 @@ const resolveItems = async (items, branchId) => {
     const qty = parseInt(item.qty, 10) || 0;
     assertSellable(part, batch, qty, branchId);
 
-    const key = `${part._id}|${batch._id}`;
+    const key = lineKey({ partId: part._id, vendorBatchId: batch._id });
     const line = lines.get(key);
     if (line) line.qty += qty;
     else

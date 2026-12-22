@@ -3,7 +3,7 @@ const Vendor = require('../vendors/vendor.model');
 const PurchaseEntry = require('./purchase-entry.model');
 const Purchase = require('./purchase.model');
 const { findRow } = require('./purchase-history.service');
-const { assertVendorVisible } = require('../vendors/vendors.service');
+const { assertVendorVisible, servesBranch } = require('../vendors/vendors.service');
 const { audit } = require('../../shared/audit');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch, assertBranch } = require('../../shared/branch');
@@ -120,8 +120,7 @@ const createPurchase = (ctx, input) =>
     const vendor = await loadVendor(input.vendorId);
     const branch = scopedBranch(ctx.user, input.branch || ctx.user.branch);
     if (!branch) throw new AppError('Branch is required.', 400);
-    if (vendor.branches?.length && !vendor.branches.some((b) => String(b) === String(branch)))
-      throw new AppError('Vendor is not assigned to this branch.', 400);
+    if (!servesBranch(vendor, branch)) throw new AppError('Vendor is not assigned to this branch.', 400);
     const parts = await loadParts(items, branch);
 
     const userId = actorId(ctx.user);
