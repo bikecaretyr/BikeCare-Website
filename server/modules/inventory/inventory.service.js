@@ -1,0 +1,119 @@
+const Part = require('./part.model');
+const requests = require('./part-requests');
+const { audit } = require('../../shared/audit');
+const { AppError } = require('../../shared/errors');
+const { scopedBranch, assertBranch } = require('../../shared/branch');
+const { actorId } = require('../../shared/actor');
+const { LOW_STOCK } = require('../../shared/filters');
+const { pageParams, searchFilter, pageOf } = require('../../shared/paginate');
+const { pick } = require('../../shared/pick');
+
+const CREATE_FIELDS = ['partNumber', 'partName', 'brand', 'minStock'];
+const UPDATE_FIELDS = [...CREATE_FIELDS, 'isActive'];
+
+const normaliseNumber = (partNumber) =>
+  String(partNumber ?? '')
+    .toUpperCase()
+    .trim();
+
+const assertNumberFree = async (partNumber, branch, ignoreId) => {
+  const existing = await Part.findOne({ partNumber: normaliseNumber(partNumber), branch, _id: { $ne: ignoreId } });
+  if (existing)
+    throw new AppError(`Part number ${partNumber} already exists in this branch.`, 409, { partId: existing._id });
+};
+
+const loadPart = async (user, id) => {
+  const part = await Part.findById(id);
+  if (!part) throw new AppError('Part not found.', 404);
+  assertBranch(user, part.branch);
+  return part;
+};
+
+const listFilter = (user, query) => {
+  const filter = {
+    isActive: true,
+    $and: [
+      searchFilter(query.search, ['partNumber', 'partName', 'brand']),
+      query.lowStock === 'true' ? LOW_STOCK : {},
+      query.inStock === 'true' ? { totalStock: { $gt: 0 } } : {},
+    ],
+  };
+  const branch = scopedBranch(user, query.branch);
+  if (branch) filter.branch = branch;
+  return filter;
+};
+
+const listParts = async (ctx, query) => {
+  const paging = pageParams(query);
+  const filter = listFilter(ctx.user, query);
+  const [parts, total] = await Promise.all([
+    Part.find(filter)
+      .populate('branch', 'name code')
+      .populate('vendorBatches.vendorId', 'name phone')
+      .sort({ partNumber: 1, _id: 1 })
+      .skip(paging.skip)
+      .limit(paging.limit),
+    Part.countDocuments(filter),
+  ]);
+  return { ...pageOf(paging, total, parts), parts };
+};
+
+const getPart = async (ctx, id) => {
+  const part = await loadPart(ctx.user, id);
+  return part.populate([
+    { path: 'branch', select: 'name code' },
+    { path: 'vendorBatches.vendorId', select: 'name phone paymentDueDays' },
+  ]);
+};
+
+// Employees get `{ request }`, everyone else `{ part }`
+const createPart = async (ctx, input) => {
+  const branch = scopedBranch(ctx.user, input.branch) || ctx.user.branch;
+  if (!branch) throw new AppError('Branch required.', 400);
+  const partNumber = normaliseNumber(input.partNumber);
+  if (!partNumber) throw new AppError('Part number is required.', 400);
+
+  const fields = pick(input, CREATE_FIELDS);
+  if (ctx.user.role === 'employee') return { request: await requests.requestAdd(ctx, fields, branch, input.reason) };
+
+  await assertNumberFree(input.partNumber, branch);
+  const part = await Part.create({ ...fields, partNumber, branch, createdBy: actorId(ctx.user) });
+  await audit(ctx, { action: 'CREATE_PART', targetModel: 'Part', targetId: part._id });
+  return { part };
+};
+
+const updatePart = async (ctx, id, input) => {
+  const part = await loadPart(ctx.user, id);
+  const fields = pick(input, UPDATE_FIELDS);
+  if (ctx.user.role === 'employee') return { request: await requests.requestEdit(ctx, part, fields, input.reason) };
+
+  if (fields.partNumber) await assertNumberFree(fields.partNumber, part.branch, part._id);
+  part.set(fields);
+  part.lastModifiedBy = actorId(ctx.user);
+  await part.save();
+  await audit(ctx, { action: 'UPDATE_PART', targetModel: 'Part', targetId: part._id });
+  return { part };
+};
+
+const deactivateBatch = async (ctx, partId, batchId) => {
+  const part = await loadPart(ctx.user, partId);
+  const batch = part.vendorBatches.id(batchId);
+  if (!batch) throw new AppError('Batch not found.', 404);
+  batch.isActive = false;
+  part.lastModifiedBy = actorId(ctx.user);
+  await part.save();
+  await audit(ctx, { action: 'DEACTIVATE_BATCH', targetModel: 'Part', targetId: part._id });
+  return part;
+};
+
+const deletePart = async (ctx, id, input) => {
+  const part = await loadPart(ctx.user, id);
+  if (ctx.user.role === 'employee') return { request: await requests.requestDelete(ctx, part, input?.reason) };
+
+  part.isActive = false;
+  await part.save();
+  await audit(ctx, { action: 'DELETE_PART', targetModel: 'Part', targetId: part._id, severity: 'medium' });
+  return { part };
+};
+
+module.exports = { listParts, getPart, createPart, updatePart, deactivateBatch, deletePart };
