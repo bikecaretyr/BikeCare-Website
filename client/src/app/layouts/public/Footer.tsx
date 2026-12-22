@@ -1,6 +1,6 @@
+import { LogoFull } from '@/shared/ui'
 import { BUSINESS } from '@/shared/constants'
 import { SECTION_LINKS } from './links'
-import { Logo } from './Logo'
 
 const COLUMNS = [
   {
@@ -27,7 +27,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6 md:pb-8">
         <div className="mb-10 grid grid-cols-2 gap-8 lg:grid-cols-4">
           <div className="col-span-2 space-y-3 lg:col-span-1">
-            <Logo />
+            <LogoFull className="w-36" />
             <p className="text-sm text-muted">Trichy's trusted two-wheeler service center since 2007.</p>
           </div>
           {COLUMNS.map(column => (

@@ -30,3 +30,16 @@ test('the sign-in pages are accessible', async ({ page }) => {
     await expectUsable(page)
   }
 })
+
+test('every branch and the head office open in Google Maps', async ({ page }) => {
+  await page.goto('/')
+  const cards = page.locator('#branches li')
+  await expect(cards.first()).toBeVisible()
+  const links = cards.getByRole('link', { name: /^Directions to/ })
+  await expect(links).toHaveCount(await cards.count())
+  await expect(links.first()).toHaveAttribute('href', /^https:\/\/\S+/)
+  await expect(page.locator('#contact').getByRole('link', { name: /Thuraiyur/ })).toHaveAttribute(
+    'href',
+    /google\.com\/maps/
+  )
+})
