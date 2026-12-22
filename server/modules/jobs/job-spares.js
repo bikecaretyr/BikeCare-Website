@@ -12,7 +12,7 @@ const assertActive = async (lines) => {
 const assertPartsInBranch = async (items, branchId) => {
   const ids = items.map((item) => item.partId);
   if (await Part.exists({ _id: { $in: ids }, branch: { $ne: branchId } }))
-    throw new AppError('Spare parts must belong to the job branch.', 400);
+    throw new AppError('Parts must belong to the same branch.', 400);
 };
 
 // Lines for spares the job does not hold yet, priced from their batches

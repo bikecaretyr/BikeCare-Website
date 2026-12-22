@@ -99,7 +99,7 @@ test('sale items are filled from their batch and duplicates merged', async () =>
   assert.equal((await t.model('Part').findById(part._id)).totalStock, 10);
 
   const rejects = (items, branch, message) => assert.rejects(resolveItems(items, branch), { message });
-  await rejects([item], t.B._id, 'Spare parts must belong to the job branch.');
+  await rejects([item], t.B._id, 'Parts must belong to the same branch.');
   await rejects([{ ...item, qty: 0 }], t.A._id, 'Quantity must be at least 1.');
   await rejects(
     [{ ...item, vendorBatchId: String(t.A._id) }],

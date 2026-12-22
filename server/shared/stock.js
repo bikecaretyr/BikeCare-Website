@@ -48,7 +48,7 @@ const moveStock = async (before, after, userId) => {
 
 const assertSellable = (part, batch, qty, branchId) => {
   if (!part) throw new AppError('Part not found.', 404);
-  if (String(part.branch) !== String(branchId)) throw new AppError('Spare parts must belong to the job branch.', 400);
+  if (String(part.branch) !== String(branchId)) throw new AppError('Parts must belong to the same branch.', 400);
   if (!batch || !batch.isActive)
     throw new AppError(`Selected vendor batch is no longer available for part ${part.partName}.`, 400);
   if (qty < 1) throw new AppError('Quantity must be at least 1.', 400);
