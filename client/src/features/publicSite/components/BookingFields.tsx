@@ -90,7 +90,7 @@ export function VisitFields({ form: { values, set, branches } }: { form: Booking
         </Field>
       </FormGrid>
       {branches.error && (
-        <p role="alert" className="text-xs text-red-400">
+        <p role="alert" className="text-xs text-danger">
           {branches.error.message}
           <button type="button" className="ml-2 underline font-semibold" onClick={() => branches.refetch()}>
             Retry

@@ -1,3 +1,4 @@
+import { MessageCircle } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Field, toast } from '@/shared/ui'
 import { whatsappLink } from '../whatsapp'
@@ -21,8 +22,8 @@ export function ContactForm() {
   }
 
   return (
-    <form className="card p-6 space-y-3" onSubmit={submit}>
-      <h3 className="font-heading text-lg font-semibold">Send us a Message</h3>
+    <form className="card space-y-3 p-5 shadow-pop sm:p-8" onSubmit={submit}>
+      <h3 className="display text-3xl">Send us a Message</h3>
       <Field label="Name">
         <input
           className="input"
@@ -50,7 +51,8 @@ export function ContactForm() {
         />
       </Field>
       <button type="submit" className="btn-primary w-full">
-        💬 Send on WhatsApp
+        <MessageCircle size={18} aria-hidden />
+        Send on WhatsApp
       </button>
     </form>
   )
