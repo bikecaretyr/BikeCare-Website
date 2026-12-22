@@ -1,0 +1,11 @@
+node_modules
+client/node_modules
+.git
+.github
+.env
+.env.*
+logs
+tests
+docs
+*.md
+*.archive

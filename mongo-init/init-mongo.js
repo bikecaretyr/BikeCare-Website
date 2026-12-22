@@ -1,12 +1,13 @@
-db = db.getSiblingDB('balaji_motors_bms');
+// Runs once, when the database volume is first created.
+// The credentials come from .env through docker-compose.yml.
+const { MONGO_APP_USER, MONGO_APP_PASS, MONGO_DB } = process.env;
+if (!MONGO_APP_USER || !MONGO_APP_PASS || !MONGO_DB) {
+  throw new Error('Set MONGO_APP_USER, MONGO_APP_PASS and MONGO_DB in .env');
+}
 
+db = db.getSiblingDB(MONGO_DB);
 db.createUser({
-  user: 'bms_app',
-  pwd: '765a34e2ca709b435f2a5347c7b8b7ec41244709b4ee7ec5d9fa957ea7b4b2c5',
-  roles: [
-    {
-      role: 'readWrite',
-      db: 'balaji_motors_bms'
-    }
-  ]
+  user: MONGO_APP_USER,
+  pwd: MONGO_APP_PASS,
+  roles: [{ role: 'readWrite', db: MONGO_DB }],
 });
