@@ -8,6 +8,53 @@ const { assertBranch } = require('../utils/branch');
 const { actorId } = require('../utils/actor');
 const { heldSpares, moveStock } = require('../utils/stock');
 
+const pick = (data, fields) =>
+  Object.fromEntries(fields.filter((f) => data?.[f] !== undefined).map((f) => [f, data[f]]));
+
+const assertPartNumberFree = async (partNumber, branch, ignoreId) => {
+  const number = String(partNumber).toUpperCase().trim();
+  if (await Part.exists({ partNumber: number, branch, _id: { $ne: ignoreId } }))
+    throw new AppError(`Part number ${number} already exists in this branch.`, 409);
+};
+
+const PART_FIELDS = ['partNumber', 'partName', 'brand', 'minStock'];
+
+// Documents are saved (not findByIdAndUpdate) so totals and stock are recalculated.
+// Spares and status are left out of job edits, as they must move stock.
+const applyRequest = async (request, userId) => {
+  const { type, targetId, branch, requestedData: data } = request;
+
+  if (type === 'job_edit' || type === 'job_delete') {
+    const job = await JobCard.findById(targetId);
+    if (type === 'job_delete') {
+      if (!job) return;
+      await moveStock(heldSpares(job), [], userId);
+      return job.deleteOne();
+    }
+    if (!job) throw new AppError('Job card not found.', 404);
+    job.set(pick(data, ['actualDelivery', 'expectedDelivery', 'mechanic', 'engineOil', 'workDone', 'labourCharge', 'waterWash', 'discount', 'paymentMode']));
+    job.lastModifiedBy = userId;
+    return job.save();
+  }
+
+  if (type === 'part_add') {
+    await assertPartNumberFree(data.partNumber, branch);
+    return Part.create({ ...pick(data, PART_FIELDS), branch, createdBy: request.requestedBy._id });
+  }
+
+  if (type === 'part_edit' || type === 'part_delete') {
+    const part = await Part.findById(targetId);
+    if (!part) throw new AppError('Part not found.', 404);
+    if (type === 'part_delete') part.isActive = false;
+    else {
+      if (data.partNumber) await assertPartNumberFree(data.partNumber, part.branch, part._id);
+      part.set(pick(data, PART_FIELDS));
+    }
+    part.lastModifiedBy = userId;
+    return part.save();
+  }
+};
+
 exports.getRequests = asyncHandler(async (req, res) => {
   const filter = {};
   if (req.query.status) filter.status = req.query.status;
@@ -52,45 +99,14 @@ exports.reviewRequest = asyncHandler(async (req, res) => {
   assertBranch(req, request.branch);
   if (request.status !== 'Pending') throw new AppError('Request already reviewed.', 409);
 
+  // Apply first: if this throws, the request stays Pending
+  if (action === 'approve') await applyRequest(request, actorId(req));
+
   request.status = action === 'approve' ? 'Approved' : 'Rejected';
   request.reviewedBy = actorId(req);
   request.reviewedAt = new Date();
   request.reviewNote = note || '';
   await request.save();
-
-  // Apply changes if approved
-  if (action === 'approve') {
-    if (request.type === 'job_edit') {
-      const allowed = ['status', 'actualDelivery', 'expectedDelivery', 'mechanic', 'engineOil', 'sparesUsed', 'workDone', 'labourCharge', 'waterWash', 'sparesCost', 'discount', 'paymentMode', 'paymentStatus'];
-      const update = {};
-      allowed.forEach(f => { if (request.requestedData[f] !== undefined) update[f] = request.requestedData[f]; });
-      update.lastModifiedBy = actorId(req);
-      await JobCard.findByIdAndUpdate(request.targetId, update);
-    }
-    if (request.type === 'job_delete') {
-      const job = await JobCard.findById(request.targetId);
-      if (job) {
-        await moveStock(heldSpares(job), [], actorId(req));
-        await job.deleteOne();
-      }
-    }
-    if (request.type === 'part_edit') {
-      const allowed = ['partName', 'brand', 'unitPrice', 'stock', 'minStock'];
-      const update = {};
-      allowed.forEach(f => { if (request.requestedData[f] !== undefined) update[f] = request.requestedData[f]; });
-      update.lastModifiedBy = actorId(req);
-      await Part.findByIdAndUpdate(request.targetId, update);
-    }
-    if (request.type === 'part_delete') {
-      await Part.findByIdAndUpdate(request.targetId, { isActive: false });
-    }
-    if (request.type === 'part_add') {
-      const d = request.requestedData;
-      const existing = await Part.findOne({ partName: new RegExp(`^${d.partName}$`, 'i'), branch: d.branch });
-      if (existing) { existing.stock += d.stock || 0; await existing.save(); }
-      else await Part.create({ ...d, createdBy: request.requestedBy._id });
-    }
-  }
 
   // Notify the employee
   await notify({
