@@ -7,12 +7,20 @@ const User = require('../models/User');
 const audit = require('../utils/audit');
 const { notifyAdmins } = require('../utils/notification');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
+const { isGlobal, ownBranch, scopedBranch, assertBranch } = require('../utils/branch');
+
+// Vendors with no branches are shared; otherwise the user's branch must be listed
+const assertVendorVisible = (req, vendor) => {
+  const own = ownBranch(req);
+  if (own && vendor.branches?.length && !vendor.branches.some((b) => String(b._id || b) === String(own)))
+    throw new AppError('Access denied.', 403);
+};
 
 // ── Get Parts ────────────────────────────────────────────
 exports.getParts = asyncHandler(async (req, res) => {
   const filter = { isActive: true };
-  if (req.branchFilter) filter.branch = req.branchFilter;
-  if (req.query.branch) filter.branch = req.query.branch;
+  const branch = scopedBranch(req, req.query.branch);
+  if (branch) filter.branch = branch;
   if (req.query.lowStock === 'true') {
     filter.$expr = {
       $and: [
@@ -42,12 +50,13 @@ exports.getPart = asyncHandler(async (req, res) => {
     .populate('branch', 'name code')
     .populate('vendorBatches.vendorId', 'name phone paymentDueDays');
   if (!part) throw new AppError('Part not found.', 404);
+  assertBranch(req, part.branch);
   res.json({ success: true, part });
 });
 
 // ── Create Part ──────────────────────────────────────────
 exports.createPart = asyncHandler(async (req, res) => {
-  const branchId = req.body.branch || req.user.branch;
+  const branchId = scopedBranch(req, req.body.branch) || req.user.branch;
   if (!branchId) throw new AppError('Branch required.', 400);
   if (!req.body.partNumber) throw new AppError('Part number is required.', 400);
 
@@ -105,6 +114,7 @@ exports.createPart = asyncHandler(async (req, res) => {
 exports.recordPurchase = asyncHandler(async (req, res) => {
   const part = await Part.findById(req.params.id);
   if (!part) throw new AppError('Part not found.', 404);
+  assertBranch(req, part.branch);
 
   const { vendorId, qty, purchasePrice, sellingPrice, notes } = req.body;
   if (!vendorId) throw new AppError('Vendor is required.', 400);
@@ -114,6 +124,7 @@ exports.recordPurchase = asyncHandler(async (req, res) => {
 
   const vendor = await Vendor.findById(vendorId);
   if (!vendor) throw new AppError('Vendor not found.', 404);
+  if (!isGlobal(req.user)) assertVendorVisible(req, vendor);
 
   part.vendorBatches.push({
     vendorId: vendor._id,
@@ -163,6 +174,7 @@ exports.recordPurchase = asyncHandler(async (req, res) => {
 exports.updatePart = asyncHandler(async (req, res) => {
   const part = await Part.findById(req.params.id);
   if (!part) throw new AppError('Part not found.', 404);
+  assertBranch(req, part.branch);
 
   if (req.user.role === 'employee') {
     const request = await ApprovalRequest.create({
@@ -200,6 +212,7 @@ exports.updatePart = asyncHandler(async (req, res) => {
 exports.deactivateBatch = asyncHandler(async (req, res) => {
   const part = await Part.findById(req.params.id);
   if (!part) throw new AppError('Part not found.', 404);
+  assertBranch(req, part.branch);
   const batch = part.vendorBatches.id(req.params.batchId);
   if (!batch) throw new AppError('Batch not found.', 404);
   batch.isActive = false;
@@ -213,6 +226,7 @@ exports.deactivateBatch = asyncHandler(async (req, res) => {
 exports.deletePart = asyncHandler(async (req, res) => {
   const part = await Part.findById(req.params.id);
   if (!part) throw new AppError('Part not found.', 404);
+  assertBranch(req, part.branch);
 
   if (req.user.role === 'employee') {
     const request = await ApprovalRequest.create({
@@ -244,9 +258,7 @@ exports.deletePart = asyncHandler(async (req, res) => {
 // ── Vendor CRUD ──────────────────────────────────────────
 exports.getVendors = asyncHandler(async (req, res) => {
   const filter = { isActive: true };
-  const branch = req.user.role === 'admin' || req.user.role === 'superadmin'
-    ? req.query.branch || undefined
-    : req.user.branch;
+  const branch = scopedBranch(req, req.query.branch);
 
   if (branch) {
     filter.$or = [
@@ -262,12 +274,14 @@ exports.getVendors = asyncHandler(async (req, res) => {
 exports.getVendor = asyncHandler(async (req, res) => {
   const vendor = await Vendor.findById(req.params.id).populate('branches', 'name code');
   if (!vendor) throw new AppError('Vendor not found.', 404);
+  assertVendorVisible(req, vendor);
   res.json({ success: true, vendor });
 });
 
 exports.createVendor = asyncHandler(async (req, res) => {
   const createdByValue = req.user.role === 'superadmin' ? null : req.user.id;
-  const vendor = await Vendor.create({ ...req.body, createdBy: createdByValue });
+  const own = ownBranch(req);
+  const vendor = await Vendor.create({ ...req.body, ...(own && { branches: [own] }), createdBy: createdByValue });
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'CREATE_VENDOR', targetModel: 'Vendor', targetId: vendor._id, req });
   res.status(201).json({ success: true, message: 'Vendor created.', vendor });
 });
@@ -275,7 +289,12 @@ exports.createVendor = asyncHandler(async (req, res) => {
 exports.updateVendor = asyncHandler(async (req, res) => {
   const vendor = await Vendor.findById(req.params.id);
   if (!vendor) throw new AppError('Vendor not found.', 404);
-  const allowed = ['name', 'phone', 'paymentDueDays', 'vehicleModels', 'branches', 'isActive'];
+  // Restricted users may edit only vendors exclusive to their branch, and cannot reassign them
+  const own = ownBranch(req);
+  if (own && !(vendor.branches.length === 1 && String(vendor.branches[0]) === String(own)))
+    throw new AppError('Only an admin can edit a vendor shared with other branches.', 403);
+
+  const allowed = ['name', 'phone', 'paymentDueDays', 'vehicleModels', 'isActive', ...(own ? [] : ['branches'])];
   allowed.forEach((f) => { if (req.body[f] !== undefined) vendor[f] = req.body[f]; });
   await vendor.save();
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'UPDATE_VENDOR', targetModel: 'Vendor', targetId: vendor._id, req });
@@ -296,13 +315,10 @@ exports.getPurchases = asyncHandler(async (req, res) => {
   const entryFilter = {};
   const purchaseFilter = {};
 
-  if (req.branchFilter) {
-    entryFilter.branch = req.branchFilter;
-    purchaseFilter.branch = req.branchFilter;
-  }
-  if (req.query.branch) {
-    entryFilter.branch = req.query.branch;
-    purchaseFilter.branch = req.query.branch;
+  const branch = scopedBranch(req, req.query.branch);
+  if (branch) {
+    entryFilter.branch = branch;
+    purchaseFilter.branch = branch;
   }
   if (req.query.vendor) {
     entryFilter.vendor = req.query.vendor;
@@ -337,6 +353,7 @@ exports.getPurchases = asyncHandler(async (req, res) => {
 exports.markPurchasePaid = asyncHandler(async (req, res) => {
   const entry = await PurchaseEntry.findById(req.params.id);
   if (entry) {
+    assertBranch(req, entry.branch);
     entry.paymentPaid = true;
     entry.paymentPaidAt = new Date();
     await entry.save();
@@ -346,6 +363,7 @@ exports.markPurchasePaid = asyncHandler(async (req, res) => {
 
   const purchase = await Purchase.findById(req.params.id);
   if (!purchase) throw new AppError('Purchase not found.', 404);
+  assertBranch(req, purchase.branch);
   purchase.paymentPaid = true;
   purchase.paymentPaidAt = new Date();
   await purchase.save();
@@ -362,9 +380,7 @@ exports.createPurchase = asyncHandler(async (req, res) => {
   const vendor = await Vendor.findById(vendorId);
   if (!vendor) throw new AppError('Vendor not found.', 404);
 
-  const branchId = req.user.role === 'admin' || req.user.role === 'superadmin'
-    ? (req.body.branch || req.user.branch)
-    : req.user.branch;
+  const branchId = scopedBranch(req, req.body.branch || req.user.branch);
   if (!branchId) throw new AppError('Branch is required.', 400);
 
   const vendorAllowed = !vendor.branches?.length || vendor.branches.some(b => b.toString() === branchId.toString());

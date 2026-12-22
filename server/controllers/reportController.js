@@ -2,6 +2,7 @@ const JobCard = require('../models/JobCard');
 const Part = require('../models/Part');
 const Booking = require('../models/Booking');
 const { asyncHandler } = require('../middleware/errorHandler');
+const { scopedBranch } = require('../utils/branch');
 
 const dateRange = (period) => {
   const now = new Date();
@@ -75,8 +76,8 @@ exports.getDashboard = asyncHandler(async (req, res) => {
 });
 
 exports.getRevenueReport = asyncHandler(async (req, res) => {
-  const branchFilter = req.branchFilter ? { branch: req.branchFilter } : {};
-  if (req.query.branch) branchFilter.branch = req.query.branch;
+  const branch = scopedBranch(req, req.query.branch);
+  const branchFilter = branch ? { branch } : {};
   const dr = dateRange(req.query.period);
   if (dr) branchFilter.serviceInDate = dr;
 

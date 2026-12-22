@@ -6,6 +6,7 @@ const { notifyAdmins } = require('../utils/notification');
 const { sendEmail, emailTemplates } = require('../utils/email');
 const audit = require('../utils/audit');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
+const { scopedBranch, assertBranch } = require('../utils/branch');
 
 // ── Public: Create Booking ────────────────────────────────
 exports.createBooking = asyncHandler(async (req, res) => {
@@ -57,9 +58,9 @@ exports.createBooking = asyncHandler(async (req, res) => {
 // ── Admin: Get All Bookings ───────────────────────────────
 exports.getBookings = asyncHandler(async (req, res) => {
   const filter = {};
-  if (req.branchFilter) filter.branch = req.branchFilter;
+  const branch = scopedBranch(req, req.query.branch);
+  if (branch) filter.branch = branch;
   if (req.query.status) filter.status = req.query.status;
-  if (req.query.branch) filter.branch = req.query.branch;
 
   const bookings = await Booking.find(filter)
     .populate('branch', 'name code')
@@ -74,6 +75,7 @@ exports.getBookings = asyncHandler(async (req, res) => {
 exports.updateBooking = asyncHandler(async (req, res) => {
   const booking = await Booking.findById(req.params.id);
   if (!booking) throw new AppError('Booking not found.', 404);
+  assertBranch(req, booking.branch);
 
   const { status, adminNote } = req.body;
   booking.status = status || booking.status;
@@ -91,6 +93,7 @@ exports.updateBooking = asyncHandler(async (req, res) => {
 exports.convertToJobCard = asyncHandler(async (req, res) => {
   const booking = await Booking.findById(req.params.id);
   if (!booking) throw new AppError('Booking not found.', 404);
+  assertBranch(req, booking.branch);
   if (booking.convertedToJobCard) throw new AppError('Already converted to job card.', 409);
 
   const job = await JobCard.create({

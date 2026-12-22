@@ -4,6 +4,7 @@ const Part = require('../models/Part');
 const { notify } = require('../utils/notification');
 const audit = require('../utils/audit');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
+const { assertBranch } = require('../utils/branch');
 
 exports.getRequests = asyncHandler(async (req, res) => {
   const filter = {};
@@ -29,6 +30,7 @@ exports.getRequest = asyncHandler(async (req, res) => {
     .populate('branch', 'name code')
     .populate('reviewedBy', 'name');
   if (!request) throw new AppError('Request not found.', 404);
+  assertBranch(req, request.branch);
   res.json({ success: true, request });
 });
 
@@ -45,6 +47,7 @@ exports.reviewRequest = asyncHandler(async (req, res) => {
 
   const request = await ApprovalRequest.findById(req.params.id).populate('requestedBy', 'name _id');
   if (!request) throw new AppError('Request not found.', 404);
+  assertBranch(req, request.branch);
   if (request.status !== 'Pending') throw new AppError('Request already reviewed.', 409);
 
   request.status = action === 'approve' ? 'Approved' : 'Rejected';

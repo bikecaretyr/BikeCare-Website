@@ -5,19 +5,25 @@ const User = require('../models/User');
 const audit = require('../utils/audit');
 const { notifyAdmins } = require('../utils/notification');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
+const { ownBranch, scopedBranch, assertBranch } = require('../utils/branch');
+
+// Spare parts must come from the job's own branch. Checked before any stock moves.
+const assertPartsInBranch = async (items, branchId) => {
+  const ids = items.map((i) => i?.partId).filter(Boolean);
+  if (ids.length && (await Part.exists({ _id: { $in: ids }, branch: { $ne: branchId } })))
+    throw new AppError('Spare parts must belong to the job branch.', 400);
+};
 
 // ── Create Job Card ──────────────────────────────────────
 exports.createJobCard = asyncHandler(async (req, res) => {
-  const branchId =
-    req.user.role === 'superadmin' || req.user.role === 'admin' || req.user.role === 'manager'
-      ? req.body.branch
-      : req.user.branch;
+  const branchId = scopedBranch(req, req.body.branch);
   if (!branchId) throw new AppError('Branch is required.', 400);
 
   // sparesUsed comes in as an array of { partId, vendorBatchId, qty }
   // We resolve names/prices here and deduct stock atomically
   let resolvedSpares = [];
   if (Array.isArray(req.body.sparesUsed) && req.body.sparesUsed.length > 0) {
+    await assertPartsInBranch(req.body.sparesUsed, branchId);
     for (const item of req.body.sparesUsed) {
       if (!item.partId || !item.vendorBatchId) continue;
 
@@ -74,7 +80,11 @@ exports.vehicleLookup = asyncHandler(async (req, res) => {
   const { vehicle } = req.query;
   if (!vehicle) throw new AppError('Vehicle number required.', 400);
 
-  const last = await JobCard.findOne({ vehicleNumber: vehicle.toUpperCase().trim() })
+  const filter = { vehicleNumber: vehicle.toUpperCase().trim() };
+  const branch = ownBranch(req);
+  if (branch) filter.branch = branch;
+
+  const last = await JobCard.findOne(filter)
     .sort({ createdAt: -1 })
     .select('vehicleNumber brand model customerName customerPhone mechanic');
 
@@ -85,8 +95,8 @@ exports.vehicleLookup = asyncHandler(async (req, res) => {
 // ── Get All Jobs (with filters) ──────────────────────────
 exports.getJobs = asyncHandler(async (req, res) => {
   const filter = {};
-  if (req.branchFilter) filter.branch = req.branchFilter;
-  if (req.query.branch) filter.branch = req.query.branch;
+  const branch = scopedBranch(req, req.query.branch);
+  if (branch) filter.branch = branch;
   if (req.query.status) filter.status = req.query.status;
   if (req.query.payment) filter.paymentMode = req.query.payment;
   if (req.query.brand) filter.brand = req.query.brand;
@@ -122,8 +132,7 @@ exports.getJob = asyncHandler(async (req, res) => {
     .populate('branch', 'name code address phone')
     .populate('createdBy', 'name email');
   if (!job) throw new AppError('Job card not found.', 404);
-  if (req.branchFilter && job.branch._id.toString() !== req.branchFilter.toString())
-    throw new AppError('Access denied.', 403);
+  assertBranch(req, job.branch);
   res.json({ success: true, job });
 });
 
@@ -131,8 +140,7 @@ exports.getJob = asyncHandler(async (req, res) => {
 exports.updateJob = asyncHandler(async (req, res) => {
   const job = await JobCard.findById(req.params.id);
   if (!job) throw new AppError('Job card not found.', 404);
-  if (req.branchFilter && job.branch.toString() !== req.branchFilter.toString())
-    throw new AppError('Access denied.', 403);
+  assertBranch(req, job.branch);
 
   if (!Array.isArray(job.sparesUsed)) {
     job.sparesUsed = [];
@@ -159,6 +167,13 @@ exports.updateJob = asyncHandler(async (req, res) => {
   // Handles additions, qty increases, qty decreases (stock restore),
   // sellingPrice edits, and removals (items no longer in the payload).
   if (Array.isArray(req.body.sparesUsed)) {
+    const added = req.body.sparesUsed.filter((item) => {
+      const current = job.sparesUsed.find((s) =>
+        String(s.partId) === String(item?.partId) && String(s.vendorBatchId) === String(item?.vendorBatchId));
+      return !current || Number(item.qty) > current.qty;
+    });
+    await assertPartsInBranch(added, job.branch);
+
     const existingSpares = Array.isArray(job.sparesUsed)
       ? job.sparesUsed.filter(item => item && typeof item === 'object')
       : [];
@@ -261,14 +276,15 @@ exports.updateJob = asyncHandler(async (req, res) => {
 exports.addJobSpares = asyncHandler(async (req, res) => {
   const job = await JobCard.findById(req.params.id);
   if (!job) throw new AppError('Job card not found.', 404);
-  if (req.branchFilter && job.branch.toString() !== req.branchFilter.toString())
-    throw new AppError('Access denied.', 403);
+  assertBranch(req, job.branch);
   if (['Delivered', 'Cancelled'].includes(job.status))
     throw new AppError('Cannot add parts to a completed or cancelled job.', 400);
 
   if (!Array.isArray(req.body.sparesUsed) || req.body.sparesUsed.length === 0) {
     throw new AppError('No parts specified to add.', 400);
   }
+
+  await assertPartsInBranch(req.body.sparesUsed, job.branch);
 
   const additions = [];
   for (const item of req.body.sparesUsed) {
@@ -331,8 +347,7 @@ exports.addJobSpares = asyncHandler(async (req, res) => {
 exports.deleteJob = asyncHandler(async (req, res) => {
   const job = await JobCard.findById(req.params.id);
   if (!job) throw new AppError('Job card not found.', 404);
-  if (req.branchFilter && job.branch.toString() !== req.branchFilter.toString())
-    throw new AppError('Access denied.', 403);
+  assertBranch(req, job.branch);
 
   if (req.user.role === 'employee') {
     const request = await ApprovalRequest.create({
@@ -365,9 +380,7 @@ exports.addPayment = asyncHandler(async (req, res) => {
   const job = await JobCard.findById(req.params.id);
   if (!job) throw new AppError('Job card not found.', 404);
 
-  if (req.branchFilter && job.branch.toString() !== req.branchFilter.toString()) {
-    throw new AppError('Access denied.', 403);
-  }
+  assertBranch(req, job.branch);
 
   const amount = Number(req.body.amount);
   const { mode, note } = req.body;

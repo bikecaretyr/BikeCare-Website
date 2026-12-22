@@ -2,6 +2,7 @@ const User = require('../models/User');
 const Branch = require('../models/Branch');
 const audit = require('../utils/audit');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
+const { scopedBranch } = require('../utils/branch');
 
 // ── Create Employee (Admin only) ─────────────────────────
 exports.createEmployee = asyncHandler(async (req, res) => {
@@ -31,10 +32,8 @@ exports.createEmployee = asyncHandler(async (req, res) => {
 exports.getEmployees = asyncHandler(async (req, res) => {
   const filter = {};
   // SuperAdmin and Admin can see all; Manager sees only their branch employees
-  if (req.user.role !== 'superadmin' && req.user.role !== 'admin') {
-    filter.branch = req.user.branch;
-  }
-  if (req.query.branch) filter.branch = req.query.branch;
+  const branch = scopedBranch(req, req.query.branch);
+  if (branch) filter.branch = branch;
   if (req.query.role) filter.role = req.query.role;
   const users = await User.find(filter).populate('branch', 'name code').select('-refreshToken').sort({ createdAt: -1 });
   res.json({ success: true, count: users.length, users });
