@@ -7,6 +7,11 @@ exports.getBranches = asyncHandler(async (req, res) => {
   res.json({ success: true, count: list.length, branches: list });
 });
 
+exports.getPublicBranches = asyncHandler(async (req, res) => {
+  const list = await branches.listPublicBranches();
+  res.json({ success: true, count: list.length, branches: list });
+});
+
 exports.getBranch = asyncHandler(async (req, res) => {
   res.json({ success: true, branch: await branches.getBranch(req.params.id) });
 });

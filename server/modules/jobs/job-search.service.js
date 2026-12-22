@@ -69,23 +69,29 @@ const lookupVehicle = async (ctx, query) => {
     .select('vehicleNumber brand model customerName customerPhone mechanic');
 };
 
-// Public: no signed-in user
+const TRACK_FIELDS =
+  'jobNo vehicleNumber brand model status serviceInDate expectedDelivery actualDelivery serviceMode mechanic branch';
+const TRACK_LIMIT = 10;
+
+// Staff may have typed spaces or +91
+const lastTenDigits = (phone) => text(phone).replace(/\D/g, '').slice(-10);
+
+// Public: no signed-in user. Both values must match, and a wrong phone gets the same
+// answer as an unknown vehicle, so neither can be used to find out the other
 const trackVehicle = async (query) => {
   const vehicle = text(query.vehicle);
-  const phone = text(query.phone);
-  if (!vehicle && !phone) throw new AppError('Provide vehicle number or phone number.', 400);
+  const phone = lastTenDigits(query.phone);
+  if (!vehicle || !phone) throw new AppError('Enter both the vehicle number and the phone number.', 400);
 
-  const matches = [];
-  if (vehicle) matches.push({ vehicleNumber: vehicle.toUpperCase() });
-  if (phone) matches.push({ customerPhone: phone });
-
-  const jobs = await JobCard.find({ $or: matches })
-    .populate('branch', 'name address phone')
-    .select(
-      'jobNo vehicleNumber brand model status serviceInDate expectedDelivery actualDelivery serviceMode mechanic branch paymentStatus'
-    )
+  const visits = await JobCard.find({ vehicleNumber: vehicle.toUpperCase() })
+    .populate('branch', 'name')
+    .select(`${TRACK_FIELDS} customerPhone`)
     .sort({ createdAt: -1 })
-    .limit(10);
+    .lean();
+  const jobs = visits
+    .filter((job) => lastTenDigits(job.customerPhone) === phone)
+    .slice(0, TRACK_LIMIT)
+    .map(({ customerPhone: _, ...job }) => job);
 
   if (!jobs.length) throw new AppError('No service records found.', 404);
   return jobs;

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { expectUsable } from './helpers'
+import { adminApi, expectUsable } from './helpers'
 
 test('the website fits the screen and takes a booking', async ({ page }, { project }) => {
   await page.goto('/')
@@ -20,7 +20,32 @@ test('tracking says when a vehicle is not found', async ({ page }) => {
   const section = page.locator('#track')
   await section.getByLabel('Vehicle Number').fill('TN00ZZ0000')
   await section.getByRole('button', { name: 'Check Status' }).click()
-  await expect(section.getByRole('alert')).toBeVisible()
+  await expect(section.getByRole('alert')).toContainText('both')
+  await section.getByLabel('Phone Number').fill('9876500000')
+  await section.getByRole('button', { name: 'Check Status' }).click()
+  await expect(section.getByRole('alert')).toContainText('No service records')
+})
+
+test('a customer finds their bike with both numbers', async ({ page, request }, { project }) => {
+  const api = await adminApi(request)
+  const { branches } = await api.get('/branches')
+  const bike = { vehicleNumber: `TN99${project.name.toUpperCase()}`, customerPhone: '9876512345' }
+  await api.post('/jobs', {
+    ...bike,
+    branch: branches[0]._id,
+    brand: 'Hero',
+    mechanic: 'Kumar',
+    serviceMode: 'General Service',
+  })
+
+  await page.goto('/')
+  const section = page.locator('#track')
+  await section.getByLabel('Vehicle Number').fill(bike.vehicleNumber)
+  await section.getByLabel('Phone Number').fill(bike.customerPhone)
+  await section.getByRole('button', { name: 'Check Status' }).click()
+  await expect(section.getByText(bike.vehicleNumber)).toBeVisible()
+  await expect(section.getByText(branches[0].name)).toBeVisible()
+  await expectUsable(page)
 })
 
 test('the sign-in pages are accessible', async ({ page }) => {

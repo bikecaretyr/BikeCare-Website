@@ -12,7 +12,7 @@ export function QuickTracker() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (vehicle.trim() || phone.trim()) search(vehicle, phone)
+    if (vehicle.trim() && phone.trim()) search(vehicle, phone)
   }
 
   return (
@@ -23,6 +23,7 @@ export function QuickTracker() {
           className="input uppercase"
           aria-label="Vehicle number"
           placeholder="TN59AB1234"
+          required
           value={vehicle}
           onChange={e => setVehicle(e.target.value.toUpperCase())}
         />
@@ -31,7 +32,8 @@ export function QuickTracker() {
           aria-label="Phone number"
           type="tel"
           autoComplete="tel"
-          placeholder="Or your phone number"
+          placeholder="Phone number"
+          required
           value={phone}
           onChange={e => setPhone(e.target.value)}
         />
