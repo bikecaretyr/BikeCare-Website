@@ -102,10 +102,22 @@ test('payments are limited to the balance and set the payment mode', async () =>
   assert.equal((await pay(t.manager, job, { amount: 101, mode: 'Cash' })).status, 400);
   const res = await pay(t.employee, job, { amount: 40, mode: 'UPI' });
   assert.equal(res.status, 200);
-  assert.equal(res.body.job.paymentMode, 'UPI');
   assert.equal(res.body.job.balanceAmount, 60);
   const last = await pay('superadmin', job, { amount: 60, mode: 'Card' });
   assert.equal(last.body.job.paymentStatus, 'Paid');
+});
+
+test('a credit job stays credit until nothing is owed, then takes the last mode', async () => {
+  const job = await unpaidJob('OWES', { paymentMode: 'Credit' });
+  const part = await pay(t.manager, job, { amount: 40, mode: 'Cash' });
+  assert.equal(part.body.job.paymentMode, 'Credit');
+  const last = await pay(t.manager, job, { amount: 60, mode: 'UPI' });
+  assert.equal(last.body.job.paymentMode, 'UPI');
+});
+
+test('a job that is not credit takes the mode of each payment', async () => {
+  const job = await unpaidJob('MODE');
+  assert.equal((await pay(t.manager, job, { amount: 40, mode: 'UPI' })).body.job.paymentMode, 'UPI');
 });
 
 test('two simultaneous payments cannot exceed the balance', async () => {
