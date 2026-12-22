@@ -42,7 +42,6 @@ export function DataList<T>({ rows, rowKey, columns, card, onRowClick, layout = 
             <div
               key={rowKey(row)}
               {...activatable(click(row))}
-              {...(onRowClick && { role: 'button' })}
               className={`card min-w-0 p-3 ${onRowClick ? 'cursor-pointer transition-colors hover:border-brand/60' : ''}`}
             >
               {card(row)}

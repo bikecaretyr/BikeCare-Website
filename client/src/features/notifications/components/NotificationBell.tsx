@@ -18,7 +18,7 @@ export function NotificationBell() {
       <button
         type="button"
         className="btn-icon relative"
-        aria-label="Notifications"
+        aria-label={count > 0 ? `${count > 9 ? '9+' : count} unread notifications` : 'Notifications'}
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
       >
