@@ -9,15 +9,15 @@ export function NotificationList() {
     // A failed poll keeps showing what was already loaded
     <QueryState isLoading={isLoading} error={data ? null : error} onRetry={refetch}>
       {notifications.length === 0 ? (
-        <div className="py-8 text-center text-xs text-gray-500">No notifications</div>
+        <div className="py-8 text-center text-xs text-subtle">No notifications</div>
       ) : (
         notifications.map(n => (
           <div
             key={n._id}
-            className={`px-4 py-3 border-b border-border/50 text-sm last:border-0 ${!n.isRead ? 'border-l-2 border-l-amber' : ''}`}
+            className={`px-4 py-3 border-b border-border text-sm last:border-0 ${!n.isRead ? 'border-l-2 border-l-brand' : ''}`}
           >
-            <div className="font-semibold text-gray-100 mb-0.5">{n.title}</div>
-            <div className="text-xs text-gray-400 break-words">{n.message}</div>
+            <div className="font-semibold text-fg mb-0.5">{n.title}</div>
+            <div className="text-xs text-muted break-words">{n.message}</div>
           </div>
         ))
       )}

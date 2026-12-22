@@ -16,8 +16,8 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
     if (!this.state.failed) return this.props.children
     return (
       <div role="alert" className="flex flex-col items-center justify-center gap-4 p-8 py-24 text-center">
-        <p className="font-heading text-xl font-bold">Something went wrong</p>
-        <p className="text-sm text-gray-400">Reload the page to carry on.</p>
+        <p className="font-heading text-2xl font-bold uppercase">Something went wrong</p>
+        <p className="text-sm text-muted">Reload the page to carry on.</p>
         <button type="button" className="btn-primary" onClick={() => window.location.reload()}>
           Reload
         </button>
