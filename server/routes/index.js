@@ -36,6 +36,8 @@ router.patch('/notifications/:id', protect, notifCtrl.markOneRead);
 // ══ JOBS ══════════════════════════════════════════════════
 router.post('/jobs',               protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.createJobCard);
 router.get ('/jobs',               protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.getJobs);
+// Must stay above /jobs/:id, which would otherwise capture it
+router.get('/jobs/vehicle-lookup', protect, authorize('superadmin','admin','manager','employee'), jobCtrl.vehicleLookup);
 router.get ('/jobs/:id',           protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.getJob);
 router.patch('/jobs/:id',          protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.updateJob);
 router.post('/jobs/:id/spares',    protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.addJobSpares);
@@ -114,6 +116,3 @@ router.post  ('/parts/:id/purchase',                   protect, authorize('super
 router.patch ('/parts/:id/batches/:batchId/deactivate',protect, authorize('superadmin','admin','manager'), partCtrl.deactivateBatch);
 router.get   ('/purchases',            protect, authorize('superadmin','admin','manager'), branchScope, partCtrl.getPurchases);
 router.patch ('/purchases/:id/paid',   protect, authorize('superadmin','admin','manager'), partCtrl.markPurchasePaid);
-
-// ══ VEHICLE LOOKUP ════════════════════════════════════════
-router.get('/jobs/vehicle-lookup', protect, authorize('superadmin','admin','manager','employee'), jobCtrl.vehicleLookup);
