@@ -54,7 +54,12 @@ const branchSchema = new mongoose.Schema(
     },
     whatsapp: String,
     email: String,
-    googleMapsUrl: String,
+    // Shown to the public as a link, so it must not be able to run anything
+    googleMapsUrl: {
+      type: String,
+      trim: true,
+      match: [/^(https:\/\/\S+)?$/, 'The map link must start with https://'],
+    },
     isActive: {
       type: Boolean,
       default: true,

@@ -61,20 +61,39 @@ test('a public booking needs the required fields, a real date and an active bran
   }
 });
 
-test('the confirmation email escapes what the public typed, and its failure is ignored', async () => {
-  const res = await submit(
-    details({ customerName: '<a href="x">Tom & co</a>', vehicleNumber: '"q"', customerEmail: 'A@Test.in' })
-  );
+const confirmation = (booking) => t.call(t.manager, 'PATCH', `/bookings/${booking._id}`, { status: 'Confirmed' });
+const submitted = async (body) => {
+  const res = await submit(body);
   assert.equal(res.status, 201, res.body.message);
+  return t.model('Booking').findOne({ bookingRef: res.body.bookingRef });
+};
+
+test('mail goes out only when staff confirm, once, with what the public typed escaped', async () => {
+  const before = sent.mock.callCount();
+  const typed = { customerName: '<a href="x">Tom & co</a>', vehicleNumber: '"q"', customerEmail: 'A@Test.in' };
+  const booking = await submitted(details(typed));
+  assert.equal(sent.mock.callCount(), before);
+
+  assert.equal((await confirmation(booking)).status, 200);
+  assert.equal((await confirmation(booking)).status, 200);
+  assert.equal(sent.mock.callCount(), before + 1);
   const [{ to, html }] = sent.mock.calls.at(-1).arguments;
   assert.equal(to, 'a@test.in');
   assert.ok(html.includes('Tom &amp; co') && html.includes('&quot;Q&quot;'));
   assert.ok(!html.includes('<a href'));
+});
 
+test('a mail that fails does not stop the confirmation', async () => {
+  const booking = await submitted(details({ customerEmail: 'a@test.in' }));
   sent.mock.mockImplementationOnce(async () => {
     throw new Error('mail down');
   });
-  assert.equal((await submit(details({ customerEmail: 'a@test.in' }))).status, 201);
+  assert.equal((await confirmation(booking)).status, 200);
+});
+
+test('over-long booking text is refused', async () => {
+  for (const extra of [{ customerName: 'x'.repeat(81) }, { serviceNote: 'x'.repeat(501) }])
+    assert.equal((await submit(details(extra))).status, 400);
 });
 
 test('bookings that arrive together get different references', async () => {

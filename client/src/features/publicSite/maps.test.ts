@@ -7,6 +7,10 @@ test('a saved map link is used as it is', () => {
   expect(branchMapUrl({ googleMapsUrl: 'https://maps.app.goo.gl/x', address })).toBe('https://maps.app.goo.gl/x')
 })
 
+test('a link that is not https is never used', () => {
+  expect(branchMapUrl({ googleMapsUrl: 'javascript:alert(1)' })).toBeUndefined()
+})
+
 test('without a link, the address is searched for', () => {
   const url = new URL(branchMapUrl({ address })!)
   expect(url.searchParams.get('query')).toBe('12 Main Rd, Trichy, Tamil Nadu, 621010')
