@@ -69,7 +69,6 @@ const createBooking = async (ctx, input) => {
     relatedId: booking._id.toString(),
     relatedModel: 'Booking',
   });
-  if (booking.customerEmail) await sendConfirmation(booking);
   return booking;
 };
 
@@ -103,6 +102,8 @@ const findBooking = async (user, id) => {
 
 const updateBooking = async (ctx, id, { status, adminNote }) => {
   const booking = await findBooking(ctx.user, id);
+  // Mailed only once staff confirm, so the public form cannot be used to mail strangers
+  const confirming = status === 'Confirmed' && booking.status !== 'Confirmed';
   booking.status = status || booking.status;
   booking.adminNote = adminNote || booking.adminNote;
   if (status === 'Confirmed') {
@@ -111,6 +112,7 @@ const updateBooking = async (ctx, id, { status, adminNote }) => {
   }
   await booking.save();
   await audit(ctx, { action: 'UPDATE_BOOKING', targetModel: 'Booking', targetId: booking._id });
+  if (confirming && booking.customerEmail) await sendConfirmation(booking);
   return booking;
 };
 
