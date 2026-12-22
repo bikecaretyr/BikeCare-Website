@@ -7,7 +7,7 @@ const router = express.Router();
 
 const admins = [protect, authorize(...ROLES.admins)];
 
-router.get('/public/services', publicApiLimiter, services.getServices);
+router.get('/public/services', publicApiLimiter, services.getPublicServices);
 router.get('/services', admins, services.getServices);
 router.post('/services', admins, services.createService);
 router.patch('/services/:id', admins, services.updateService);

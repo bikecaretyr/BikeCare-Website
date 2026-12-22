@@ -6,7 +6,7 @@ export const mapSearch = (place: string) =>
 
 /** The branch's saved map link, or a search for its address. Nothing when neither is known */
 export function branchMapUrl({ googleMapsUrl, address }: Pick<Branch, 'googleMapsUrl' | 'address'>) {
-  if (googleMapsUrl) return googleMapsUrl
+  if (googleMapsUrl?.startsWith('https://')) return googleMapsUrl
   if (!address?.street && !address?.city) return undefined
   return mapSearch([address.street, address.city, address.state, address.pincode].filter(Boolean).join(', '))
 }

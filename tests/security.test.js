@@ -82,3 +82,27 @@ test('an unnamed environment is treated as live, without localhost origins', () 
   assert.equal(env.clientOrigins.includes('http://localhost:5173'), false);
   process.env.NODE_ENV = before;
 });
+
+const get = (url, headers) => fetch(`${t.url}/api${url}`, { headers });
+
+test('made-up sign-in headers share one allowance, real users have their own', async () => {
+  const first = Number((await get('/nothing', { Authorization: 'Bearer one' })).headers.get('ratelimit-remaining'));
+  const second = Number((await get('/nothing', { Authorization: 'Bearer two' })).headers.get('ratelimit-remaining'));
+  assert.equal(second, first - 1);
+});
+
+test('a map link must be https, and hidden services stay hidden', async () => {
+  const update = (googleMapsUrl) => t.call(t.admin, 'PATCH', `/branches/${t.A._id}`, { googleMapsUrl });
+  assert.equal((await update('javascript:alert(1)')).status, 400);
+  assert.equal((await update('https://maps.app.goo.gl/x')).status, 200);
+  assert.equal((await update('')).status, 200);
+
+  await t.model('Service').create({ name: 'Hidden', isActive: false });
+  const { services } = await (await get('/public/services?activeOnly=false')).json();
+  assert.equal(services.length, 0);
+});
+
+test('a caller cannot choose a request ID that breaks the logs', async () => {
+  const res = await get('/public/services', { 'x-vercel-id': 'a b<script>' });
+  assert.match(res.headers.get('x-request-id'), /^[0-9a-f-]{36}$/);
+});

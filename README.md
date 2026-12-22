@@ -728,6 +728,9 @@ ESLint checks those marked with \*.
 # 🛡 Security Notes
 
 * Never commit `.env`
+* The server will not start with example or repeated token secrets; use 32 random characters or more
+* On a developer's machine set `NODE_ENV=development`, or the dev site's origin is refused
+* The website's security headers are in `client/vercel.json`. If the API's address changes, change `connect-src` too
 * This repository is public: never put a password or key in it
 * The public endpoints return only what the website shows
 * Use strong JWT secrets

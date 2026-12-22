@@ -4,6 +4,8 @@ client/node_modules
 .github
 .env
 .env.*
+client/.env
+client/.env.*
 logs
 tests
 docs

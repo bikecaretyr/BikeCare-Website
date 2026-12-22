@@ -33,7 +33,7 @@ const describe = (err) => {
 
 const errorHandler = (err, req, res, next) => {
   const [status, message] = describe(err);
-  const line = `${status} ${req.method} ${req.originalUrl}: ${err.message} [${req.id}]`;
+  const line = `${status} ${req.method} ${req.originalUrl.split('?')[0]}: ${err.message} [${req.id}]`;
   if (status >= 500) logger.error(`${line}\n${err.stack}`);
   else logger.warn(line);
 
