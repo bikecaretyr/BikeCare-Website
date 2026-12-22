@@ -1,3 +1,4 @@
+import { PackagePlus } from 'lucide-react'
 import { useState } from 'react'
 import { usePagedList } from '@/shared/api/usePagedList'
 import { Pagination, QueryState, SearchInput } from '@/shared/ui'
@@ -44,7 +45,7 @@ export function PurchasesTab() {
         error={purchases.error}
         onRetry={purchases.refetch}
         isEmpty={purchases.rows.length === 0}
-        emptyIcon="📥"
+        emptyIcon={<PackagePlus size={26} />}
         emptyText={search || unpaid ? 'No matching purchases' : 'No purchases yet'}
       >
         <PurchaseList rows={purchases.rows} onView={row => setViewing(row._id)} />

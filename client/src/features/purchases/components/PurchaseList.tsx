@@ -32,17 +32,17 @@ export function PurchaseList({ rows, onView }: PurchaseListProps) {
         <>
           <div className="flex justify-between items-start gap-3">
             <div className="min-w-0 break-words">
-              <div className="font-semibold text-sm text-gray-100">{vendorName(row)}</div>
-              <div className="text-xs text-gray-400">
+              <div className="font-semibold text-sm text-fg">{vendorName(row)}</div>
+              <div className="text-xs text-muted">
                 {typeOf(row)} · {detailsOf(row)}
               </div>
             </div>
             <StatusBadge status={paymentStatus(row)} />
           </div>
           <div className="flex justify-between items-end gap-3 mt-2 pt-2 border-t border-border">
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-subtle">
               <div>
-                Qty: {quantityOf(row)} · <span className="text-gray-100 font-bold">₹{row.totalCost}</span>
+                Qty: {quantityOf(row)} · <span className="text-fg font-bold">₹{row.totalCost}</span>
               </div>
               <div>Due: {dueDate(row)}</div>
             </div>

@@ -1,3 +1,4 @@
+import { Warehouse } from 'lucide-react'
 import { useState } from 'react'
 import { useAccess } from '@/features/auth'
 import { BranchSelect } from '@/features/branches'
@@ -35,9 +36,7 @@ export function ShelvesModal({ initialBranch, onClose }: { initialBranch?: strin
     <>
       <Modal open onClose={onClose} title="Shelves">
         <div className="space-y-3">
-          <p className="text-xs text-gray-400">
-            To add a shelf, type its name on a part. Renaming moves its parts along.
-          </p>
+          <p className="text-xs text-muted">To add a shelf, type its name on a part. Renaming moves its parts along.</p>
           {isGlobal && <BranchSelect value={chosen} onChange={setChosen} />}
           {branchId && (
             <QueryState
@@ -45,7 +44,7 @@ export function ShelvesModal({ initialBranch, onClose }: { initialBranch?: strin
               error={error}
               onRetry={refetch}
               isEmpty={shelves.length === 0}
-              emptyIcon="🗄"
+              emptyIcon={<Warehouse size={26} />}
               emptyText="No shelves yet"
             >
               <div className="divide-y divide-border">

@@ -58,8 +58,8 @@ export function PartFormModal({ part, onClose }: { part?: Part; onClose: () => v
     <Modal open onClose={onClose} title={title}>
       <form onSubmit={submit} className="space-y-3">
         {isEmployee && (
-          <div className="bg-amber/5 border border-amber/20 rounded-lg px-3 py-2 text-xs text-amber">
-            ⚠ New parts require admin approval. Pricing is set by admin when stock is purchased from a vendor.
+          <div className="bg-brand/5 border border-brand/20 rounded-lg px-3 py-2 text-xs text-brand-ink">
+            New parts require admin approval. Pricing is set by admin when stock is purchased from a vendor.
           </div>
         )}
         <FormGrid cols={isEmployee ? 1 : 2}>

@@ -1,3 +1,4 @@
+import { Factory } from 'lucide-react'
 import { useState } from 'react'
 import { DataList, QueryState } from '@/shared/ui'
 import type { Vendor } from '@/shared/types'
@@ -29,7 +30,7 @@ export function VendorsTab() {
         error={error}
         onRetry={refetch}
         isEmpty={vendors.length === 0}
-        emptyIcon="🏭"
+        emptyIcon={<Factory size={26} />}
         emptyText="No vendors yet"
       >
         <DataList
@@ -37,16 +38,16 @@ export function VendorsTab() {
           rowKey={vendor => vendor._id}
           columns={[
             { header: 'Vendor', className: 'font-semibold text-sm', cell: v => v.name },
-            { header: 'Phone', className: 'text-sm text-gray-400', cell: v => v.phone || '—' },
-            { header: 'Due Days', className: 'text-xs text-gray-400', cell: v => v.paymentDueDays },
-            { header: 'Models', className: 'text-xs text-gray-400', cell: v => v.vehicleModels.join(', ') || '—' },
-            { header: 'Branches', className: 'text-xs text-gray-400', cell: branchNames },
+            { header: 'Phone', className: 'text-sm text-muted', cell: v => v.phone || '—' },
+            { header: 'Due Days', className: 'text-xs text-muted', cell: v => v.paymentDueDays },
+            { header: 'Models', className: 'text-xs text-muted', cell: v => v.vehicleModels.join(', ') || '—' },
+            { header: 'Branches', className: 'text-xs text-muted', cell: branchNames },
             { header: 'Actions', cell: editButton },
           ]}
           card={vendor => (
             <div className="flex justify-between items-start gap-3">
-              <div className="min-w-0 break-words text-xs text-gray-400">
-                <div className="font-semibold text-sm text-gray-100">{vendor.name}</div>
+              <div className="min-w-0 break-words text-xs text-muted">
+                <div className="font-semibold text-sm text-fg">{vendor.name}</div>
                 <div>
                   {vendor.phone || '—'} · Due days: {vendor.paymentDueDays}
                 </div>
