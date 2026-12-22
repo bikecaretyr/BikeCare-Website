@@ -1,33 +1,21 @@
-const Notification = require('./notification.model');
+const notifications = require('./notifications.service');
+const { contextOf } = require('../../shared/context');
 const { asyncHandler } = require('../../shared/errors');
 
 exports.getMyNotifications = asyncHandler(async (req, res) => {
-  // Superadmin doesn't have a real user ID, so no notifications
-  if (req.user.id === 'superadmin') {
-    return res.json({ success: true, unreadCount: 0, notifications: [] });
-  }
+  res.json({ success: true, ...(await notifications.inbox(contextOf(req), 50)) });
+});
 
-  const notifications = await Notification.find({ recipient: req.user.id }).sort({ createdAt: -1 }).limit(50);
-  const unreadCount = await Notification.countDocuments({ recipient: req.user.id, isRead: false });
-  res.json({ success: true, unreadCount, notifications });
+exports.getSummary = asyncHandler(async (req, res) => {
+  res.json({ success: true, ...(await notifications.summary(contextOf(req))) });
 });
 
 exports.markRead = asyncHandler(async (req, res) => {
-  // Superadmin doesn't have notifications to mark as read
-  if (req.user.id === 'superadmin') {
-    return res.json({ success: true, message: 'All notifications marked as read.' });
-  }
-
-  await Notification.updateMany({ recipient: req.user.id, isRead: false }, { isRead: true });
+  await notifications.markAllRead(contextOf(req));
   res.json({ success: true, message: 'All notifications marked as read.' });
 });
 
 exports.markOneRead = asyncHandler(async (req, res) => {
-  // Superadmin doesn't have notifications to mark as read
-  if (req.user.id === 'superadmin') {
-    return res.json({ success: true });
-  }
-
-  await Notification.findOneAndUpdate({ _id: req.params.id, recipient: req.user.id }, { isRead: true });
+  await notifications.markRead(contextOf(req), req.params.id);
   res.json({ success: true });
 });
