@@ -80,9 +80,11 @@ userSchema.pre('save', async function () {
   if (!this.isNew) this.passwordChangedAt = Date.now() - 1000;
 });
 
-// Compare password
+// 'exact', 'escaped' or false. Passwords saved while input was HTML-escaped hold &lt; for <
 userSchema.methods.comparePassword = async function (candidate) {
-  return bcrypt.compare(candidate, this.password);
+  if (await bcrypt.compare(candidate, this.password)) return 'exact';
+  if (!candidate.includes('<')) return false;
+  return (await bcrypt.compare(candidate.replaceAll('<', '&lt;'), this.password)) && 'escaped';
 };
 
 // Check if account is locked
@@ -97,7 +99,7 @@ userSchema.methods.incLoginAttempts = async function () {
   }
   const updates = { $inc: { loginAttempts: 1 } };
   if (this.loginAttempts + 1 >= 5 && !this.isLocked()) {
-    updates.$set = { lockUntil: Date.now() + 2 * 60 * 60 * 1000 }; // 2 hours
+    updates.$set = { lockUntil: Date.now() + 15 * 60 * 1000 }; // 15 minutes
   }
   return this.updateOne(updates);
 };

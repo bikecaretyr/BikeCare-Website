@@ -4,7 +4,6 @@ const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
 const mongoSanitize = require('express-mongo-sanitize');
-const xssClean = require('xss-clean');
 const hpp = require('hpp');
 const compression = require('compression');
 const cookieParser = require('cookie-parser');
@@ -55,10 +54,8 @@ const corsPolicy = () => {
 const bodyParsers = () => [
   compression(),
   express.json({ limit: '10kb' }),
-  express.urlencoded({ extended: true, limit: '10kb' }),
   cookieParser(env.cookieSecret),
   mongoSanitize(), // NoSQL injection
-  xssClean(),
   hpp(), // HTTP parameter pollution
 ];
 
