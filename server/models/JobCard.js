@@ -107,12 +107,15 @@ const Counter = require('./Counter');
 jobCardSchema.pre('save', async function (next) {
   if (!this.isNew) return next();
   const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  // The count is per branch and jobNo is unique across branches, so include the branch code
+  const branch = await mongoose.model('Branch').findById(this.branch).select('code');
+  if (!branch) return next(new Error('Branch not found.'));
   const counter = await Counter.findByIdAndUpdate(
     `branch_${this.branch}`,
     { $inc: { seq: 1 } },
     { new: true, upsert: true }
   );
-  this.jobNo = `JC-${date}-${String(counter.seq).padStart(4, '0')}`;
+  this.jobNo = `JC-${branch.code}-${date}-${String(counter.seq).padStart(4, '0')}`;
   next();
 });
 
