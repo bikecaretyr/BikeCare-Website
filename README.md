@@ -63,7 +63,7 @@ The system is designed to scale across multiple branches while maintaining stric
 
 ## Backend
 
-* Node.js 20.19+
+* Node.js 20.19+ (22.12+ to build the website)
 * Express 4
 * MongoDB 7
 * Mongoose 8
@@ -543,7 +543,7 @@ The routes of each area are in `server/modules/<name>/<name>.routes.js`.
 
 # Prerequisites
 
-* Node.js 20.19 or newer
+* Node.js 20.19 or newer for the API, 22.12 or newer for the website
 * MongoDB 7 running as a replica set (one member is enough), because transactions need one
 * npm
 
