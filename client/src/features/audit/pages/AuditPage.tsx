@@ -1,6 +1,7 @@
+import { ScrollText } from 'lucide-react'
 import { useState } from 'react'
 import { usePagedList } from '@/shared/api/usePagedList'
-import { Pagination, QueryState, SearchInput } from '@/shared/ui'
+import { FilterBar, PageHeader, Pagination, QueryState, SearchInput } from '@/shared/ui'
 import { listAuditLogs } from '../api'
 import { AuditEntry } from '../components/AuditEntry'
 
@@ -12,21 +13,11 @@ export function AuditPage() {
   const logs = usePagedList(['audit', 'list'], listAuditLogs, { search, severity })
 
   return (
-    <div className="space-y-4 max-w-6xl">
-      <h1 className="page-title">🔍 Audit Logs</h1>
-      <div className="flex gap-2">
-        <SearchInput
-          className="flex-1 min-w-0 text-xs"
-          placeholder="Search action, actor..."
-          value={search}
-          onChange={setSearch}
-        />
-        <select
-          className="input w-auto text-xs"
-          aria-label="Severity"
-          value={severity}
-          onChange={e => setSeverity(e.target.value)}
-        >
+    <div className="space-y-4">
+      <PageHeader title="Audit Logs" />
+      <FilterBar>
+        <SearchInput placeholder="Search action, actor..." value={search} onChange={setSearch} />
+        <select className="input" aria-label="Severity" value={severity} onChange={e => setSeverity(e.target.value)}>
           <option value="">All Severity</option>
           {SEVERITIES.map(s => (
             <option key={s} value={s}>
@@ -34,13 +25,13 @@ export function AuditPage() {
             </option>
           ))}
         </select>
-      </div>
+      </FilterBar>
       <QueryState
         isLoading={logs.isLoading}
         error={logs.error}
         onRetry={logs.refetch}
         isEmpty={logs.rows.length === 0}
-        emptyIcon="🔍"
+        emptyIcon={<ScrollText size={26} />}
         emptyText="No logs"
       >
         <div className="card divide-y divide-border/50">

@@ -1,5 +1,7 @@
+import { ArrowRight, CircleCheck } from 'lucide-react'
+import { RotateCw } from 'lucide-react'
 import { useState } from 'react'
-import { QueryState } from '@/shared/ui'
+import { PageHeader, QueryState } from '@/shared/ui'
 import type { ApprovalRequest, Branch } from '@/shared/types'
 import { fmtDate } from '@/shared/utils/format'
 import { APPROVAL_STATUSES } from '../components/request'
@@ -13,11 +15,11 @@ export function ApprovalsPage() {
   const { data: requests = [], isLoading, error, refetch } = useApprovals(status)
 
   return (
-    <div className="space-y-4 max-w-4xl">
-      <h1 className="page-title">📝 Approval Requests</h1>
-      <div className="flex gap-2">
+    <div className="mx-auto max-w-4xl space-y-4">
+      <PageHeader title="Approval Requests" />
+      <div className="card flex flex-wrap gap-2 p-3">
         <select
-          className="input w-auto text-xs"
+          className="input w-auto flex-1 sm:flex-none"
           aria-label="Status"
           value={status}
           onChange={e => setStatus(e.target.value)}
@@ -27,8 +29,9 @@ export function ApprovalsPage() {
           ))}
           <option>All</option>
         </select>
-        <button type="button" className="btn-outline px-3 text-xs" aria-label="Refresh" onClick={() => refetch()}>
-          ↺
+        <button type="button" className="btn-outline" onClick={() => refetch()}>
+          <RotateCw size={15} aria-hidden />
+          Refresh
         </button>
       </div>
 
@@ -37,7 +40,7 @@ export function ApprovalsPage() {
         error={error}
         onRetry={refetch}
         isEmpty={requests.length === 0}
-        emptyIcon="✅"
+        emptyIcon={<CircleCheck size={26} />}
         emptyText="No requests"
       >
         <div className="space-y-3">
@@ -53,18 +56,19 @@ export function ApprovalsPage() {
                     className="btn-primary shrink-0 text-xs px-3 py-1.5"
                     onClick={() => setSelected(request)}
                   >
-                    Review →
+                    Review
+                    <ArrowRight size={14} aria-hidden />
                   </button>
                 )
               }
             >
               <div className="text-sm">
-                {request.requestedBy?.name} <span className="text-gray-500 text-xs">({request.requestedBy?.role})</span>
+                {request.requestedBy?.name} <span className="text-subtle text-xs">({request.requestedBy?.role})</span>
               </div>
-              <div className="text-xs text-gray-500 mt-0.5">
-                📍 {(request.branch as Branch | undefined)?.name ?? '—'} · {fmtDate(request.createdAt)}
+              <div className="text-xs text-subtle mt-0.5">
+                {(request.branch as Branch | undefined)?.name ?? '—'} · {fmtDate(request.createdAt)}
               </div>
-              {request.reason && <div className="text-xs text-gray-400 mt-1 italic">"{request.reason}"</div>}
+              {request.reason && <div className="text-xs text-muted mt-1 italic">"{request.reason}"</div>}
             </RequestCard>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { Check, X } from 'lucide-react'
 import { useState } from 'react'
 import { useSave } from '@/shared/api/useSave'
 import { Field, FormActions, Modal, Spinner } from '@/shared/ui'
@@ -22,17 +23,17 @@ export function ReviewModal({ request, onClose }: { request: ApprovalRequest; on
       <div className="space-y-4">
         <div className="bg-surface-2 rounded-lg p-3 text-sm space-y-1 break-words">
           <div>
-            <span className="text-gray-500">Type: </span>
-            <span className="font-bold uppercase text-amber">{typeLabel(request.type)}</span>
+            <span className="text-subtle">Type: </span>
+            <span className="font-bold uppercase text-brand-ink">{typeLabel(request.type)}</span>
           </div>
           {about && <div className="font-medium">{about}</div>}
           <div>
-            <span className="text-gray-500">From: </span>
+            <span className="text-subtle">From: </span>
             {request.requestedBy?.name} ({request.requestedBy?.role})
           </div>
           {request.reason && (
             <div>
-              <span className="text-gray-500">Reason: </span>
+              <span className="text-subtle">Reason: </span>
               {request.reason}
             </div>
           )}
@@ -57,7 +58,8 @@ export function ReviewModal({ request, onClose }: { request: ApprovalRequest; on
             onClick={() => review.mutate('reject')}
             disabled={review.isPending}
           >
-            ✕ Reject
+            <X size={15} aria-hidden />
+            Reject
           </button>
           <button
             type="button"
@@ -65,7 +67,14 @@ export function ReviewModal({ request, onClose }: { request: ApprovalRequest; on
             onClick={() => review.mutate('approve')}
             disabled={review.isPending}
           >
-            {review.isPending ? <Spinner size="sm" /> : '✓ Approve'}
+            {review.isPending ? (
+              <Spinner size="sm" />
+            ) : (
+              <>
+                <Check size={15} aria-hidden />
+                Approve
+              </>
+            )}
           </button>
         </FormActions>
       </div>

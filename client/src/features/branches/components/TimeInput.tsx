@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react'
 import { useRef } from 'react'
 import { Field } from '@/shared/ui'
 
@@ -30,10 +31,10 @@ export function TimeInput({ label, value, onChange }: TimeInputProps) {
         <button
           type="button"
           aria-label={`Choose time: ${label}`}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-200"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-fg"
           onClick={openPicker}
         >
-          🕒
+          <Clock size={16} aria-hidden />
         </button>
       </div>
     </Field>

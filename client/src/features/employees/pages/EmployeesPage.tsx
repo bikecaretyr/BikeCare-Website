@@ -1,6 +1,8 @@
+import { Users } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useAccess } from '@/features/auth'
-import { QueryState } from '@/shared/ui'
+import { PageHeader, QueryState } from '@/shared/ui'
 import type { Employee } from '@/shared/types'
 import { EmployeeList } from '../components/EmployeeList'
 import { EmployeeModal } from '../components/EmployeeModal'
@@ -18,18 +20,21 @@ export function EmployeesPage() {
   const { data: employees = [], isLoading, error, refetch } = useUsers({ role })
 
   return (
-    <div className="space-y-4 max-w-7xl">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="page-title mb-0">Employees</h1>
-        {isGlobal && (
-          <button type="button" className="btn-primary" onClick={() => setEditing('new')}>
-            + Add Employee
-          </button>
-        )}
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Employees"
+        actions={
+          isGlobal && (
+            <button type="button" className="btn-primary" onClick={() => setEditing('new')}>
+              <Plus size={16} aria-hidden />
+              Add Employee
+            </button>
+          )
+        }
+      />
 
       {isGlobal && (
-        <select className="input w-auto text-xs" aria-label="Role" value={role} onChange={e => setRole(e.target.value)}>
+        <select className="input w-full sm:w-52" aria-label="Role" value={role} onChange={e => setRole(e.target.value)}>
           <option value="">All Roles</option>
           {FILTER_ROLES.map(value => (
             <option key={value} value={value}>
@@ -45,7 +50,7 @@ export function EmployeesPage() {
           error={error}
           onRetry={refetch}
           isEmpty={employees.length === 0}
-          emptyIcon="👥"
+          emptyIcon={<Users size={26} />}
           emptyText="No records found"
         >
           <EmployeeList employees={employees} onEdit={setEditing} onResetPassword={setResetting} />

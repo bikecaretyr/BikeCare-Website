@@ -80,7 +80,7 @@ export function ServiceModal({ service, onClose }: { service?: Service; onClose:
             Cancel
           </button>
           <button type="submit" className="btn-primary" disabled={save.isPending}>
-            {save.isPending ? <Spinner size="sm" /> : '💾 Save'}
+            {save.isPending ? <Spinner size="sm" /> : 'Save'}
           </button>
         </FormActions>
       </form>

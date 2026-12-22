@@ -34,7 +34,7 @@ export function ResetPasswordModal({ user, onClose }: { user: Employee; onClose:
             />
             <button
               type="button"
-              className="absolute inset-y-0 right-2 flex items-center px-2 text-xs font-semibold text-gray-400 hover:text-gray-100"
+              className="absolute inset-y-0 right-2 flex items-center px-2 text-xs font-semibold text-muted hover:text-fg"
               onClick={() => setShow(value => !value)}
             >
               {show ? 'Hide' : 'Show'}
