@@ -1,3 +1,4 @@
+import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 type ToastType = 'success' | 'error' | 'warn'
@@ -7,7 +8,11 @@ interface ToastMessage {
   type: ToastType
 }
 
-const EDGE = { success: 'border-l-green-500', error: 'border-l-red-500', warn: 'border-l-amber' }
+const LOOK = {
+  success: { Icon: CircleCheck, color: 'text-success' },
+  error: { Icon: CircleAlert, color: 'text-danger' },
+  warn: { Icon: TriangleAlert, color: 'text-brand-ink' },
+}
 
 let show: ((msg: string, type: ToastType) => void) | null = null
 let lastId = 0
@@ -28,17 +33,24 @@ export function ToastProvider() {
     }
   }, [])
 
-  if (!toasts.length) return null
+  // Always present, so that screen readers notice what is added to it
   return (
-    <div className="fixed bottom-6 right-5 z-[999] flex flex-col gap-2 pointer-events-none max-w-xs">
-      {toasts.map(t => (
-        <div
-          key={t.id}
-          className={`px-4 py-2.5 rounded-lg text-xs font-semibold shadow-2xl bg-surface-3 border border-border text-gray-100 animate-[fadeIn_0.2s_ease] border-l-2 ${EDGE[t.type]}`}
-        >
-          {t.msg}
-        </div>
-      ))}
+    <div
+      aria-live="polite"
+      className="pointer-events-none fixed inset-x-4 top-4 z-[999] flex flex-col items-center gap-2 sm:inset-x-auto sm:right-5 sm:items-end"
+    >
+      {toasts.map(({ id, msg, type }) => {
+        const { Icon, color } = LOOK[type]
+        return (
+          <div
+            key={id}
+            className="flex max-w-sm animate-rise-in items-center gap-2.5 rounded-lg border border-border bg-surface px-4 py-3 text-sm font-medium text-fg shadow-pop"
+          >
+            <Icon size={18} className={`shrink-0 ${color}`} aria-hidden />
+            {msg}
+          </div>
+        )
+      })}
     </div>
   )
 }

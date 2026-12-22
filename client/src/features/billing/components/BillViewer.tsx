@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react'
-import { createPortal } from 'react-dom'
-import { useEscape } from '@/shared/hooks/useEscape'
-import { QueryState } from '@/shared/ui'
+import { Overlay, QueryState } from '@/shared/ui'
 import type { Bill } from '../bills/types'
 import { BillDocument } from './BillDocument'
 
@@ -35,10 +33,14 @@ interface BillViewerProps {
 
 export function BillViewer(props: BillViewerProps) {
   const { title, bill, error, onRetry, onClose, onPrint = () => window.print(), actions, children } = props
-  useEscape(() => !props.printDisabled && onClose())
-
-  return createPortal(
-    <div id="bms-invoice-wrapper" className="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-4">
+  return (
+    <Overlay
+      id="bms-invoice-wrapper"
+      title={title}
+      onClose={onClose}
+      locked={props.printDisabled}
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-4"
+    >
       <style>{PRINT_STYLES}</style>
 
       <div className="no-print card mx-auto mb-4 w-full max-w-[190mm] space-y-3 p-4">
@@ -64,7 +66,6 @@ export function BillViewer(props: BillViewerProps) {
           </QueryState>
         </div>
       )}
-    </div>,
-    document.body
+    </Overlay>
   )
 }

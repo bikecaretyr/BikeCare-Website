@@ -1,89 +1,58 @@
-import { useEffect, useRef, useState } from 'react'
-
-interface SearchSelectProps {
-  value: string
-  onChange: (value: string) => void
-  options: { value: string; label: string }[]
-  placeholder?: string
-  className?: string
-  /** Set when the options come from the server: they are then shown as given */
-  onSearch?: (text: string) => void
-  loading?: boolean
-  /** Label of the chosen value when it is no longer among the options */
-  selectedLabel?: string
-}
+import { ChevronDown } from 'lucide-react'
+import { useId } from 'react'
+import { useSearchSelect, type SearchSelectProps } from './useSearchSelect'
 
 export function SearchSelect(props: SearchSelectProps) {
-  const { value, onChange, options, placeholder = 'Search...', className = '', onSearch, loading } = props
-  const [open, setOpen] = useState(false)
-  const [search, setSearch] = useState('')
-  const ref = useRef<HTMLDivElement>(null)
-
-  const type = (text: string) => {
-    setSearch(text)
-    onSearch?.(text)
-  }
-
-  useEffect(() => {
-    if (!open) return
-    const closeOnOutsideClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false)
-        setSearch('')
-        onSearch?.('')
-      }
-    }
-    document.addEventListener('mousedown', closeOnOutsideClick)
-    return () => document.removeEventListener('mousedown', closeOnOutsideClick)
-  }, [open, onSearch])
-
-  const shown = onSearch ? options : options.filter(o => o.label.toLowerCase().includes(search.toLowerCase()))
-  const selected = value ? (options.find(o => o.value === value)?.label ?? props.selectedLabel) : undefined
-  const box = ref.current?.getBoundingClientRect()
+  const { value, placeholder = 'Search...', className = '', loading } = props
+  const listId = useId()
+  const { ref, open, search, shown, active, box, show, type, pick, onKeyDown } = useSearchSelect(props)
+  const selected = value ? (props.options.find(o => o.value === value)?.label ?? props.selectedLabel) : undefined
 
   return (
     <div ref={ref} className={`relative ${className}`}>
       <input
         type="text"
-        className={`input text-xs w-full pr-7 transition-all ${
-          selected
-            ? 'bg-green-500/10 border-green-500/40 text-green-400 font-medium'
-            : 'bg-surface border-border text-gray-400'
-        }`}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={open && shown[active] ? `${listId}-${active}` : undefined}
+        aria-label={selected ? `${placeholder} ${selected}` : placeholder}
+        className={`input w-full pr-8 ${selected ? 'border-success/60 font-medium placeholder:text-success' : ''}`}
         placeholder={selected ?? placeholder}
         value={search}
         onChange={e => type(e.target.value)}
-        onFocus={() => setOpen(true)}
+        onFocus={show}
+        onClick={show}
+        onKeyDown={onKeyDown}
         autoComplete="off"
       />
-      <div
-        className={`absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-xs transition-colors ${
-          selected ? 'text-green-400' : 'text-gray-500'
-        }`}
-      >
-        ▼
-      </div>
+      <ChevronDown
+        size={16}
+        aria-hidden
+        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-subtle"
+      />
       {open && box && (
         <div
-          className="fixed z-[9999] bg-surface border border-border rounded-lg shadow-xl max-h-60 overflow-auto min-w-[200px]"
+          id={listId}
+          role="listbox"
+          className="fixed z-[9999] max-h-60 min-w-[200px] overflow-auto rounded-lg border border-border bg-surface shadow-pop"
           style={{ top: box.bottom + 4, left: box.left, width: box.width }}
         >
           {shown.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-gray-500">{loading ? 'Searching...' : 'No matches'}</div>
+            <div className="px-3 py-2.5 text-sm text-subtle">{loading ? 'Searching...' : 'No matches'}</div>
           ) : (
-            shown.map(o => (
+            shown.map((o, i) => (
               <div
                 key={o.value}
-                className={`px-3 py-2 text-xs cursor-pointer transition-colors ${
-                  o.value === value
-                    ? 'bg-green-500/20 text-green-300 font-semibold'
-                    : 'text-gray-200 hover:bg-surface-2'
-                }`}
-                onClick={() => {
-                  onChange(o.value)
-                  type('')
-                  setOpen(false)
-                }}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={o.value === value}
+                ref={i === active ? node => node?.scrollIntoView?.({ block: 'nearest' }) : undefined}
+                className={`cursor-pointer px-3 py-2.5 text-sm ${i === active ? 'bg-surface-3' : 'hover:bg-surface-2'} ${o.value === value ? 'font-semibold text-success' : 'text-fg'}`}
+                // Keeps the focus in the box
+                onMouseDown={e => e.preventDefault()}
+                onClick={() => pick(o.value)}
               >
                 {o.label}
               </div>

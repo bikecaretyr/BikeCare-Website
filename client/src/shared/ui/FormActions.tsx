@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
 
 export function FormActions({ children }: { children: ReactNode }) {
-  return <div className="flex gap-3 justify-end pt-4 border-t border-border mt-2">{children}</div>
+  return <div className="form-actions mt-2 flex justify-end gap-3 border-t border-border pt-4">{children}</div>
 }

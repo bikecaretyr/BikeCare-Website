@@ -1,44 +1,36 @@
+import * as Radix from '@radix-ui/react-dialog'
+import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useEscape } from '../hooks/useEscape'
+import { keepForDropdown } from './Dialog'
 
-export function Modal({
-  open,
-  onClose,
-  title,
-  children,
-  wide,
-}: {
+interface ModalProps {
   open: boolean
   onClose: () => void
   title: string
   children: ReactNode
   wide?: boolean
-}) {
-  useEscape(onClose, open)
-  if (!open) return null
+}
+
+/** A sheet from the bottom on phones, a centred dialog above that */
+export function Modal({ open, onClose, title, children, wide }: ModalProps) {
   return (
-    <div
-      className="fixed inset-0 !m-0 bg-black/80 z-50 flex items-center justify-center p-0 sm:p-4"
-      onClick={e => {
-        if (e.target === e.currentTarget) onClose()
-      }}
-    >
-      <div
-        className={`bg-surface border border-border rounded-none sm:rounded-xl p-4 sm:p-6 w-full ${wide ? 'sm:max-w-6xl' : 'sm:max-w-lg'} min-h-screen sm:min-h-0 max-h-screen sm:max-h-[92vh] overflow-y-auto shadow-2xl`}
-      >
-        <div className="card-header sticky top-0 bg-surface z-10">
-          <span className="font-heading text-base font-semibold">{title}</span>
-          <button
-            type="button"
-            aria-label="Close"
-            className="text-gray-400 hover:text-red-400 transition-colors text-lg leading-none"
-            onClick={onClose}
-          >
-            ✕
-          </button>
-        </div>
-        <div className="p-5">{children}</div>
-      </div>
-    </div>
+    <Radix.Root open={open} onOpenChange={next => !next && onClose()}>
+      <Radix.Portal>
+        <Radix.Overlay className="fixed inset-0 z-50 animate-fade-in bg-black/60 backdrop-blur-sm" />
+        <Radix.Content
+          aria-describedby={undefined}
+          onEscapeKeyDown={keepForDropdown}
+          className={`fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[94dvh] w-full animate-fade-in flex-col rounded-t-2xl border border-border bg-surface text-fg shadow-pop outline-none sm:bottom-auto sm:top-[4dvh] sm:max-h-[92dvh] sm:rounded-2xl ${wide ? 'sm:w-[min(72rem,calc(100%-2rem))]' : 'sm:w-[min(32rem,calc(100%-2rem))]'}`}
+        >
+          <div className="card-header shrink-0 sm:px-5">
+            <Radix.Title className="card-title text-lg">{title}</Radix.Title>
+            <Radix.Close className="btn-icon -mr-2" aria-label="Close">
+              <X size={20} aria-hidden />
+            </Radix.Close>
+          </div>
+          <div className="dialog-body min-h-0 flex-1 overflow-y-auto p-4 sm:px-5">{children}</div>
+        </Radix.Content>
+      </Radix.Portal>
+    </Radix.Root>
   )
 }
