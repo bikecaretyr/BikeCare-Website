@@ -19,7 +19,7 @@ interface SaleFiltersProps {
 export function SaleFilters({ values, onChange, showBranch }: SaleFiltersProps) {
   const select = (field: 'status' | 'paymentStatus', label: string, all: string, options: string[]) => (
     <select
-      className="input text-xs"
+      className="input"
       aria-label={label}
       value={values[field] ?? ''}
       onChange={e => onChange({ [field]: e.target.value || undefined })}
@@ -31,7 +31,7 @@ export function SaleFilters({ values, onChange, showBranch }: SaleFiltersProps) 
     </select>
   )
   const date = (field: 'dateFrom' | 'dateTo', label: string) => (
-    <label className="flex items-center gap-2 text-xs text-gray-500">
+    <label className="flex items-center gap-2 text-xs text-subtle">
       {label}
       <input
         className="input text-xs"
@@ -43,9 +43,8 @@ export function SaleFilters({ values, onChange, showBranch }: SaleFiltersProps) 
   )
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+    <div className="card grid grid-cols-1 gap-2 p-3 sm:grid-cols-3">
       <SearchInput
-        className="text-xs"
         placeholder="Search sale, invoice, name, phone..."
         value={values.search ?? ''}
         onChange={search => onChange({ search })}

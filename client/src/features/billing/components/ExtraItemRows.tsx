@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import type { ExtraItem } from '@/shared/types'
 import { editButton, editInput, toAmount } from './billInputs'
 
@@ -54,7 +55,7 @@ export function ExtraItemRows({ items, onChange }: ExtraItemRowsProps) {
             aria-label="Remove item"
             onClick={() => onChange(items.filter((_, n) => n !== i))}
           >
-            ✕
+            <X size={15} aria-hidden />
           </button>
         </div>
       ))}
