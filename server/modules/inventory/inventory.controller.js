@@ -1,15 +1,18 @@
 const inventory = require('./inventory.service');
+const { partFor } = require('../../shared/costs');
 const { contextOf } = require('../../shared/context');
 const { asyncHandler } = require('../../shared/errors');
 
 const pending = (res, message) => res.status(202).json({ success: true, message });
 
 exports.getParts = asyncHandler(async (req, res) => {
-  res.json({ success: true, ...(await inventory.listParts(contextOf(req), req.query)) });
+  const page = await inventory.listParts(contextOf(req), req.query);
+  res.json({ success: true, ...page, parts: page.parts.map((part) => partFor(req.user, part)) });
 });
 
 exports.getPart = asyncHandler(async (req, res) => {
-  res.json({ success: true, part: await inventory.getPart(contextOf(req), req.params.id) });
+  const part = await inventory.getPart(contextOf(req), req.params.id);
+  res.json({ success: true, part: partFor(req.user, part) });
 });
 
 exports.createPart = asyncHandler(async (req, res) => {

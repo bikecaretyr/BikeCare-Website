@@ -1,10 +1,11 @@
 const service = require('./vendors.service');
+const { vendorFor } = require('../../shared/costs');
 const { contextOf } = require('../../shared/context');
 const { asyncHandler } = require('../../shared/errors');
 
 exports.getVendors = asyncHandler(async (req, res) => {
   const vendors = await service.listVendors(contextOf(req), req.query);
-  res.json({ success: true, count: vendors.length, vendors });
+  res.json({ success: true, count: vendors.length, vendors: vendors.map((vendor) => vendorFor(req.user, vendor)) });
 });
 
 exports.getVendor = asyncHandler(async (req, res) => {

@@ -1,4 +1,5 @@
 const approvals = require('./approvals.service');
+const { requestFor } = require('../../shared/costs');
 const { contextOf } = require('../../shared/context');
 const { asyncHandler } = require('../../shared/errors');
 
@@ -9,7 +10,11 @@ exports.getRequests = asyncHandler(async (req, res) => {
 });
 
 exports.getMyRequests = asyncHandler(async (req, res) => {
-  sendList(res, await approvals.listOwnRequests(contextOf(req), req.query));
+  const requests = await approvals.listOwnRequests(contextOf(req), req.query);
+  sendList(
+    res,
+    requests.map((request) => requestFor(req.user, request))
+  );
 });
 
 exports.getRequest = asyncHandler(async (req, res) => {
