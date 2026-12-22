@@ -1,9 +1,12 @@
+import { useEscape } from '@/shared/hooks/useEscape'
 import type { JobCard } from '@/shared/types'
 import { PRINT_STYLES } from './sheet/printStyles'
 import { SheetBack } from './sheet/SheetBack'
 import { SheetFront } from './sheet/SheetFront'
 
 export function JobSheet({ job, onClose }: { job: JobCard; onClose: () => void }) {
+  useEscape(onClose)
+
   return (
     <div id="job-intake-wrapper" className="fixed inset-0 z-50 overflow-y-auto bg-black/70 p-4 print:p-0">
       <style>{PRINT_STYLES}</style>

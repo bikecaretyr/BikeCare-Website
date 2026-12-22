@@ -61,10 +61,10 @@ export function CollectPaymentModal({ title, total, paid, balance, onCollect, on
           </Field>
         </FormGrid>
         <FormActions>
-          <button className="btn-outline" onClick={onClose}>
+          <button className="btn-outline" type="button" onClick={onClose}>
             Cancel
           </button>
-          <button className="btn-primary" onClick={submit} disabled={busy}>
+          <button className="btn-primary" type="button" onClick={submit} disabled={busy}>
             {busy ? <Spinner size="sm" /> : 'Collect Payment'}
           </button>
         </FormActions>

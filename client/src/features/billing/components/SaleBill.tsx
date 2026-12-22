@@ -1,9 +1,17 @@
-import { Modal } from '@/shared/ui'
+import { saleToBill } from '../bills/saleToBill'
+import { useSaleBill } from '../queries'
+import { BillViewer } from './BillViewer'
 
-export function SaleBill({ onClose }: { saleId: string; onClose: () => void }) {
+export function SaleBill({ saleId, onClose }: { saleId: string; onClose: () => void }) {
+  const { data, error, refetch } = useSaleBill(saleId)
+
   return (
-    <Modal open onClose={onClose} title="Sale bill">
-      <p className="text-sm text-gray-400">The sale bill is not available yet.</p>
-    </Modal>
+    <BillViewer
+      title={`Bill — ${data?.sale.saleNo ?? ''}`}
+      bill={data && saleToBill(data.sale, data.creditNotes)}
+      error={error}
+      onRetry={refetch}
+      onClose={onClose}
+    />
   )
 }

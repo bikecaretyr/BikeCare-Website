@@ -1,9 +1,25 @@
-import { Modal } from '@/shared/ui'
+import { creditNoteToBill } from '../bills/creditNoteToBill'
+import { useSaleBill } from '../queries'
+import { BillViewer } from './BillViewer'
 
-export function CreditNoteBill({ onClose }: { saleId: string; creditNoteId: string; onClose: () => void }) {
+interface CreditNoteBillProps {
+  saleId: string
+  creditNoteId: string
+  onClose: () => void
+}
+
+export function CreditNoteBill({ saleId, creditNoteId, onClose }: CreditNoteBillProps) {
+  const { data, error, isFetching, refetch } = useSaleBill(saleId)
+  const note = data?.creditNotes.find(n => n._id === creditNoteId)
+  const missing = data && !note && !isFetching ? new Error('Credit note not found.') : null
+
   return (
-    <Modal open onClose={onClose} title="Credit note">
-      <p className="text-sm text-gray-400">The credit note is not available yet.</p>
-    </Modal>
+    <BillViewer
+      title={`Credit note — ${note?.number ?? ''}`}
+      bill={data && note && creditNoteToBill(note, data.sale)}
+      error={error ?? missing}
+      onRetry={refetch}
+      onClose={onClose}
+    />
   )
 }
