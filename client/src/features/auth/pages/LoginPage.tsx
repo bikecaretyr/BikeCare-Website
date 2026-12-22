@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { useMutation } from '@tanstack/react-query'
 import { useNavigate, Link } from 'react-router-dom'
 import { Spinner } from '@/shared/ui'
 import { useAuth } from '../AuthContext'
@@ -8,25 +9,20 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  async function submit() {
-    if (!email || !password) {
-      setError('Email and password required')
-      return
-    }
-    setLoading(true)
-    setError('')
-    try {
-      navigate(defaultRoute(await login(email, password)), { replace: true })
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Login failed')
-    } finally {
-      setLoading(false)
-    }
+  const signIn = useMutation({
+    mutationFn: async () => {
+      if (!email || !password) throw new Error('Email and password required')
+      return login(email, password)
+    },
+    onSuccess: user => navigate(defaultRoute(user), { replace: true }),
+  })
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    signIn.mutate()
   }
 
   return (
@@ -34,7 +30,7 @@ export function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="card p-8 shadow-2xl">
           <div className="text-center mb-8">
-            <Link to="/" className="inline-block">
+            <Link to="/" className="inline-block" aria-label="Customer site">
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber to-orange-600 flex items-center justify-center text-2xl mx-auto mb-4">
                 🏍
               </div>
@@ -43,36 +39,45 @@ export function LoginPage() {
             <p className="text-sm text-gray-400 mt-1">Staff Login</p>
           </div>
 
-          {error && (
-            <div className="bg-red-500/10 border border-red-500/25 text-red-400 text-sm rounded-lg px-4 py-3 mb-4">
-              {error}
+          {signIn.error && (
+            <div
+              role="alert"
+              className="bg-red-500/10 border border-red-500/25 text-red-400 text-sm rounded-lg px-4 py-3 mb-4"
+            >
+              {signIn.error.message}
             </div>
           )}
 
-          <div className="space-y-3">
+          <form className="space-y-3" onSubmit={submit} noValidate>
             <div>
-              <label className="form-label">Email Address</label>
+              <label className="form-label" htmlFor="login-email">
+                Email Address
+              </label>
               <input
+                id="login-email"
+                name="email"
                 className="input"
                 type="email"
-                autoComplete="email"
+                autoComplete="username"
                 placeholder="you@balajimotor.in"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && submit()}
               />
             </div>
             <div>
-              <label className="form-label">Password</label>
+              <label className="form-label" htmlFor="login-password">
+                Password
+              </label>
               <div className="relative">
                 <input
+                  id="login-password"
+                  name="password"
                   className="input pr-16"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
                   placeholder="••••••••"
                   value={password}
                   onChange={e => setPassword(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && submit()}
                 />
                 <button
                   type="button"
@@ -83,10 +88,10 @@ export function LoginPage() {
                 </button>
               </div>
             </div>
-            <button className="btn-primary w-full py-2.5 mt-1" onClick={submit} disabled={loading}>
-              {loading ? <Spinner size="sm" /> : 'Sign In →'}
+            <button type="submit" className="btn-primary w-full py-2.5 mt-1" disabled={signIn.isPending}>
+              {signIn.isPending ? <Spinner size="sm" /> : 'Sign In →'}
             </button>
-          </div>
+          </form>
 
           <div className="mt-5 text-center text-xs text-gray-600 space-x-4">
             <Link to="/" className="hover:text-amber transition-colors">
