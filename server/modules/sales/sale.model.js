@@ -50,7 +50,7 @@ const saleSchema = new mongoose.Schema(
       },
     },
     totalAmount: money,
-    // Taken off the balance by returns, and paid back to the customer
+    // Total value of all credit notes, and the part of it paid back to the customer
     creditedAmount: money,
     refundedAmount: money,
     paidAmount: money,
