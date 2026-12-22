@@ -75,6 +75,7 @@ const updateEmployee = async (ctx, id, { name, phone, branch, isActive, role }) 
   if (phone !== undefined) user.phone = phone || undefined;
   if (branch !== undefined) user.branch = branch;
   if (isActive !== undefined) user.isActive = isActive;
+  if (!user.isActive) user.refreshToken = null;
   if (newRole) user.role = newRole;
 
   await user.save({ validateModifiedOnly: true });
@@ -86,6 +87,7 @@ const setActive = async (ctx, id, isActive, { action, severity, refusal }) => {
   const user = await findUser(id);
   if (isOffLimits(ctx.user, user)) throw new AppError(refusal, 403);
   user.isActive = isActive;
+  if (!isActive) user.refreshToken = null;
   await user.save({ validateBeforeSave: false });
   await auditUser(ctx, action, user, severity);
 };
@@ -104,7 +106,9 @@ const activateEmployee = (ctx, id) =>
 const resetPassword = async (ctx, id, { newPassword }) => {
   if (!isValidPassword(newPassword)) throw new AppError('Password must be at least 8 characters.', 400);
   const user = await findUser(id);
-  if (isOffLimits(ctx.user, user) && !isSelf(ctx.user, user)) {
+  // Your own password is changed with the current one, under Profile
+  if (isSelf(ctx.user, user)) throw new AppError('Change your own password from your profile.', 400);
+  if (isOffLimits(ctx.user, user)) {
     throw new AppError('Cannot reset an admin password.', 403);
   }
   user.password = newPassword;

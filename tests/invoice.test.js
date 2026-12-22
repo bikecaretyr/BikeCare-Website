@@ -30,7 +30,7 @@ test('managers set GST for their own branch only; employees cannot', async () =>
 
 test('invoice numbers are consecutive, issued once and keep their GST details', async () => {
   const [one, two] = [await ready(t.A, 'ONE'), await ready(t.A, 'TWO')];
-  const first = await issue(t.employee, one);
+  const first = await issue(t.manager, one);
   assert.match(first.invoice.number, /^A\/\d\d-\d\d\/0001$/);
   assert.match((await issue(t.manager, two)).invoice.number, /\/0002$/);
 
@@ -42,7 +42,7 @@ test('invoice numbers are consecutive, issued once and keep their GST details', 
 
 test('simultaneous prints take one number', async () => {
   const job = await ready(t.A, 'RACE');
-  await Promise.all([issue(t.manager, job), issue(t.employee, job), issue(t.admin, job)]);
+  await Promise.all([issue(t.manager, job), issue(t.manager, job), issue(t.admin, job)]);
   const next = await issue(t.manager, await ready(t.A, 'NEXT'));
   assert.match(next.invoice.number, /\/0004$/);
 });

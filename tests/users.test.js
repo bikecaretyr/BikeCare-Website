@@ -87,9 +87,9 @@ test('admins manage themselves as before, and the superadmin manages admins', as
   assert.equal(created.status, 201);
   assertNoSecrets((await t.call('superadmin', 'GET', '/superadmin/users')).body);
 
-  // Last, as a reset signs the admin out
+  // One's own password needs the current one, under Profile
   const reset = await t.call(t.admin, 'POST', `${self}/reset-password`, { newPassword: 'Newpass123' });
-  assert.equal(reset.status, 200);
+  assert.equal(reset.status, 400);
 });
 
 test('only the superadmin changes roles, and never to superadmin', async () => {
