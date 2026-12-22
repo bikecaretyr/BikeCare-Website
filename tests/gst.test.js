@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 
 // gst.ts is loaded directly, which needs a Node version that strips types (22.18+)
 const skip = !process.features.typescript;
-const load = () => import('../client/src/utils/gst.ts');
+const load = () => import('../client/src/shared/utils/gst.ts');
 const line = (price, rate = 18, hsn = 'P', qty = 1) => ({ description: 'x', hsn, rate, qty, price });
 
 test('tax is taken out of inclusive prices', { skip }, async () => {
