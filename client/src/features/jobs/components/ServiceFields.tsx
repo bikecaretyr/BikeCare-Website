@@ -1,4 +1,4 @@
-import { JOB_STATUSES } from '@/shared/constants'
+import { JOB_STATUSES, PAYMENT_MODES } from '@/shared/constants'
 import { Field } from '@/shared/ui'
 import type { JobCard, SpareItem } from '@/shared/types'
 import { fmtRupees } from '@/shared/utils/format'
@@ -54,6 +54,13 @@ export function ServiceFields({ values, set, spares, job, onCollect }: ServiceFi
       ))}
       <Field label="Total (₹)">
         <div className={`${READ_ONLY} text-brand-ink font-heading text-lg font-bold`}>{fmtRupees(total)}</div>
+      </Field>
+      <Field label="Payment Mode">
+        <select {...bind('paymentMode')} value={values.paymentMode || job?.paymentMode || 'Cash'}>
+          {[...PAYMENT_MODES, 'Credit'].map(mode => (
+            <option key={mode}>{mode}</option>
+          ))}
+        </select>
       </Field>
       {job && (
         <>

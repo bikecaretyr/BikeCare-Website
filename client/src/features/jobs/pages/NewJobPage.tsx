@@ -1,21 +1,19 @@
 import { PageHeader } from '@/shared/ui'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useSave } from '@/shared/api/useSave'
 import type { JobCard } from '@/shared/types'
 import { createJob } from '../api'
 import { JobForm } from '../components/JobForm'
 import { JobSheet } from '../components/JobSheet'
-import { JOB_KEYS } from '../jobRules'
+import { useDeliveringSave } from '../useDeliveringSave'
 
 export function NewJobPage() {
   const navigate = useNavigate()
   const [intakeJob, setIntakeJob] = useState<JobCard | null>(null)
-  const create = useSave({
-    mutationFn: createJob,
-    invalidates: JOB_KEYS,
-    success: data => `Job card ${data.job.jobNo} created!`,
-    onSuccess: data => setIntakeJob(data.job),
+  const create = useDeliveringSave({
+    save: input => createJob(input).then(data => data.job),
+    success: job => `Job card ${job.jobNo} created!`,
+    onDone: setIntakeJob,
   })
 
   return (
@@ -26,13 +24,10 @@ export function NewJobPage() {
           <span className="card-title">Vehicle & Customer</span>
         </div>
         <div className="p-4">
-          <JobForm
-            initialData={{}}
-            onSubmit={async input => void (await create.mutateAsync(input))}
-            allowSpares={false}
-          />
+          <JobForm initialData={{}} onSubmit={create.submit} allowSpares={false} />
         </div>
       </div>
+      {create.prompt}
       {intakeJob && <JobSheet job={intakeJob} onClose={() => navigate('/portal/jobs')} />}
     </div>
   )
