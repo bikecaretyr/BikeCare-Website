@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation } from '@tanstack/react-query'
 import { ShieldAlert } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useSave } from '@/shared/api/useSave'
 import { Spinner } from '@/shared/ui'
 import { useAuth } from '../AuthContext'
 import { AuthShell } from '../components/AuthShell'
@@ -13,7 +13,7 @@ export function SuperAdminLoginPage() {
   const { superAdminLogin } = useAuth()
   const navigate = useNavigate()
 
-  const signIn = useMutation({
+  const signIn = useSave({
     mutationFn: async () => {
       if (!username || !password) throw new Error('Credentials required')
       await superAdminLogin(username, password)
@@ -32,15 +32,6 @@ export function SuperAdminLoginPage() {
         <ShieldAlert size={16} aria-hidden className="shrink-0" />
         All access attempts are logged with IP and timestamp
       </p>
-
-      {signIn.error && (
-        <div
-          role="alert"
-          className="mb-4 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
-        >
-          {signIn.error.message}
-        </div>
-      )}
 
       <form className="space-y-4" onSubmit={submit}>
         <div>

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation } from '@tanstack/react-query'
 import { useNavigate, Link } from 'react-router-dom'
+import { useSave } from '@/shared/api/useSave'
 import { Spinner } from '@/shared/ui'
 import { useAuth } from '../AuthContext'
 import { AuthShell } from '../components/AuthShell'
@@ -13,7 +13,7 @@ export function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  const signIn = useMutation({
+  const signIn = useSave({
     mutationFn: async () => {
       if (!email || !password) throw new Error('Email and password required')
       return login(email, password)
@@ -28,15 +28,6 @@ export function LoginPage() {
 
   return (
     <AuthShell title="Staff Login" subtitle="Sign in to Balaji Motors BMS.">
-      {signIn.error && (
-        <div
-          role="alert"
-          className="mb-4 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger"
-        >
-          {signIn.error.message}
-        </div>
-      )}
-
       <form className="space-y-4" onSubmit={submit} noValidate>
         <div>
           <label className="form-label" htmlFor="login-email">
