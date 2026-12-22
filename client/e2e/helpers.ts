@@ -43,12 +43,13 @@ export async function adminApi(request: APIRequestContext) {
   const login = await request.post('/api/auth/login', { data: ADMIN })
   const headers = { Authorization: `Bearer ${(await login.json()).accessToken}` }
 
-  const call = async (method: 'get' | 'post', path: string, data?: object) => {
+  const call = async (method: 'get' | 'post' | 'patch', path: string, data?: object) => {
     const response = await request[method](`/api${path}`, { headers, data })
     expect(response.ok(), `${method} ${path}: ${await response.text()}`).toBe(true)
     return response.json()
   }
-  return { get: (path: string) => call('get', path), post: (path: string, data: object) => call('post', path, data) }
+  const write = (method: 'post' | 'patch') => (path: string, data: object) => call(method, path, data)
+  return { get: (path: string) => call('get', path), post: write('post'), patch: write('patch') }
 }
 
 /** A part with stock in the employee's branch, under a name of its own */

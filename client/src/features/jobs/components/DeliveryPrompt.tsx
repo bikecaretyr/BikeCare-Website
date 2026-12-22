@@ -11,11 +11,13 @@ import { CollectJobPayment } from './CollectJobPayment'
 export function DeliveryPrompt({ job: saved, onDone }: { job: JobCard; onDone: (job: JobCard) => void }) {
   const [job, setJob] = useState(saved)
   const [collecting, setCollecting] = useState(false)
+  // Updates and payments answer with the branch ID alone, and the job sheet prints its address
+  const done = (latest: JobCard) => onDone({ ...latest, branch: saved.branch })
   const deliver = useSave({
     mutationFn: (paymentMode: string | undefined) => updateJob(job._id, { status: 'Delivered', paymentMode }),
     invalidates: JOB_KEYS,
     success: 'Job delivered',
-    onSuccess: data => onDone(data.job ?? job),
+    onSuccess: data => done(data.job ?? job),
   })
   const owes = job.balanceAmount > 0
 
@@ -28,13 +30,13 @@ export function DeliveryPrompt({ job: saved, onDone }: { job: JobCard; onDone: (
   }
 
   return (
-    <Modal open onClose={() => onDone(job)} title="Payment before delivery">
+    <Modal open onClose={() => done(job)} title="Payment before delivery">
       <p className="mb-3 text-sm text-muted">
         {owes ? `${job.jobNo} has a balance of ${fmtRupees(job.balanceAmount)}.` : `${job.jobNo} is fully paid.`} It is
         saved, but not delivered yet.
       </p>
       <FormActions>
-        <button type="button" className="btn-outline" onClick={() => onDone(job)}>
+        <button type="button" className="btn-outline" onClick={() => done(job)}>
           Cancel
         </button>
         {owes && (

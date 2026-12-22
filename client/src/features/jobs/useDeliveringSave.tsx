@@ -3,7 +3,7 @@ import { useSave } from '@/shared/api/useSave'
 import type { JobCard } from '@/shared/types'
 import type { JobInput } from './api'
 import { DeliveryPrompt } from './components/DeliveryPrompt'
-import { owesOnDelivery } from './delivery'
+import { heldStatus, owesOnDelivery } from './delivery'
 import { JOB_KEYS } from './jobRules'
 
 interface DeliveringSave {
@@ -22,8 +22,7 @@ export function useDeliveringSave({ job, save, invalidates = [], success, onDone
   const saving = useSave({
     mutationFn: async (input: JobInput) => {
       if (!owesOnDelivery(job, input)) return { job: await save(input), held: false }
-      // A new job waits as Ready; an existing one keeps the status it has
-      return { job: await save({ ...input, status: job ? undefined : 'Ready' }), held: true }
+      return { job: await save({ ...input, status: heldStatus(job) }), held: true }
     },
     invalidates: [...JOB_KEYS, ...invalidates],
     success: data => success(data.job),
