@@ -84,6 +84,10 @@ module.exports = tseslint.config(
     rules: shared,
   },
   {
+    files: ['client/public/**/*.js'],
+    languageOptions: { sourceType: 'script', globals: globals.browser },
+  },
+  {
     files: ['client/*.js', 'client/*.ts'],
     languageOptions: { globals: globals.node },
   }

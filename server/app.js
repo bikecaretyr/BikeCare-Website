@@ -27,12 +27,12 @@ const securityHeaders = () =>
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'", "'unsafe-inline'"],
-        scriptSrcAttr: ["'unsafe-inline'"],
-        styleSrc: ["'self'", "'unsafe-inline'", 'fonts.googleapis.com', 'fonts.gstatic.com'],
-        fontSrc: ["'self'", 'fonts.gstatic.com'],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        fontSrc: ["'self'"],
         imgSrc: ["'self'", 'data:', 'blob:'],
         connectSrc: ["'self'"],
+        frameAncestors: ["'none'"],
       },
     },
     crossOriginEmbedderPolicy: false,
@@ -58,6 +58,9 @@ const bodyParsers = () => [
   mongoSanitize(), // NoSQL injection
   hpp(), // HTTP parameter pollution
 ];
+
+// Query strings can hold phone numbers, which do not belong in logs
+morgan.token('url', (req) => req.originalUrl.split('?')[0]);
 
 const httpLogger = () =>
   env.isDevelopment ? morgan('dev') : morgan('combined', { stream: { write: (line) => logger.info(line.trim()) } });
