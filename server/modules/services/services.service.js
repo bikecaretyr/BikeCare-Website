@@ -26,14 +26,14 @@ const createService = async (ctx, input) => {
 };
 
 const updateService = async (ctx, id, input) => {
-  const options = { new: true, runValidators: true };
+  const options = { returnDocument: 'after', runValidators: true };
   const service = found(await Service.findByIdAndUpdate(id, pick(input, FIELDS), options));
   await auditService(ctx, 'UPDATE_SERVICE', service);
   return service;
 };
 
 const setActive = async (ctx, id, isActive) => {
-  const service = found(await Service.findByIdAndUpdate(id, { isActive }, { new: true }));
+  const service = found(await Service.findByIdAndUpdate(id, { isActive }, { returnDocument: 'after' }));
   await auditService(ctx, isActive ? 'ACTIVATE_SERVICE' : 'DEACTIVATE_SERVICE', service);
 };
 

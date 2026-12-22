@@ -24,7 +24,11 @@ class MongoStore {
       },
     };
     try {
-      const entry = await RateLimit.findOneAndUpdate({ _id: this.prefix + key }, [update], { upsert: true, new: true });
+      const entry = await RateLimit.findOneAndUpdate({ _id: this.prefix + key }, [update], {
+        upsert: true,
+        returnDocument: 'after',
+        updatePipeline: true,
+      });
       return { totalHits: entry.hits, resetTime: entry.expiresAt };
     } catch (err) {
       logger.error(`Rate limit store failed: ${err.message}`);

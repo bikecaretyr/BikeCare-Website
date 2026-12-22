@@ -45,7 +45,7 @@ const createBranch = async (ctx, input) => {
 };
 
 const updateBranch = async (ctx, id, input) => {
-  const options = { new: true, runValidators: true };
+  const options = { returnDocument: 'after', runValidators: true };
   const branch = found(await Branch.findByIdAndUpdate(id, pick(input, FIELDS), options));
   await auditBranch(ctx, 'UPDATE_BRANCH', branch);
   return branch;
@@ -69,7 +69,7 @@ const updateGst = async (ctx, id, input) => {
 };
 
 const setActive = async (ctx, id, isActive) => {
-  const branch = found(await Branch.findByIdAndUpdate(id, { isActive }, { new: true }));
+  const branch = found(await Branch.findByIdAndUpdate(id, { isActive }, { returnDocument: 'after' }));
   if (isActive) await auditBranch(ctx, 'ACTIVATE_BRANCH', branch, 'medium');
   else await auditBranch(ctx, 'DEACTIVATE_BRANCH', branch, 'high');
 };

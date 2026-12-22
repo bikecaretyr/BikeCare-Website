@@ -5,7 +5,7 @@ const Counter = require('./counter.model');
 const MAX_RETRIES = 5;
 
 const nextSequence = async (key) => {
-  const counter = await Counter.findByIdAndUpdate(key, { $inc: { seq: 1 } }, { new: true, upsert: true });
+  const counter = await Counter.findByIdAndUpdate(key, { $inc: { seq: 1 } }, { returnDocument: 'after', upsert: true });
   return counter.seq;
 };
 
