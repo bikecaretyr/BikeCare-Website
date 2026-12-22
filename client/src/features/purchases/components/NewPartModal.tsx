@@ -36,7 +36,7 @@ export function NewPartModal({ branch, onCreated, onClose }: NewPartModalProps) 
 
   return (
     <Modal open onClose={onClose} title="Quick Add Part">
-      <p className="text-xs text-gray-400 mb-3">
+      <p className="text-xs text-muted mb-3">
         Create a new part to add to this bulk purchase. It will be auto-selected in the item row.
       </p>
       <FormGrid>

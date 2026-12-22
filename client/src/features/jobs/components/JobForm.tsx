@@ -96,7 +96,7 @@ export function JobForm(props: JobFormProps) {
           {onCancel ? 'Cancel' : 'Clear'}
         </button>
         <button type="button" className="btn-primary" onClick={submit} disabled={saving}>
-          {saving ? <Spinner size="sm" /> : job ? '💾 Save' : '💾 Create Job Card'}
+          {saving ? <Spinner size="sm" /> : job ? 'Save' : 'Create Job Card'}
         </button>
       </FormActions>
     </div>

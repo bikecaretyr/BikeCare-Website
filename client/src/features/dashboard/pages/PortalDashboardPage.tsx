@@ -1,3 +1,4 @@
+import { ClipboardList, Wrench, type LucideIcon } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useParts } from '@/features/inventory'
 import { useJobs } from '@/features/jobs'
@@ -24,15 +25,19 @@ export function PortalDashboardPage() {
   const queries = [todays, recent, lowStock]
   const total = recent.data?.total ?? 0
 
-  const shortcut = (path: string, icon: string, title: string, hint: string) => (
+  const shortcut = (path: string, Icon: LucideIcon, title: string, hint: string) => (
     <button
       type="button"
       onClick={() => navigate(path)}
-      className="card p-4 text-left hover:border-amber/40 transition-colors"
+      className="card flex items-center gap-4 p-4 text-left transition-colors hover:border-brand/60"
     >
-      <div className="text-2xl mb-2">{icon}</div>
-      <div className="font-semibold text-sm">{title}</div>
-      <div className="text-xs text-gray-500 mt-0.5">{hint}</div>
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-ink">
+        <Icon size={22} aria-hidden />
+      </span>
+      <span>
+        <span className="block text-sm font-semibold">{title}</span>
+        <span className="mt-0.5 block text-xs text-subtle">{hint}</span>
+      </span>
     </button>
   )
 
@@ -46,20 +51,24 @@ export function PortalDashboardPage() {
       >
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-3">
-            <Stat value={todays.data?.total ?? 0} label="Today" color="text-amber" />
-            <Stat value={total} label="Total" color="text-blue-400" />
+            <Stat value={todays.data?.total ?? 0} label="Today" color="text-brand-ink" />
+            <Stat value={total} label="Total" color="text-info" />
             <Stat
               value={lowStock.data?.total ?? 0}
               label="Low Stock"
-              color={lowStock.data?.total ? 'text-red-400' : 'text-green-400'}
+              color={lowStock.data?.total ? 'text-danger' : 'text-success'}
             />
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {shortcut('/portal/new-job', '🔧', 'New Job Card', 'Create a service entry')}
-            {shortcut('/portal/jobs', '📋', 'View All Jobs', `${total} total records`)}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {shortcut('/portal/new-job', Wrench, 'New Job Card', 'Create a service entry')}
+            {shortcut('/portal/jobs', ClipboardList, 'View All Jobs', `${total} total records`)}
           </div>
-          <Panel title="Recent Jobs" link={{ label: 'All →', onClick: () => navigate('/portal/jobs') }}>
-            {total === 0 ? <Empty icon="📋" text="No jobs yet" /> : <PortalJobsCard jobs={recent.data?.rows ?? []} />}
+          <Panel title="Recent Jobs" link={{ label: 'View all', onClick: () => navigate('/portal/jobs') }}>
+            {total === 0 ? (
+              <Empty icon={<ClipboardList size={26} />} text="No jobs yet" />
+            ) : (
+              <PortalJobsCard jobs={recent.data?.rows ?? []} />
+            )}
           </Panel>
           <PortalLowStock parts={lowStock.data?.rows ?? []} />
         </div>

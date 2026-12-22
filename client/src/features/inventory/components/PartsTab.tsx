@@ -1,3 +1,4 @@
+import { Package, Warehouse } from 'lucide-react'
 import { useState } from 'react'
 import { useAccess } from '@/features/auth'
 import { BranchSelect } from '@/features/branches'
@@ -18,16 +19,16 @@ export function PartsTab() {
 
   return (
     <div className="space-y-3">
-      <div className={isEmployee ? 'card p-3' : 'flex flex-wrap gap-2'}>
+      <div className={'card flex flex-wrap gap-2 p-3'}>
         <SearchInput
           value={search}
           onChange={setSearch}
           placeholder="Search part, brand or shelf..."
-          className="flex-1 min-w-40"
+          className="flex-1 basis-56"
         />
         {!isEmployee && (
           <select
-            className="input w-auto text-xs"
+            className="input w-auto"
             aria-label="Stock level"
             value={lowStock ? 'low' : ''}
             onChange={e => setLowStock(e.target.value === 'low')}
@@ -42,8 +43,9 @@ export function PartsTab() {
           </div>
         )}
         {canManage && (
-          <button type="button" className="btn-outline text-xs" onClick={() => setManagingShelves(true)}>
-            🗄 Shelves
+          <button type="button" className="btn-outline" onClick={() => setManagingShelves(true)}>
+            <Warehouse size={16} aria-hidden />
+            Shelves
           </button>
         )}
       </div>
@@ -53,7 +55,7 @@ export function PartsTab() {
         error={parts.error}
         onRetry={parts.refetch}
         isEmpty={parts.rows.length === 0}
-        emptyIcon="📦"
+        emptyIcon={<Package size={26} />}
         emptyText={filtered ? 'No matching parts' : 'No parts yet'}
       >
         <PartList parts={parts.rows} />

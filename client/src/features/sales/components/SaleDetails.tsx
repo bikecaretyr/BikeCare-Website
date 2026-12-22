@@ -23,7 +23,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Row({ children, amount }: { children: ReactNode; amount: number }) {
   return (
     <div className="flex items-center justify-between gap-3 text-sm">
-      <div className="min-w-0 text-gray-300">{children}</div>
+      <div className="min-w-0 text-muted">{children}</div>
       <div className="shrink-0 font-semibold">{fmtRupees(amount)}</div>
     </div>
   )
@@ -34,8 +34,8 @@ function Lines({ sale }: { sale: Sale }) {
     <Section title="Items">
       {sale.items.map(item => (
         <Row key={lineKey(item)} amount={lineTotal(item.sellingPrice, item.qty)}>
-          {item.partName} <span className="text-gray-500">({item.partNumber})</span>
-          <div className="text-xs text-gray-500">
+          {item.partName} <span className="text-subtle">({item.partNumber})</span>
+          <div className="text-xs text-subtle">
             {item.qty} × {fmtRupees(item.sellingPrice)}
             {item.returnedQty > 0 && ` · ${item.returnedQty} returned`}
           </div>
@@ -53,7 +53,7 @@ function Lines({ sale }: { sale: Sale }) {
 export function SaleDetails({ sale, creditNotes, onPrintCreditNote }: SaleDetailsProps) {
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2 text-sm text-gray-300">
+      <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
         <span className="mr-auto">
           {sale.customerName || 'Walk-in customer'}
           {sale.customerPhone && ` · ${sale.customerPhone}`} · {fmtDate(sale.createdAt)}
@@ -61,14 +61,14 @@ export function SaleDetails({ sale, creditNotes, onPrintCreditNote }: SaleDetail
         <StatusBadge status={sale.status} />
         <StatusBadge status={sale.paymentStatus} />
       </div>
-      {sale.note && <p className="text-xs text-gray-500">{sale.note}</p>}
+      {sale.note && <p className="text-xs text-subtle">{sale.note}</p>}
       <Lines sale={sale} />
       <Section title="Payments">
-        {!sale.paymentHistory.length && <p className="text-xs text-gray-500">No payments received.</p>}
+        {!sale.paymentHistory.length && <p className="text-xs text-subtle">No payments received.</p>}
         {sale.paymentHistory.map((payment, i) => (
           <Row key={i} amount={payment.amount}>
             {fmtDate(payment.paidAt)} · {payment.mode}
-            {payment.note && <div className="text-xs text-gray-500">{payment.note}</div>}
+            {payment.note && <div className="text-xs text-subtle">{payment.note}</div>}
           </Row>
         ))}
       </Section>
@@ -79,7 +79,7 @@ export function SaleDetails({ sale, creditNotes, onPrintCreditNote }: SaleDetail
               <div className="flex-1 min-w-0">
                 <Row amount={note.totalAmount}>
                   {note.number}
-                  <div className="text-xs text-gray-500">
+                  <div className="text-xs text-subtle">
                     {fmtDate(note.issuedAt)}
                     {note.reason && ` · ${note.reason}`}
                   </div>

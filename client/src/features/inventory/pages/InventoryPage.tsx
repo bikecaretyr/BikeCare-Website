@@ -1,3 +1,5 @@
+import { Plus } from 'lucide-react'
+import { PageHeader } from '@/shared/ui'
 import { useState } from 'react'
 import { useAccess } from '@/features/auth'
 import { PurchasesTab } from '@/features/purchases'
@@ -12,19 +14,18 @@ export function InventoryPage() {
   const [adding, setAdding] = useState(false)
 
   return (
-    <div className={isEmployee ? 'space-y-3' : 'space-y-4 max-w-7xl'}>
-      <div className="flex items-center justify-between">
-        <h1 className="page-title mb-0">{isEmployee ? '📦 Inventory' : 'Inventory'}</h1>
-        {tab === 'parts' && (
-          <button
-            type="button"
-            className={`btn-primary text-xs ${isEmployee ? 'px-3 py-2' : ''}`}
-            onClick={() => setAdding(true)}
-          >
-            {isEmployee ? '+ Request Part' : '+ New Part'}
-          </button>
-        )}
-      </div>
+    <div className={'space-y-4'}>
+      <PageHeader
+        title="Inventory"
+        actions={
+          tab === 'parts' && (
+            <button type="button" className="btn-primary" onClick={() => setAdding(true)}>
+              <Plus size={16} aria-hidden />
+              {isEmployee ? 'Request Part' : 'New Part'}
+            </button>
+          )
+        }
+      />
 
       {!isEmployee && <InventoryTabs tab={tab} onChange={setTab} />}
 

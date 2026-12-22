@@ -1,3 +1,4 @@
+import { ClipboardList } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useJobs } from '@/features/jobs'
 import { Empty, QueryState } from '@/shared/ui'
@@ -10,9 +11,9 @@ export function RecentJobsPanel({ basePath }: { basePath: string }) {
   const openJobs = () => navigate(`${basePath}/jobs`)
 
   return (
-    <Panel title="Recent Jobs" link={{ label: 'All →', onClick: openJobs }}>
+    <Panel title="Recent Jobs" link={{ label: 'View all', onClick: openJobs }}>
       <QueryState isLoading={isLoading} error={error} onRetry={refetch}>
-        {data?.rows.length === 0 && <Empty icon="📋" text="No jobs yet" />}
+        {data?.rows.length === 0 && <Empty icon={<ClipboardList size={26} />} text="No jobs yet" />}
         <div className="space-y-1">
           {data?.rows.map(job => (
             <button
@@ -22,16 +23,18 @@ export function RecentJobsPanel({ basePath }: { basePath: string }) {
               onClick={openJobs}
             >
               <span className="flex-1 min-w-0">
-                <span className="block text-sm font-heading font-bold text-amber truncate">{job.vehicleNumber}</span>
-                <span className="block text-xs text-gray-500 truncate">
+                <span className="block text-sm font-heading font-bold text-brand-ink truncate">
+                  {job.vehicleNumber}
+                </span>
+                <span className="block text-xs text-subtle truncate">
                   {job.jobNo} · {job.mechanic}
                 </span>
               </span>
               <span className="text-right shrink-0">
-                <span className="block text-sm font-heading font-bold text-green-400">
+                <span className="block text-sm font-heading font-bold text-success">
                   {fmtMoney(job.totalAmount ?? 0)}
                 </span>
-                <span className="block text-xs text-gray-500">{job.status}</span>
+                <span className="block text-xs text-subtle">{job.status}</span>
               </span>
             </button>
           ))}

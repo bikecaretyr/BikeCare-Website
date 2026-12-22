@@ -47,7 +47,7 @@ export function BulkItemRow({ item, number, branch, needsBranch, onChange, onNew
       </div>
       {NUMBERS.map(({ field, label, min, step }) => (
         <label key={field} className="min-w-0">
-          <span className="md:sr-only text-[10px] text-gray-500">{label}</span>
+          <span className="md:sr-only text-[10px] text-subtle">{label}</span>
           <input
             className="input text-xs"
             type="number"
@@ -59,14 +59,14 @@ export function BulkItemRow({ item, number, branch, needsBranch, onChange, onNew
           />
         </label>
       ))}
-      <div className="col-span-2 md:col-span-1 text-right text-gray-300 font-mono text-xs">
+      <div className="col-span-2 md:col-span-1 text-right text-muted font-mono text-xs">
         ₹{lineTotal(+item.purchaseCost || 0, +item.qty || 0).toLocaleString()}
       </div>
       <div className="text-right">
         {onRemove && (
           <button
             type="button"
-            className="text-red-400 hover:text-red-300 text-base leading-none"
+            className="text-danger hover:text-danger text-base leading-none"
             onClick={onRemove}
             aria-label="Remove item"
             title="Remove item"

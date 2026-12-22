@@ -1,3 +1,4 @@
+import { Bike, MapPin } from 'lucide-react'
 import { useAccess } from '@/features/auth'
 import { DataList, StatusBadge } from '@/shared/ui'
 import type { Booking, Branch } from '@/shared/types'
@@ -9,8 +10,8 @@ const branchName = (booking: Booking) => (booking.branch as Branch | undefined)?
 function Notes({ booking }: { booking: Booking }) {
   return (
     <>
-      {booking.serviceNote && <div className="text-xs text-gray-300 mt-1 italic">"{booking.serviceNote}"</div>}
-      {booking.adminNote && <div className="text-xs text-gray-500 mt-1">Note: {booking.adminNote}</div>}
+      {booking.serviceNote && <div className="text-xs text-muted mt-1 italic">"{booking.serviceNote}"</div>}
+      {booking.adminNote && <div className="text-xs text-subtle mt-1">Note: {booking.adminNote}</div>}
     </>
   )
 }
@@ -20,17 +21,19 @@ function BookingCard({ booking, ...handlers }: { booking: Booking } & BookingAct
     <div className="flex justify-between items-start gap-3">
       <div className="flex-1 min-w-0 break-words">
         <div className="flex flex-wrap items-center gap-2 mb-1">
-          <span className="font-heading font-bold text-amber text-sm">{booking.bookingRef}</span>
+          <span className="font-heading font-bold text-brand-ink text-sm">{booking.bookingRef}</span>
           <StatusBadge status={booking.status} />
         </div>
         <div className="text-sm font-medium">{booking.customerName}</div>
-        <div className="text-xs text-gray-500">{booking.customerPhone}</div>
-        <div className="text-xs text-gray-400 mt-1">
-          📍 {branchName(booking)} · {fmtDate(booking.preferredDate)}
+        <div className="text-xs text-subtle">{booking.customerPhone}</div>
+        <div className="text-xs text-muted mt-1 flex items-center gap-1">
+          <MapPin size={12} aria-hidden />
+          {branchName(booking)} · {fmtDate(booking.preferredDate)}
         </div>
         {booking.vehicleNumber && (
-          <div className="text-xs text-gray-400 mt-1">
-            🚗 {booking.vehicleNumber} {booking.vehicleBrand}
+          <div className="text-xs text-muted mt-1 flex items-center gap-1">
+            <Bike size={12} aria-hidden />
+            {booking.vehicleNumber} {booking.vehicleBrand}
           </div>
         )}
         <Notes booking={booking} />
@@ -47,7 +50,7 @@ export function BookingList({ bookings, ...handlers }: { bookings: Booking[] } &
   const columns = [
     {
       header: 'Ref',
-      cell: (b: Booking) => <span className="font-heading font-bold text-amber text-sm">{b.bookingRef}</span>,
+      cell: (b: Booking) => <span className="font-heading font-bold text-brand-ink text-sm">{b.bookingRef}</span>,
     },
     {
       header: 'Customer',
@@ -60,7 +63,7 @@ export function BookingList({ bookings, ...handlers }: { bookings: Booking[] } &
     },
     { header: 'Phone', cell: (b: Booking) => b.customerPhone },
     { header: 'Vehicle', cell: (b: Booking) => b.vehicleNumber || '—' },
-    ...(isGlobal ? [{ header: 'Branch', cell: branchName, className: 'text-xs text-gray-400' }] : []),
+    ...(isGlobal ? [{ header: 'Branch', cell: branchName, className: 'text-xs text-muted' }] : []),
     { header: 'Date', cell: (b: Booking) => fmtDate(b.preferredDate), className: 'text-xs' },
     { header: 'Status', cell: (b: Booking) => <StatusBadge status={b.status} /> },
     { header: 'Actions', cell: (b: Booking) => <BookingActions booking={b} {...handlers} /> },

@@ -41,9 +41,9 @@ export function SalePaymentFields({ form }: { form: SaleFormState }) {
       <div className="rounded-xl bg-surface-2 p-3 text-sm">
         <div>Total: {fmtRupees(form.total)}</div>
         <div>Received: {fmtRupees(Number(form.amount))}</div>
-        <div className="font-bold text-red-400">Balance: {fmtRupees(form.balance)}</div>
+        <div className="font-bold text-danger">Balance: {fmtRupees(form.balance)}</div>
         {form.balance > 0 && (
-          <p className="mt-1 text-xs text-amber">Name and phone number are required when a balance is due.</p>
+          <p className="mt-1 text-xs text-brand-ink">Name and phone number are required when a balance is due.</p>
         )}
       </div>
     </>

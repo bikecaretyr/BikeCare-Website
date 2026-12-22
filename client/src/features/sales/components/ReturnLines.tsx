@@ -20,10 +20,10 @@ export function ReturnLines({ items, quantities, onChange }: ReturnLinesProps) {
         return (
           <div key={key} className="flex items-center gap-3 rounded-lg border border-border bg-surface-2 px-3 py-2">
             <div className="flex-1 min-w-0">
-              <div className="text-sm text-gray-200">
-                <span className="font-heading font-bold text-amber">{item.partNumber}</span> {item.partName}
+              <div className="text-sm text-fg">
+                <span className="font-heading font-bold text-brand-ink">{item.partNumber}</span> {item.partName}
               </div>
-              <div className="text-xs text-gray-500">
+              <div className="text-xs text-subtle">
                 {fmtRupees(item.sellingPrice)} · Sold {item.qty} · Returned {item.returnedQty}
               </div>
             </div>

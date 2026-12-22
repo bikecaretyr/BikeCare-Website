@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import type { SpareItem } from '@/shared/types'
 import { editButton, editInput, toAmount } from './billInputs'
 
@@ -17,7 +18,7 @@ export function SpareRows({ spares, onChange }: SpareRowsProps) {
       <div className="form-label">Parts from inventory (qty, price)</div>
       {spares.map((s, i) => (
         <div key={`${s.partId}|${s.vendorBatchId}`} className="grid grid-cols-[1fr_5rem_6rem_auto] items-center gap-2">
-          <div className="truncate text-xs text-gray-300">
+          <div className="truncate text-xs text-muted">
             {s.partName} {s.partNumber}
           </div>
           <input
@@ -42,7 +43,7 @@ export function SpareRows({ spares, onChange }: SpareRowsProps) {
             aria-label="Remove part"
             onClick={() => onChange(spares.filter((_, n) => n !== i))}
           >
-            ✕
+            <X size={15} aria-hidden />
           </button>
         </div>
       ))}

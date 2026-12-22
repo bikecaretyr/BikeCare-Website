@@ -1,3 +1,15 @@
+import {
+  Banknote,
+  Bike,
+  CalendarDays,
+  ClipboardCheck,
+  ClipboardList,
+  CreditCard,
+  IndianRupee,
+  ReceiptText,
+  ShoppingCart,
+  TriangleAlert,
+} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useAccess } from '@/features/auth'
 import { StatCard } from '@/shared/ui'
@@ -10,57 +22,67 @@ export function StatsGrid({ stats, basePath }: { stats: DashboardStats; basePath
   const open = (page: string) => () => navigate(`${basePath}/${page}`)
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <StatCard icon="📋" label="Today's Jobs" value={stats.todayJobs} sub={`${stats.totalJobs} total`} />
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
       <StatCard
-        icon="💰"
+        icon={<ClipboardList size={20} />}
+        label="Today's Jobs"
+        value={stats.todayJobs}
+        sub={`${stats.totalJobs} total`}
+      />
+      <StatCard
+        icon={<IndianRupee size={20} />}
         label="Today's Revenue"
         value={fmtMoney(stats.todayRevenue)}
-        color="text-green-400"
+        color="text-success"
         sub={fmtMoney(stats.totalRevenue) + ' total'}
       />
       <StatCard
-        icon="📝"
+        icon={<ClipboardCheck size={20} />}
         label="Pending Approvals"
         value={stats.pendingApprovals}
-        color="text-red-400"
+        color={stats.pendingApprovals ? 'text-danger' : undefined}
         onClick={open('approvals')}
       />
       <StatCard
-        icon="📅"
+        icon={<CalendarDays size={20} />}
         label="Pending Bookings"
         value={stats.pendingBookings}
-        color="text-blue-400"
+        color={stats.pendingBookings ? 'text-info' : undefined}
         onClick={open('bookings')}
       />
       <StatCard
-        icon="💳"
+        icon={<CreditCard size={20} />}
         label="Unpaid Credits"
         value={fmtMoney(stats.pendingCredits)}
-        color="text-purple-400"
+        color="text-accent"
         onClick={isGlobal ? open('credits') : undefined}
       />
       <StatCard
-        icon="⚠"
+        icon={<TriangleAlert size={20} />}
         label="Low Stock Parts"
         value={stats.lowStockCount}
-        color={stats.lowStockCount ? 'text-red-400' : 'text-green-400'}
+        color={stats.lowStockCount ? 'text-danger' : 'text-success'}
         onClick={open('inventory')}
       />
-      <StatCard icon="🏍" label="Total Jobs" value={stats.totalJobs} color="text-gray-300" />
-      <StatCard icon="💵" label="Total Revenue" value={fmtMoney(stats.totalRevenue)} color="text-green-400" />
+      <StatCard icon={<Bike size={20} />} label="Total Jobs" value={stats.totalJobs} />
       <StatCard
-        icon="🧾"
+        icon={<Banknote size={20} />}
+        label="Total Revenue"
+        value={fmtMoney(stats.totalRevenue)}
+        color="text-success"
+      />
+      <StatCard
+        icon={<ReceiptText size={20} />}
         label="Counter Sales Today"
         value={fmtMoney(stats.counterSales.today)}
-        color="text-green-400"
+        color="text-success"
         onClick={open('sales')}
       />
       <StatCard
-        icon="🛒"
+        icon={<ShoppingCart size={20} />}
         label="Counter Sales Total"
         value={fmtMoney(stats.counterSales.total)}
-        color="text-green-400"
+        color="text-success"
         onClick={open('sales')}
       />
     </div>

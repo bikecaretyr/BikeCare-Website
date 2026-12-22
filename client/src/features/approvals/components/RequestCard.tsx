@@ -15,18 +15,18 @@ interface RequestCardProps {
 export function RequestCard({ request, children, noteLabel, action }: RequestCardProps) {
   const about = subject(request)
   return (
-    <div className="card p-3 sm:p-4 space-y-3 hover:border-amber/25 transition-colors">
+    <div className="card p-3 sm:p-4 space-y-3 hover:border-brand/25 transition-colors">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0 break-words">
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber">{typeLabel(request.type)}</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-ink">{typeLabel(request.type)}</span>
             <StatusBadge status={request.status} />
           </div>
           {about && <div className="text-sm font-medium">{about}</div>}
           {children}
           {request.reviewNote && (
             <div
-              className={`text-xs mt-1 px-2 py-1 rounded ${request.status === 'Rejected' ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'}`}
+              className={`text-xs mt-1 px-2 py-1 rounded ${request.status === 'Rejected' ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'}`}
             >
               {noteLabel}: {request.reviewNote}
             </div>

@@ -16,9 +16,9 @@ export function SparesSection({ branchId, lines, onChange, allowed }: SparesSect
   return (
     <div className="border border-border rounded-xl overflow-hidden">
       <div className="bg-surface-2 px-4 py-3">
-        <span className="text-sm font-semibold text-gray-100">Parts / Spares Used</span>
+        <span className="text-sm font-semibold text-fg">Parts / Spares Used</span>
         {lines.length > 0 && (
-          <span className="ml-2 text-xs text-amber font-bold">
+          <span className="ml-2 text-xs text-brand-ink font-bold">
             {spareCount(lines)} items · {fmtRupees(itemsTotal(lines))}
           </span>
         )}
@@ -27,7 +27,7 @@ export function SparesSection({ branchId, lines, onChange, allowed }: SparesSect
         {allowed ? (
           <PartsPicker branchId={branchId} lines={lines} onChange={onChange} />
         ) : (
-          <div className="rounded-xl border border-dashed border-gray-500 bg-gray-950/30 p-4 text-sm text-gray-300">
+          <div className="rounded-xl border border-dashed border-border-strong bg-surface-2 p-4 text-sm text-muted">
             Parts cannot be selected during initial job creation. Add them later once the job is moved to{' '}
             <strong>In Progress</strong>.
           </div>

@@ -9,11 +9,15 @@ interface PanelProps {
 
 export function Panel({ title, link, alert, children }: PanelProps) {
   return (
-    <div className={`card ${alert ? 'border-red-500/20' : ''}`}>
+    <div className={`card min-w-0 ${alert ? 'border-danger/40' : ''}`}>
       <div className="card-header">
-        <span className={`card-title ${alert ? 'text-red-400' : ''}`}>{title}</span>
+        <span className={`card-title ${alert ? 'text-danger' : ''}`}>{title}</span>
         {link && (
-          <button type="button" className="text-xs text-amber hover:underline" onClick={link.onClick}>
+          <button
+            type="button"
+            className="shrink-0 text-xs font-semibold text-brand-ink hover:underline"
+            onClick={link.onClick}
+          >
             {link.label}
           </button>
         )}

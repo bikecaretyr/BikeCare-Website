@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useSave } from '@/shared/api/useSave'
-import { Modal, StatusBadge } from '@/shared/ui'
+import { FormActions, Modal, StatusBadge } from '@/shared/ui'
 import type { PurchaseRow } from '@/shared/types'
 import { markPurchasePaid } from '../api'
 import { dueDate, partName, paymentStatus, quantityOf, typeOf, vendorName } from './describe'
@@ -8,7 +8,7 @@ import { dueDate, partName, paymentStatus, quantityOf, typeOf, vendorName } from
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <div className="text-xs text-gray-500 mb-1">{label}</div>
+      <div className="text-xs text-subtle mb-1">{label}</div>
       <div className="text-sm font-medium">{children}</div>
     </div>
   )
@@ -35,7 +35,7 @@ export function PurchaseDetailModal({ purchase, onClose }: { purchase: PurchaseR
         </div>
 
         <div>
-          <div className="text-xs font-medium text-gray-400 mb-2">Items ({purchase.items.length})</div>
+          <div className="text-xs font-medium text-muted mb-2">Items ({purchase.items.length})</div>
           <div className="space-y-2 max-h-60 overflow-y-auto">
             {purchase.items.map((item, i) => (
               <div
@@ -58,14 +58,12 @@ export function PurchaseDetailModal({ purchase, onClose }: { purchase: PurchaseR
 
         {purchase.notes && (
           <div>
-            <div className="text-xs font-medium text-gray-400 mb-2">Notes</div>
-            <div className="bg-surface/50 rounded-lg p-3 border border-border text-sm text-gray-300">
-              {purchase.notes}
-            </div>
+            <div className="text-xs font-medium text-muted mb-2">Notes</div>
+            <div className="bg-surface/50 rounded-lg p-3 border border-border text-sm text-muted">{purchase.notes}</div>
           </div>
         )}
 
-        <div className="flex justify-end gap-2 pt-4 border-t border-border">
+        <FormActions>
           <button type="button" className="btn-outline" onClick={onClose}>
             Close
           </button>
@@ -74,7 +72,7 @@ export function PurchaseDetailModal({ purchase, onClose }: { purchase: PurchaseR
               Mark as Paid
             </button>
           )}
-        </div>
+        </FormActions>
       </div>
     </Modal>
   )

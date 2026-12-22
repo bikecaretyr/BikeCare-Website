@@ -30,7 +30,7 @@ export function PartSelect({ value, label, branch, onChange }: PartSelectProps) 
         onChange={id => onChange(id, options.find(o => o.value === id)?.label ?? '')}
         placeholder="Type to search parts..."
       />
-      {error && <p className="mt-1 text-xs text-red-400">{error.message}</p>}
+      {error && <p className="mt-1 text-xs text-danger">{error.message}</p>}
     </div>
   )
 }

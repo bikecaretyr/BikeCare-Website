@@ -77,7 +77,7 @@ export function BranchModal({ branch, onClose }: { branch?: Branch; onClose: () 
             Cancel
           </button>
           <button type="submit" className="btn-primary" disabled={save.isPending}>
-            {save.isPending ? <Spinner size="sm" /> : '💾 Save'}
+            {save.isPending ? <Spinner size="sm" /> : 'Save'}
           </button>
         </FormActions>
       </form>

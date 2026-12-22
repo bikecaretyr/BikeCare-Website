@@ -44,7 +44,7 @@ export function GstSettings({ branch, onSaved }: { branch: Branch; onSaved?: () 
         <Field label="Labour SAC code">{input('labourSac')}</Field>
         <Field label="Labour GST %">{input('labourRate', { type: 'number', min: 0, max: 40 })}</Field>
       </FormGrid>
-      <p className="text-xs text-gray-500">
+      <p className="text-xs text-subtle">
         Prices are treated as including GST. Leave the number empty to print bills without tax. Confirm codes and rates
         with your accountant.
       </p>

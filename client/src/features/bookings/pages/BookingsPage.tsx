@@ -1,8 +1,10 @@
+import { CalendarDays } from 'lucide-react'
+import { RotateCw } from 'lucide-react'
 import { useState } from 'react'
 import { useAccess } from '@/features/auth'
 import { usePagedList } from '@/shared/api/usePagedList'
 import { BOOKING_STATUSES } from '@/shared/constants'
-import { Pagination, QueryState, SearchInput } from '@/shared/ui'
+import { FilterBar, PageHeader, Pagination, QueryState, SearchInput } from '@/shared/ui'
 import type { Booking } from '@/shared/types'
 import { listBookings } from '../api'
 import { BookingList } from '../components/BookingList'
@@ -20,11 +22,12 @@ export function BookingsPage() {
   const confirm = useBookingStatus('Booking confirmed')
 
   return (
-    <div className="space-y-4 max-w-7xl">
-      <h1 className="page-title">📅 Service Bookings</h1>
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-4">
+      <PageHeader title="Service Bookings" />
+      <FilterBar>
+        <SearchInput value={search} onChange={setSearch} placeholder="Search ref, customer, phone, vehicle..." />
         <select
-          className="input w-auto text-xs"
+          className="input"
           aria-label="Status"
           value={status}
           onChange={e => setStatus(e.target.value as Booking['status'] | '')}
@@ -34,22 +37,17 @@ export function BookingsPage() {
           ))}
           <option value="">All</option>
         </select>
-        <SearchInput
-          value={search}
-          onChange={setSearch}
-          placeholder="Search ref, customer, phone, vehicle..."
-          className="flex-1 min-w-[10rem] sm:max-w-xs text-xs"
-        />
-        <button type="button" className="btn-outline px-3 text-xs" aria-label="Refresh" onClick={() => list.refetch()}>
-          ↺
+        <button type="button" className="btn-outline" onClick={() => list.refetch()}>
+          <RotateCw size={15} aria-hidden />
+          Refresh
         </button>
-      </div>
+      </FilterBar>
       <QueryState
         isLoading={list.isLoading}
         error={list.error}
         onRetry={list.refetch}
         isEmpty={list.rows.length === 0}
-        emptyIcon="📅"
+        emptyIcon={<CalendarDays size={26} />}
         emptyText={status === 'Pending' && !search ? 'No pending bookings' : 'No bookings found'}
       >
         <div className={isEmployee ? '' : 'md:card'}>

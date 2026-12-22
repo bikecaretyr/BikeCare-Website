@@ -10,19 +10,19 @@ export function BulkTotals({ items, miscCost }: { items: BulkItem[]; miscCost: n
   return (
     <div className="bg-surface-2 rounded-xl p-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
       <div>
-        <span className="text-gray-400">Items cost:</span>{' '}
-        <span className="font-mono text-gray-100">{fmtRupees(itemsCost)}</span>
+        <span className="text-muted">Items cost:</span>{' '}
+        <span className="font-mono text-fg">{fmtRupees(itemsCost)}</span>
       </div>
       <div>
-        <span className="text-gray-400">Misc cost:</span>{' '}
-        <span className="font-mono text-gray-100">{fmtRupees(miscCost)}</span>
+        <span className="text-muted">Misc cost:</span> <span className="font-mono text-fg">{fmtRupees(miscCost)}</span>
       </div>
       <div className="font-bold">
-        <span className="text-amber">Total:</span> <span className="font-mono text-amber">{fmtRupees(total)}</span>
+        <span className="text-brand-ink">Total:</span>{' '}
+        <span className="font-mono text-brand-ink">{fmtRupees(total)}</span>
       </div>
       <div>
-        <span className="text-gray-400">Items:</span>{' '}
-        <span className="font-mono text-gray-100">{items.filter(i => i.partId).length}</span>
+        <span className="text-muted">Items:</span>{' '}
+        <span className="font-mono text-fg">{items.filter(i => i.partId).length}</span>
       </div>
     </div>
   )

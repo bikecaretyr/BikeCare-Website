@@ -36,7 +36,7 @@ export function CollectPaymentModal({ title, total, paid, balance, onCollect, on
         <div className="rounded-xl bg-surface-2 p-3 text-sm">
           <div>Total: {fmtRupees(total)}</div>
           <div>Paid: {fmtRupees(paid)}</div>
-          <div className="font-bold text-red-400">Balance: {fmtRupees(balance)}</div>
+          <div className="font-bold text-danger">Balance: {fmtRupees(balance)}</div>
         </div>
         <FormGrid>
           <Field label="Amount received">

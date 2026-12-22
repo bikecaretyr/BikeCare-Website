@@ -1,6 +1,7 @@
+import { RotateCw } from 'lucide-react'
 import { useAccess } from '@/features/auth'
 import { JOB_STATUSES } from '@/shared/constants'
-import { SearchInput } from '@/shared/ui'
+import { FilterBar, SearchInput } from '@/shared/ui'
 import type { JobCard, JobStatus } from '@/shared/types'
 
 export interface JobFilterValues {
@@ -21,15 +22,14 @@ export function JobFilters({ filters, onChange, onRefresh }: JobFiltersProps) {
   const { isEmployee } = useAccess()
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <FilterBar>
       <SearchInput
-        className={isEmployee ? 'basis-full' : 'flex-1 min-w-[220px] text-xs'}
         placeholder={isEmployee ? 'Search vehicle, customer, job no...' : 'Search jobs...'}
         value={filters.search}
         onChange={search => onChange({ search })}
       />
       <select
-        className={`input ${isEmployee ? 'flex-1' : 'w-auto text-xs'}`}
+        className="input"
         aria-label="Status"
         value={filters.status ?? ''}
         onChange={e => onChange({ status: (e.target.value || undefined) as JobStatus | undefined })}
@@ -40,12 +40,13 @@ export function JobFilters({ filters, onChange, onRefresh }: JobFiltersProps) {
         ))}
       </select>
       {isEmployee ? (
-        <button type="button" className="btn-outline px-3 text-xs shrink-0" aria-label="Refresh" onClick={onRefresh}>
-          ↺
+        <button type="button" className="btn-outline" onClick={onRefresh}>
+          <RotateCw size={15} aria-hidden />
+          Refresh
         </button>
       ) : (
         <select
-          className="input w-auto text-xs"
+          className="input"
           aria-label="Payment status"
           value={filters.paymentStatus ?? ''}
           onChange={e => onChange({ paymentStatus: (e.target.value || undefined) as JobFilterValues['paymentStatus'] })}
@@ -56,6 +57,6 @@ export function JobFilters({ filters, onChange, onRefresh }: JobFiltersProps) {
           ))}
         </select>
       )}
-    </div>
+    </FilterBar>
   )
 }

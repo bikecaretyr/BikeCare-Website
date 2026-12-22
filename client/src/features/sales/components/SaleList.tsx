@@ -22,7 +22,7 @@ function Statuses({ sale }: { sale: Sale }) {
 }
 
 const Balance = ({ sale }: { sale: Sale }) => (
-  <span className={sale.balanceAmount > 0 ? 'font-bold text-red-400' : 'text-gray-500'}>
+  <span className={sale.balanceAmount > 0 ? 'font-bold text-danger' : 'text-subtle'}>
     {fmtRupees(sale.balanceAmount)}
   </span>
 )
@@ -33,8 +33,8 @@ export function SaleList({ sales, showBranch, cardsOnly, onOpen, ...handlers }: 
       header: 'Sale',
       cell: (s: Sale) => (
         <>
-          <div className="font-heading font-bold text-amber whitespace-nowrap">{s.saleNo}</div>
-          <div className="text-xs text-gray-500 whitespace-nowrap">{fmtDate(s.createdAt)}</div>
+          <div className="font-heading font-bold text-brand-ink whitespace-nowrap">{s.saleNo}</div>
+          <div className="text-xs text-subtle whitespace-nowrap">{fmtDate(s.createdAt)}</div>
         </>
       ),
     },
@@ -43,7 +43,7 @@ export function SaleList({ sales, showBranch, cardsOnly, onOpen, ...handlers }: 
       cell: (s: Sale) => (
         <>
           <div>{s.customerName || 'Walk-in customer'}</div>
-          <div className="text-xs text-gray-500">{s.customerPhone}</div>
+          <div className="text-xs text-subtle">{s.customerPhone}</div>
         </>
       ),
     },
@@ -58,9 +58,9 @@ export function SaleList({ sales, showBranch, cardsOnly, onOpen, ...handlers }: 
     <div className="space-y-2">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="font-heading font-bold text-amber">{sale.saleNo}</div>
-          <div className="text-sm text-gray-200 truncate">{sale.customerName || 'Walk-in customer'}</div>
-          <div className="text-xs text-gray-500">
+          <div className="font-heading font-bold text-brand-ink">{sale.saleNo}</div>
+          <div className="text-sm text-fg truncate">{sale.customerName || 'Walk-in customer'}</div>
+          <div className="text-xs text-subtle">
             {fmtDate(sale.createdAt)}
             {showBranch && ` · ${branchName(sale)}`}
           </div>

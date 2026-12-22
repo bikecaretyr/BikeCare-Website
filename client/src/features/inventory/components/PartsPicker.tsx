@@ -82,14 +82,14 @@ export function PartsPicker({ branchId, lines, onChange, canEditPrice }: PartsPi
               onRemove={() => onChange(lines.filter((_, n) => n !== i))}
             />
           ))}
-          <div className="text-xs text-right text-gray-400 pt-1">
-            Spares total: <strong className="text-amber text-sm">₹{itemsTotal(lines).toLocaleString()}</strong>
+          <div className="text-xs text-right text-muted pt-1">
+            Spares total: <strong className="text-brand-ink text-sm">₹{itemsTotal(lines).toLocaleString()}</strong>
           </div>
         </div>
       )}
 
       {!branchId ? (
-        <p className="text-xs text-gray-600 text-center py-3">Select a branch to see available parts.</p>
+        <p className="text-xs text-subtle text-center py-3">Select a branch to see available parts.</p>
       ) : (
         <>
           <input
@@ -102,7 +102,7 @@ export function PartsPicker({ branchId, lines, onChange, canEditPrice }: PartsPi
           <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
             <QueryState isLoading={query.isLoading} error={query.error} onRetry={query.refetch}>
               {parts.length === 0 && (
-                <p className="text-xs text-gray-600 text-center py-3">No matching parts with stock.</p>
+                <p className="text-xs text-subtle text-center py-3">No matching parts with stock.</p>
               )}
               {parts.map(part => (
                 <PartResult key={part._id} part={part} onAdd={(batch, qty) => add(part, batch, qty)} />

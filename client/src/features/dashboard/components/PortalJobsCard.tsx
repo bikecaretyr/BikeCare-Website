@@ -12,13 +12,13 @@ export function PortalJobsCard({ jobs }: { jobs: JobCard[] }) {
       card={job => (
         <>
           <div className="flex justify-between items-center gap-2 mb-1">
-            <span className="font-heading text-sm font-bold text-amber">{job.vehicleNumber}</span>
+            <span className="font-heading text-sm font-bold text-brand-ink">{job.vehicleNumber}</span>
             <StatusBadge status={job.status} />
           </div>
-          <div className="text-xs text-gray-400">
+          <div className="text-xs text-muted">
             {job.jobNo} · {job.mechanic} · {fmtDate(job.serviceInDate)}
           </div>
-          <div className="text-xs text-green-400 font-semibold mt-0.5">{fmtRupees(job.totalAmount)}</div>
+          <div className="text-xs text-success font-semibold mt-0.5">{fmtRupees(job.totalAmount)}</div>
         </>
       )}
     />

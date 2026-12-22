@@ -19,9 +19,9 @@ export function EmployeeList({ employees, onEdit, onResetPassword }: EmployeeLis
 
   const columns = [
     { header: 'Name', cell: (e: Employee) => e.name, className: 'font-semibold' },
-    { header: 'Email', cell: (e: Employee) => e.email, className: 'text-gray-400' },
+    { header: 'Email', cell: (e: Employee) => e.email, className: 'text-muted' },
     { header: 'Role', cell: (e: Employee) => <StatusBadge status={e.role} /> },
-    ...(isGlobal ? [{ header: 'Branch', cell: branchName, className: 'text-xs text-gray-400' }] : []),
+    ...(isGlobal ? [{ header: 'Branch', cell: branchName, className: 'text-xs text-muted' }] : []),
     { header: 'Status', cell: status },
     ...(isGlobal ? [{ header: 'Actions', cell: actions }] : []),
   ]
@@ -36,8 +36,8 @@ export function EmployeeList({ employees, onEdit, onResetPassword }: EmployeeLis
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="text-sm font-semibold">{e.name}</div>
-              <div className="text-xs text-gray-400 break-all">{e.email}</div>
-              {isGlobal && <div className="text-xs text-gray-500">{branchName(e)}</div>}
+              <div className="text-xs text-muted break-all">{e.email}</div>
+              {isGlobal && <div className="text-xs text-subtle">{branchName(e)}</div>}
             </div>
             {status(e)}
           </div>

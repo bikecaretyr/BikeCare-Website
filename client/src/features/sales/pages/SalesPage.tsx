@@ -1,7 +1,9 @@
+import { ReceiptText } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useAccess } from '@/features/auth'
 import { usePagedList } from '@/shared/api/usePagedList'
-import { Pagination, QueryState } from '@/shared/ui'
+import { PageHeader, Pagination, QueryState } from '@/shared/ui'
 import { listSales } from '../api'
 import { SaleDialogs, type SaleDialog } from '../components/SaleDialogs'
 import { SaleFilters, type SaleFilterValues } from '../components/SaleFilters'
@@ -16,13 +18,16 @@ export function SalesPage() {
   // The dialogs stay outside the spaced column, whose margins would shift their overlays
   return (
     <>
-      <div className="space-y-4 max-w-6xl">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="page-title mb-0">🧾 Counter Sales</h1>
-          <button type="button" className="btn-primary" onClick={() => setDialog({ type: 'new' })}>
-            + New Sale
-          </button>
-        </div>
+      <div className="space-y-4">
+        <PageHeader
+          title="Counter Sales"
+          actions={
+            <button type="button" className="btn-primary" onClick={() => setDialog({ type: 'new' })}>
+              <Plus size={16} aria-hidden />
+              New Sale
+            </button>
+          }
+        />
         <SaleFilters
           values={filters}
           onChange={changes => setFilters(current => ({ ...current, ...changes }))}
@@ -34,7 +39,7 @@ export function SalesPage() {
           onRetry={list.refetch}
           isEmpty={list.rows.length === 0}
           emptyText="No sales found"
-          emptyIcon="🧾"
+          emptyIcon={<ReceiptText size={26} />}
         >
           <SaleList
             sales={list.rows}

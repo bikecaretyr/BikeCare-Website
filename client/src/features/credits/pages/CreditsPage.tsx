@@ -1,6 +1,7 @@
+import { CircleCheck, ReceiptText, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { usePagedList } from '@/shared/api/usePagedList'
-import { Pagination, QueryState, SearchInput, StatCard } from '@/shared/ui'
+import { PageHeader, Pagination, QueryState, SearchInput, StatCard } from '@/shared/ui'
 import type { CreditRow } from '@/shared/types'
 import { fmtMoney } from '@/shared/utils/format'
 import { listCredits } from '../api'
@@ -14,16 +15,21 @@ export function CreditsPage() {
   const summary = list.data?.summary
 
   return (
-    <div className="space-y-4 max-w-4xl">
-      <h1 className="page-title">💳 Credit Manager</h1>
+    <div className="mx-auto max-w-4xl space-y-4">
+      <PageHeader title="Credit Manager" />
       <div className="grid grid-cols-2 gap-3">
         <StatCard
-          icon="💸"
+          icon={<Wallet size={20} />}
           label="Outstanding"
           value={summary ? fmtMoney(summary.outstanding) : '—'}
-          color="text-red-400"
+          color="text-danger"
         />
-        <StatCard icon="📋" label="Unpaid Bills" value={summary?.count ?? '—'} color="text-purple-400" />
+        <StatCard
+          icon={<ReceiptText size={20} />}
+          label="Unpaid Bills"
+          value={summary?.count ?? '—'}
+          color="text-accent"
+        />
       </div>
       <SearchInput value={search} onChange={setSearch} placeholder="Search number, customer, phone, vehicle..." />
       <QueryState
@@ -31,7 +37,7 @@ export function CreditsPage() {
         error={list.error}
         onRetry={list.refetch}
         isEmpty={list.rows.length === 0}
-        emptyIcon="✅"
+        emptyIcon={<CircleCheck size={26} />}
         emptyText={search ? 'No matching bills' : 'No outstanding credits!'}
       >
         <CreditList rows={list.rows} onCollect={setSelected} />

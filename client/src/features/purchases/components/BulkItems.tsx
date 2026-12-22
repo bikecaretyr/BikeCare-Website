@@ -23,7 +23,7 @@ export function BulkItems({ items, branch, onChange }: BulkItemsProps) {
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <h3 className="text-sm font-semibold text-gray-200">Purchase Items</h3>
+        <h3 className="text-sm font-semibold text-fg">Purchase Items</h3>
         <button
           type="button"
           className="btn-outline text-xs px-2 py-1"
@@ -33,7 +33,7 @@ export function BulkItems({ items, branch, onChange }: BulkItemsProps) {
         </button>
       </div>
       <div className="border border-border rounded-xl overflow-hidden">
-        <div className={`${ITEM_GRID} hidden md:grid bg-surface-2 text-xs font-bold text-gray-400`} aria-hidden>
+        <div className={`${ITEM_GRID} hidden md:grid bg-surface-2 text-xs font-bold text-muted`} aria-hidden>
           <span>Part</span>
           <span>Qty</span>
           <span>Purchase ₹</span>

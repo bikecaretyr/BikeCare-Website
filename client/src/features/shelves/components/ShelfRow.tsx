@@ -17,8 +17,8 @@ export function ShelfRow({ shelf, onRemove }: { shelf: Shelf; onRemove: () => vo
     return (
       <div className="flex items-center gap-2">
         <div className="flex-1 min-w-0 break-words">
-          <span className="font-semibold text-sm text-amber">{shelf.name}</span>
-          <span className="ml-2 text-xs text-gray-500">
+          <span className="font-semibold text-sm text-brand-ink">{shelf.name}</span>
+          <span className="ml-2 text-xs text-subtle">
             {shelf.parts} {shelf.parts === 1 ? 'part' : 'parts'}
           </span>
         </div>

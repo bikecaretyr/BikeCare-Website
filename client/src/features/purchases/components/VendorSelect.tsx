@@ -20,7 +20,7 @@ export function VendorSelect({ value, onChange, branch }: VendorSelectProps) {
           </option>
         ))}
       </select>
-      {error && <p className="mt-1 text-xs text-red-400">{error.message}</p>}
+      {error && <p className="mt-1 text-xs text-danger">{error.message}</p>}
     </>
   )
 }

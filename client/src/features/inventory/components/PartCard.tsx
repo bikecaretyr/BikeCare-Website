@@ -11,11 +11,11 @@ interface PartCardProps {
 
 function LowestPrice({ part }: { part: Part }) {
   const prices = sellableBatches(part).map(batch => batch.sellingPrice)
-  if (prices.length === 0) return <div className="text-xs text-gray-500">No stock</div>
+  if (prices.length === 0) return <div className="text-xs text-subtle">No stock</div>
   return (
-    <div className="font-heading text-base font-bold text-amber">
+    <div className="font-heading text-base font-bold text-brand-ink">
       ₹{Math.min(...prices).toLocaleString()}
-      {prices.length > 1 && <span className="text-xs text-gray-500 font-normal ml-1">+</span>}
+      {prices.length > 1 && <span className="text-xs text-subtle font-normal ml-1">+</span>}
     </div>
   )
 }
@@ -26,11 +26,11 @@ export function PartCard({ part, showBranch, actions }: PartCardProps) {
     <>
       <div className="flex justify-between items-start gap-3">
         <div className="min-w-0 break-words">
-          <div className="font-heading font-bold text-amber">{part.partNumber}</div>
-          <div className="text-xs text-gray-300">{part.partName}</div>
-          {part.brand && <div className="text-xs text-gray-500 mt-0.5">{part.brand}</div>}
-          {part.shelf && <div className="text-xs text-gray-300 mt-0.5">Shelf: {part.shelf}</div>}
-          {showBranch && <div className="text-xs text-gray-500 mt-0.5">{branchName(part)}</div>}
+          <div className="font-heading font-bold text-brand-ink">{part.partNumber}</div>
+          <div className="text-xs text-muted">{part.partName}</div>
+          {part.brand && <div className="text-xs text-subtle mt-0.5">{part.brand}</div>}
+          {part.shelf && <div className="text-xs text-muted mt-0.5">Shelf: {part.shelf}</div>}
+          {showBranch && <div className="text-xs text-subtle mt-0.5">{branchName(part)}</div>}
         </div>
         <div className="text-right shrink-0">
           <LowestPrice part={part} />
@@ -39,12 +39,12 @@ export function PartCard({ part, showBranch, actions }: PartCardProps) {
 
       <div className="flex justify-between items-center mt-2 pt-2 border-t border-border">
         <div className="flex items-center gap-2">
-          <span className={`text-xs sm:text-sm font-bold ${low ? 'text-red-400' : 'text-gray-300'}`}>
+          <span className={`text-xs sm:text-sm font-bold ${low ? 'text-danger' : 'text-muted'}`}>
             Stock: {part.totalStock}
           </span>
-          {low && <span className="badge bg-red-500/10 text-red-400">LOW</span>}
+          {low && <span className="badge bg-danger/10 text-danger">LOW</span>}
         </div>
-        <span className="text-xs text-gray-500">Min: {part.minStock}</span>
+        <span className="text-xs text-subtle">Min: {part.minStock}</span>
       </div>
 
       {sellableBatches(part).length > 0 && (

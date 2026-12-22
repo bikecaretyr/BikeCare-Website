@@ -49,7 +49,7 @@ export function ChangePasswordCard() {
             />
             <button
               type="button"
-              className="absolute inset-y-0 right-2 text-xs text-gray-600"
+              className="absolute inset-y-0 right-2 text-xs text-subtle"
               onClick={() => setShown(s => ({ ...s, [field]: !s[field] }))}
             >
               {shown[field] ? 'Hide' : 'Show'}

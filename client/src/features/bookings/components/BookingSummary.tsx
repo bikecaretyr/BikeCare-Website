@@ -5,26 +5,26 @@ export function BookingSummary({ booking }: { booking: Booking }) {
   return (
     <div className="bg-surface-2 rounded-lg p-3 text-sm space-y-1 break-words">
       <div>
-        <span className="text-gray-500">Customer: </span>
+        <span className="text-subtle">Customer: </span>
         <span className="font-bold">{booking.customerName}</span>
       </div>
       <div>
-        <span className="text-gray-500">Phone: </span>
+        <span className="text-subtle">Phone: </span>
         {booking.customerPhone}
       </div>
       <div>
-        <span className="text-gray-500">Preferred Date: </span>
+        <span className="text-subtle">Preferred Date: </span>
         {fmtDate(booking.preferredDate)}
       </div>
       {booking.serviceNote && (
         <div>
-          <span className="text-gray-500">Service Note: </span>
+          <span className="text-subtle">Service Note: </span>
           {booking.serviceNote}
         </div>
       )}
       {booking.vehicleNumber && (
         <div>
-          <span className="text-gray-500">Vehicle: </span>
+          <span className="text-subtle">Vehicle: </span>
           {booking.vehicleNumber} {booking.vehicleBrand}
         </div>
       )}

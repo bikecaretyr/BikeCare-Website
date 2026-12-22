@@ -34,7 +34,7 @@ export function ShelfField({ branchId, value, onChange }: ShelfFieldProps) {
           <option key={shelf._id} value={shelf.name} />
         ))}
       </datalist>
-      {isNew && <p className="mt-1 text-xs text-amber">New shelf, will be added to the list</p>}
+      {isNew && <p className="mt-1 text-xs text-brand-ink">New shelf, will be added to the list</p>}
     </div>
   )
 }

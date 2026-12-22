@@ -1,3 +1,4 @@
+import { Package } from 'lucide-react'
 import { useSave } from '@/shared/api/useSave'
 import { useConfirm } from '@/shared/hooks/useConfirm'
 import { Modal, QueryState, StatusBadge } from '@/shared/ui'
@@ -32,7 +33,7 @@ export function BatchesModal({ partId, onClose }: { partId: string; onClose: () 
           error={error}
           onRetry={refetch}
           isEmpty={part?.vendorBatches.length === 0}
-          emptyIcon="📦"
+          emptyIcon={<Package size={26} />}
           emptyText="No batches yet"
         >
           <div className="space-y-3">
@@ -40,8 +41,8 @@ export function BatchesModal({ partId, onClose }: { partId: string; onClose: () 
               <div key={batch._id} className="border border-border rounded-xl p-3">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-sm text-amber">{batch.vendorName}</div>
-                    <div className="text-xs text-gray-400">
+                    <div className="font-semibold text-sm text-brand-ink">{batch.vendorName}</div>
+                    <div className="text-xs text-muted">
                       Stock: {batch.stock} · ₹{batch.sellingPrice}
                     </div>
                   </div>
@@ -58,7 +59,7 @@ export function BatchesModal({ partId, onClose }: { partId: string; onClose: () 
                     <StatusBadge status="Inactive" />
                   )}
                 </div>
-                <div className="text-xs text-gray-500 mt-2">Purchased at {fmtDate(batch.purchasedAt)}</div>
+                <div className="text-xs text-subtle mt-2">Purchased at {fmtDate(batch.purchasedAt)}</div>
               </div>
             ))}
           </div>

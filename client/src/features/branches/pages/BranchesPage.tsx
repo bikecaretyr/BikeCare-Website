@@ -1,5 +1,7 @@
+import { Store } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Modal, QueryState } from '@/shared/ui'
+import { Modal, PageHeader, QueryState } from '@/shared/ui'
 import type { Branch } from '@/shared/types'
 import { BranchCard } from '../components/BranchCard'
 import { BranchModal } from '../components/BranchModal'
@@ -12,23 +14,26 @@ export function BranchesPage() {
   const [gstBranch, setGstBranch] = useState<Branch | null>(null)
 
   return (
-    <div className="space-y-4 max-w-5xl">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="page-title mb-0">🏪 Branches</h1>
-        <button type="button" className="btn-primary" onClick={() => setEditing('new')}>
-          + Add Branch
-        </button>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="Branches"
+        actions={
+          <button type="button" className="btn-primary" onClick={() => setEditing('new')}>
+            <Plus size={16} aria-hidden />
+            Add Branch
+          </button>
+        }
+      />
 
       <QueryState
         isLoading={isLoading}
         error={error}
         onRetry={refetch}
         isEmpty={branches.length === 0}
-        emptyIcon="🏪"
+        emptyIcon={<Store size={26} />}
         emptyText="No branches yet"
       >
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {branches.map(branch => (
             <BranchCard key={branch._id} branch={branch} onEdit={setEditing} onGst={setGstBranch} />
           ))}

@@ -24,12 +24,12 @@ export function JobBill({ jobId, onClose, readOnly }: JobBillProps) {
       actions={
         !readOnly && (
           <button className="btn-primary" type="button" onClick={save} disabled={busy || !dirty}>
-            💾 Save
+            Save
           </button>
         )
       }
     >
-      {dirty && <div className="text-xs text-amber">Save your changes before printing.</div>}
+      {dirty && <div className="text-xs text-brand-ink">Save your changes before printing.</div>}
       {draft && !readOnly && <JobBillEditor draft={draft} onChange={change} />}
     </BillViewer>
   )

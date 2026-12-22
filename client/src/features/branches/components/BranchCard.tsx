@@ -1,3 +1,4 @@
+import { Clock, MapPin, Phone, ReceiptText } from 'lucide-react'
 import { useSave } from '@/shared/api/useSave'
 import { useConfirm } from '@/shared/hooks/useConfirm'
 import { StatusBadge, toast } from '@/shared/ui'
@@ -18,16 +19,26 @@ interface Change {
 
 function BranchDetails({ branch }: { branch: Branch }) {
   return (
-    <div className="text-xs text-gray-400 space-y-0.5 mb-3">
+    <div className="text-xs text-muted space-y-0.5 mb-3">
       {branch.address?.street && (
-        <div>
-          📍 {branch.address.street}, {branch.address.city}
+        <div className="flex items-start gap-2">
+          <MapPin size={13} aria-hidden className="mt-0.5 shrink-0" />
+          {branch.address.street}, {branch.address.city}
         </div>
       )}
-      {branch.phone && <div>📞 {branch.phone}</div>}
-      <div>🧾 GSTIN: {branch.gst?.number || 'Not set'}</div>
-      <div>
-        🕐 {branch.workingHours?.open} – {branch.workingHours?.close}
+      {branch.phone && (
+        <div className="flex items-center gap-2">
+          <Phone size={13} aria-hidden />
+          {branch.phone}
+        </div>
+      )}
+      <div className="flex items-center gap-2">
+        <ReceiptText size={13} aria-hidden />
+        GSTIN: {branch.gst?.number || 'Not set'}
+      </div>
+      <div className="flex items-center gap-2">
+        <Clock size={13} aria-hidden />
+        {branch.workingHours?.open} – {branch.workingHours?.close}
       </div>
     </div>
   )
@@ -70,7 +81,7 @@ export function BranchCard({ branch, onEdit, onGst }: BranchCardProps) {
       <div className="flex items-start justify-between mb-2">
         <div>
           <div className="font-heading text-base font-semibold">{branch.name}</div>
-          <div className="text-xs text-gray-500">{branch.code}</div>
+          <div className="text-xs text-subtle">{branch.code}</div>
         </div>
         <StatusBadge status={branch.isActive ? 'Active' : 'Inactive'} />
       </div>
