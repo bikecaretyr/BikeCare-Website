@@ -8,12 +8,16 @@ const ROLES = {
   admins: ['superadmin', 'admin'],
 };
 
+// Which secret signed the token decides what it may be. A staff token never makes a superadmin
 const decodeToken = (token) => {
   try {
     try {
-      return verifyAccessToken(token);
-    } catch {
-      return verifySuperAdminToken(token);
+      const staff = verifyAccessToken(token);
+      if (staff.role === 'superadmin') throw new AppError('Invalid token.', 401);
+      return { ...staff, isSuperAdmin: false };
+    } catch (err) {
+      if (err.isOperational) throw err;
+      return { ...verifySuperAdminToken(token), isSuperAdmin: true };
     }
   } catch (err) {
     const expired = err.name === 'TokenExpiredError';
@@ -29,7 +33,7 @@ const protect = asyncHandler(async (req, res, next) => {
   const decoded = decodeToken(token);
 
   // The superadmin has no database record
-  if (decoded.role === 'superadmin') {
+  if (decoded.isSuperAdmin) {
     req.user = { id: 'superadmin', role: 'superadmin', name: 'Super Admin' };
     return next();
   }

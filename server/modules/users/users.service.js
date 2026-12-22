@@ -2,6 +2,7 @@ const User = require('./user.model');
 const { audit } = require('../../shared/audit');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch } = require('../../shared/branch');
+const { passwordProblem } = require('../../shared/password');
 const { actorId } = require('../../shared/actor');
 
 const PROTECTED_ROLES = ['admin', 'superadmin'];
@@ -18,7 +19,10 @@ const isOffLimits = (actor, target) => actor.role !== 'superadmin' && PROTECTED_
 
 const isSelf = (actor, target) => target.id === String(actor.id);
 
-const isValidPassword = (password) => typeof password === 'string' && password.length >= 8;
+const assertPassword = (password) => {
+  const problem = passwordProblem(password);
+  if (problem) throw new AppError(`Password ${problem}.`, 400);
+};
 
 const findUser = async (id) => {
   const user = await User.findById(id);
@@ -31,7 +35,7 @@ const auditUser = (ctx, action, user, severity, meta) =>
 
 const createEmployee = async (ctx, { name, email, password, role, branch, phone }) => {
   if (!name || !email || !password) throw new AppError('Name, email and password are required.', 400);
-  if (!isValidPassword(password)) throw new AppError('Password must be at least 8 characters.', 400);
+  assertPassword(password);
 
   assertAssignable(ctx.user, role);
   if (role === 'manager' && !branch) throw new AppError('Manager must be assigned to a branch.', 400);
@@ -104,7 +108,7 @@ const activateEmployee = (ctx, id) =>
   setActive(ctx, id, true, { action: 'ACTIVATE_USER', severity: 'medium', refusal: 'Cannot activate admin.' });
 
 const resetPassword = async (ctx, id, { newPassword }) => {
-  if (!isValidPassword(newPassword)) throw new AppError('Password must be at least 8 characters.', 400);
+  assertPassword(newPassword);
   const user = await findUser(id);
   // Your own password is changed with the current one, under Profile
   if (isSelf(ctx.user, user)) throw new AppError('Change your own password from your profile.', 400);
