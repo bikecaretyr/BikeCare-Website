@@ -13,7 +13,8 @@ export function App() {
     <ErrorBoundary>
       <ThemeProvider>
         <QueryClientProvider client={queryClient}>
-          <BrowserRouter>
+          {/* Pages change at once and show their loader, as the app expects */}
+          <BrowserRouter useTransitions={false}>
             <AuthProvider>
               <AppRoutes />
               <ToastProvider />
