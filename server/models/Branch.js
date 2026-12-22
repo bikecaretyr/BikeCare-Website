@@ -22,6 +22,21 @@ const branchSchema = new mongoose.Schema(
       state: { type: String, default: 'Tamil Nadu' },
       pincode: String,
     },
+    gst: {
+      number: {
+        type: String,
+        trim: true,
+        uppercase: true,
+        validate: {
+          validator: (v) => !v || /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/.test(v),
+          message: 'Invalid GST number. It has 15 characters, e.g. 33ABCDE1234F1Z5.',
+        },
+      },
+      partsHsn: { type: String, trim: true, default: '8714' },
+      labourSac: { type: String, trim: true, default: '998714' },
+      partsRate: { type: Number, default: 18, min: 0, max: 40 },
+      labourRate: { type: Number, default: 18, min: 0, max: 40 },
+    },
     phone: {
       type: String,
       trim: true,

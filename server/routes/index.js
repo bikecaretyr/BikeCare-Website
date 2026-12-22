@@ -41,6 +41,7 @@ router.get('/jobs/vehicle-lookup', protect, authorize('superadmin','admin','mana
 router.get ('/jobs/:id',           protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.getJob);
 router.patch('/jobs/:id',          protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.updateJob);
 router.post('/jobs/:id/spares',    protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.addJobSpares);
+router.post('/jobs/:id/invoice',   protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.issueInvoice);
 router.post('/jobs/:id/payment',   protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.addPayment);
 router.delete('/jobs/:id',         protect, authorize('superadmin','admin','manager','employee'), branchScope, jobCtrl.deleteJob);
 
@@ -68,6 +69,7 @@ router.get   ('/branches',                   protect, branchCtrl.getBranches);
 router.post  ('/branches',                   protect, authorize('superadmin','admin'), branchCtrl.createBranch);
 router.get   ('/branches/:id',               protect, branchCtrl.getBranch);
 router.patch ('/branches/:id',               protect, authorize('superadmin','admin'), branchCtrl.updateBranch);
+router.patch ('/branches/:id/gst',           protect, authorize('superadmin','admin','manager'), branchCtrl.updateGst);
 router.patch ('/branches/:id/activate',      protect, authorize('superadmin','admin'), branchCtrl.activateBranch);
 router.patch ('/branches/:id/deactivate',    protect, authorize('superadmin','admin'), branchCtrl.deactivateBranch);
 router.delete('/branches/:id',               protect, authorize('superadmin','admin'), branchCtrl.deleteBranch);

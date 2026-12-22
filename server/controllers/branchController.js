@@ -2,6 +2,7 @@ const Branch = require('../models/Branch');
 const Service = require('../models/Service');
 const audit = require('../utils/audit');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
+const { assertBranch } = require('../utils/branch');
 
 // ══ BRANCH ══════════════════════════════════
 exports.getBranches = asyncHandler(async (req, res) => {
@@ -27,6 +28,20 @@ exports.updateBranch = asyncHandler(async (req, res) => {
   if (!branch) throw new AppError('Branch not found.', 404);
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'UPDATE_BRANCH', targetModel: 'Branch', targetId: branch._id, req });
   res.json({ success: true, message: 'Branch updated.', branch });
+});
+
+// GST details only, so managers can maintain their own branch's
+exports.updateGst = asyncHandler(async (req, res) => {
+  const branch = await Branch.findById(req.params.id);
+  if (!branch) throw new AppError('Branch not found.', 404);
+  assertBranch(req, branch._id);
+  for (const field of ['number', 'partsHsn', 'labourSac', 'partsRate', 'labourRate']) {
+    if (req.body[field] !== undefined) branch.set(`gst.${field}`, req.body[field]);
+  }
+  await branch.validate(['gst.number', 'gst.partsHsn', 'gst.labourSac', 'gst.partsRate', 'gst.labourRate']);
+  await branch.save({ validateBeforeSave: false }); // older branches may hold other invalid fields
+  await audit({ actor: req.user.id, actorRole: req.user.role, action: 'UPDATE_GST', targetModel: 'Branch', targetId: branch._id, req, branch: branch._id, severity: 'medium' });
+  res.json({ success: true, message: 'GST details saved.', branch });
 });
 
 exports.deactivateBranch = asyncHandler(async (req, res) => {

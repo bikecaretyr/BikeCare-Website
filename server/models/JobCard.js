@@ -13,6 +13,17 @@ const spareItemSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// Billed items that are not inventory spares (outside parts, extra labour)
+const extraItemSchema = new mongoose.Schema(
+  {
+    kind: { type: String, enum: ['part', 'labour'], required: true },
+    description: { type: String, required: true, trim: true },
+    qty: { type: Number, required: true, min: 0, default: 1 },
+    rate: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+);
+
 const jobCardSchema = new mongoose.Schema(
   {
     jobNo: { type: String, unique: true },
@@ -43,6 +54,17 @@ const jobCardSchema = new mongoose.Schema(
     // true once a cancelled job's spares have gone back into stock
     stockReturned: { type: Boolean, default: false },
     workDone: { type: String, trim: true },
+    extraItems: [extraItemSchema],
+    // Frozen when the tax invoice is first issued
+    invoice: {
+      number: String,
+      issuedAt: Date,
+      gstin: String,
+      partsHsn: String,
+      labourSac: String,
+      partsRate: Number,
+      labourRate: Number,
+    },
     status: {
       type: String,
       enum: ['Received', 'In Progress', 'Ready', 'Delivered', 'Cancelled'],
@@ -127,9 +149,10 @@ jobCardSchema.pre('save', function (next) {
     (sum, item) => sum + (item.sellingPrice || 0) * (item.qty || 1),
     0
   );
+  const extras = (this.extraItems || []).reduce((sum, item) => sum + item.qty * item.rate, 0);
   this.totalAmount = Math.max(
     0,
-    (this.labourCharge || 0) + (this.waterWash || 0) + (this.sparesCost || 0) - (this.discount || 0)
+    (this.labourCharge || 0) + (this.waterWash || 0) + (this.sparesCost || 0) + extras - (this.discount || 0)
   );
   const totalPaid = (this.paymentHistory || []).reduce(
     (sum, p) => sum + (p.amount || 0),

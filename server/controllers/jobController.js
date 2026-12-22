@@ -2,7 +2,9 @@ const JobCard = require('../models/JobCard');
 const Part = require('../models/Part');
 const ApprovalRequest = require('../models/ApprovalRequest');
 const User = require('../models/User');
+const Branch = require('../models/Branch');
 const audit = require('../utils/audit');
+const { nextInvoiceNumber } = require('../utils/invoice');
 const { notifyAdmins } = require('../utils/notification');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { ownBranch, scopedBranch, assertBranch } = require('../utils/branch');
@@ -53,6 +55,7 @@ exports.createJobCard = asyncHandler(async (req, res) => {
     branch: branchId,
     createdBy: actorId(req),
     sparesUsed: resolvedSpares,
+    invoice: undefined, // only issueInvoice may set this
     stockReturned: req.body.status === 'Cancelled',
     // sparesCost is recalculated by the pre-save hook from resolvedSpares
   });
@@ -115,10 +118,40 @@ exports.getJobs = asyncHandler(async (req, res) => {
   res.json({ success: true, count: jobs.length, total, page, pages: Math.ceil(total / limit), jobs });
 });
 
+const INVOICE_BRANCH = 'name code address phone whatsapp email gst';
+
+// ── Issue tax invoice ────────────────────────────────────
+// Assigns a number and freezes the GST details, once. Does nothing for jobs
+// that are not billable yet or whose branch has no GST number.
+exports.issueInvoice = asyncHandler(async (req, res) => {
+  const job = await JobCard.findById(req.params.id);
+  if (!job) throw new AppError('Job card not found.', 404);
+  assertBranch(req, job.branch);
+
+  const branch = await Branch.findById(job.branch);
+  const { gst } = branch;
+  if (!job.invoice?.number && gst?.number && ['Ready', 'Delivered'].includes(job.status)) {
+    const issuedAt = new Date();
+    // Claim first, so two simultaneous prints cannot both take a number
+    const claim = await JobCard.updateOne(
+      { _id: job._id, 'invoice.issuedAt': null },
+      { $set: { invoice: { issuedAt, gstin: gst.number, partsHsn: gst.partsHsn, labourSac: gst.labourSac, partsRate: gst.partsRate, labourRate: gst.labourRate } } }
+    );
+    if (claim.modifiedCount) {
+      const number = await nextInvoiceNumber(branch.code, issuedAt);
+      await JobCard.updateOne({ _id: job._id }, { $set: { 'invoice.number': number } });
+      await audit({ actor: req.user.id, actorRole: req.user.role, action: 'ISSUE_INVOICE', targetModel: 'JobCard', targetId: job._id, req, meta: { number } });
+    }
+  }
+
+  const fresh = await JobCard.findById(job._id).populate('branch', INVOICE_BRANCH);
+  res.json({ success: true, job: fresh });
+});
+
 // ── Get Single Job ───────────────────────────────────────
 exports.getJob = asyncHandler(async (req, res) => {
   const job = await JobCard.findById(req.params.id)
-    .populate('branch', 'name code address phone')
+    .populate('branch', INVOICE_BRANCH)
     .populate('createdBy', 'name email');
   if (!job) throw new AppError('Job card not found.', 404);
   assertBranch(req, job.branch);
@@ -149,7 +182,7 @@ exports.updateJob = asyncHandler(async (req, res) => {
   const allowed = [
     'vehicleNumber', 'brand', 'model', 'customerName', 'customerPhone', 'kmReading',
     'serviceInDate', 'expectedDelivery', 'actualDelivery', 'serviceMode', 'mechanic',
-    'complaint', 'engineOil', 'workDone', 'status',
+    'complaint', 'engineOil', 'workDone', 'status', 'extraItems',
     'labourCharge', 'waterWash', 'discount', 'paymentMode',
     'creditCollected', 'creditCollectedAt', 'creditCollectedMode',
   ];
