@@ -1,7 +1,8 @@
+const mongoose = require('mongoose');
 const JobCard = require('../models/JobCard');
 const Part = require('../models/Part');
 const Booking = require('../models/Booking');
-const { asyncHandler } = require('../middleware/errorHandler');
+const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { scopedBranch } = require('../utils/branch');
 
 const dateRange = (period) => {
@@ -77,7 +78,9 @@ exports.getDashboard = asyncHandler(async (req, res) => {
 
 exports.getRevenueReport = asyncHandler(async (req, res) => {
   const branch = scopedBranch(req, req.query.branch);
-  const branchFilter = branch ? { branch } : {};
+  // aggregate() does not cast strings, so convert the ID here
+  if (branch && !mongoose.isValidObjectId(branch)) throw new AppError('Invalid branch.', 400);
+  const branchFilter = branch ? { branch: new mongoose.Types.ObjectId(String(branch)) } : {};
   const dr = dateRange(req.query.period);
   if (dr) branchFilter.serviceInDate = dr;
 
@@ -106,7 +109,13 @@ exports.getInventoryReport = asyncHandler(async (req, res) => {
   const [parts, lowStock, totalValue] = await Promise.all([
     Part.find({ ...branchFilter, isActive: true }).populate('branch', 'name'),
     Part.find({ ...branchFilter, isActive: true, $expr: { $and: [{ $lte: ['$totalStock', '$minStock'] }, { $gt: ['$minStock', 0] }] } }),
-    Part.aggregate([{ $match: { ...branchFilter, isActive: true } }, { $group: { _id: null, total: { $sum: { $multiply: ['$totalStock', '$unitPrice'] } } } }]),
+    // Valued at cost: each active batch's purchase price times its stock
+    Part.aggregate([
+      { $match: { ...branchFilter, isActive: true } },
+      { $unwind: '$vendorBatches' },
+      { $match: { 'vendorBatches.isActive': true } },
+      { $group: { _id: null, total: { $sum: { $multiply: ['$vendorBatches.stock', '$vendorBatches.purchasePrice'] } } } },
+    ]),
   ]);
   res.json({ success: true, totalParts: parts.length, lowStockCount: lowStock.length, totalInventoryValue: totalValue[0]?.total || 0, lowStock, allParts: parts });
 });
