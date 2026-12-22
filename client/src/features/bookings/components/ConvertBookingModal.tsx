@@ -49,10 +49,8 @@ export function ConvertBookingModal({ booking, onClose }: { booking: Booking; on
         </p>
         <JobForm
           initialData={initialData}
-          // useSave shows the error; the form only needs to know when saving ends
-          onSubmit={async job => {
-            await Promise.allSettled([convert.mutateAsync(job)])
-          }}
+          lockBranch
+          onSubmit={async job => void (await convert.mutateAsync(job))}
           allowSpares={false}
         />
       </div>

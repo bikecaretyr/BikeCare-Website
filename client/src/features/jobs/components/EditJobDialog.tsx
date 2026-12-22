@@ -27,8 +27,7 @@ export function EditJobDialog({ job, status, onClose }: EditJobDialogProps) {
 
   return (
     <>
-      {/* Escape reaches every open dialog; only the payment one may close while it is up */}
-      <Modal open onClose={() => !collecting && onClose()} title="Edit Job" wide>
+      <Modal open onClose={onClose} title="Edit Job" wide>
         <JobForm
           job={saved}
           initialData={status ? { status } : {}}
