@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAccess } from '@/features/auth'
-import { JobForm, type JobInput } from '@/features/jobs'
-import { useSave } from '@/shared/api/useSave'
+import { JobForm, useDeliveringSave } from '@/features/jobs'
 import { SERVICE_MODES } from '@/shared/constants'
 import { Modal } from '@/shared/ui'
 import type { Booking, Branch } from '@/shared/types'
@@ -30,30 +29,28 @@ export function ConvertBookingModal({ booking, onClose }: { booking: Booking; on
   const { isEmployee } = useAccess()
   const navigate = useNavigate()
   const [initialData] = useState(() => jobDetails(booking))
-  const convert = useSave({
-    mutationFn: (job: JobInput) => convertBooking(booking._id, job),
-    invalidates: ['bookings', 'jobs', 'notifications', 'reports'],
-    success: data => `Job ${data.job.jobNo} created from booking!`,
-    onSuccess: () => {
+  const convert = useDeliveringSave({
+    save: input => convertBooking(booking._id, input).then(data => data.job),
+    invalidates: ['bookings', 'notifications'],
+    success: job => `Job ${job.jobNo} created from booking!`,
+    onDone: () => {
       onClose()
       if (isEmployee) navigate('/portal/jobs')
     },
   })
 
   return (
-    <Modal open onClose={onClose} title={`${isEmployee ? 'Accept' : 'Convert'} Booking: ${booking.bookingRef}`} wide>
-      <div className="space-y-4">
-        <BookingSummary booking={booking} />
-        <p className="text-xs text-brand-ink bg-brand/5 border border-brand/15 rounded-lg px-3 py-2">
-          Fill in the additional details to create a job card from this booking.
-        </p>
-        <JobForm
-          initialData={initialData}
-          lockBranch
-          onSubmit={async job => void (await convert.mutateAsync(job))}
-          allowSpares={false}
-        />
-      </div>
-    </Modal>
+    <>
+      <Modal open onClose={onClose} title={`${isEmployee ? 'Accept' : 'Convert'} Booking: ${booking.bookingRef}`} wide>
+        <div className="space-y-4">
+          <BookingSummary booking={booking} />
+          <p className="text-xs text-brand-ink bg-brand/5 border border-brand/15 rounded-lg px-3 py-2">
+            Fill in the additional details to create a job card from this booking.
+          </p>
+          <JobForm initialData={initialData} lockBranch onSubmit={convert.submit} allowSpares={false} />
+        </div>
+      </Modal>
+      {convert.prompt}
+    </>
   )
 }

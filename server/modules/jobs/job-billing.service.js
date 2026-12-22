@@ -61,7 +61,8 @@ const addPayment = async (ctx, { id, amount: received, mode, note }) => {
     assertPayable(job, amount);
 
     job.paymentHistory.push({ amount, mode, note: note || 'Payment collected', receivedBy: actorId(ctx.user) });
-    job.paymentMode = mode;
+    // A credit job stays one until nothing is owed, or it would drop out of Credits
+    if (job.paymentMode !== 'Credit' || amount >= job.balanceAmount) job.paymentMode = mode;
     job.lastModifiedBy = actorId(ctx.user);
     await job.save();
     await audit(ctx, { action: 'ADD_PAYMENT', targetModel: 'JobCard', targetId: job._id, meta: { amount, mode } });

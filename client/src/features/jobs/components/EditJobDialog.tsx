@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { useSave } from '@/shared/api/useSave'
 import { Modal } from '@/shared/ui'
 import type { JobCard, JobStatus } from '@/shared/types'
-import { updateJob, type JobInput } from '../api'
-import { JOB_KEYS } from '../jobRules'
+import { updateJob } from '../api'
+import { useDeliveringSave } from '../useDeliveringSave'
 import { CollectJobPayment } from './CollectJobPayment'
 import { JobForm } from './JobForm'
 
@@ -18,11 +17,11 @@ export function EditJobDialog({ job, status, onClose }: EditJobDialogProps) {
   // Kept here, not read from the list, so a refetch cannot reset the form
   const [saved, setSaved] = useState(job)
   const [collecting, setCollecting] = useState(false)
-  const update = useSave({
-    mutationFn: (input: JobInput) => updateJob(job._id, input),
-    invalidates: JOB_KEYS,
-    success: 'Job updated',
-    onSuccess: onClose,
+  const update = useDeliveringSave({
+    job: saved,
+    save: input => updateJob(job._id, input).then(data => data.job ?? saved),
+    success: () => 'Job updated',
+    onDone: onClose,
   })
 
   return (
@@ -31,12 +30,13 @@ export function EditJobDialog({ job, status, onClose }: EditJobDialogProps) {
         <JobForm
           job={saved}
           initialData={status ? { status } : {}}
-          onSubmit={async input => void (await update.mutateAsync(input))}
+          onSubmit={update.submit}
           onCancel={onClose}
           onCollect={() => setCollecting(true)}
         />
       </Modal>
       {collecting && <CollectJobPayment job={saved} onClose={() => setCollecting(false)} onCollected={setSaved} />}
+      {update.prompt}
     </>
   )
 }

@@ -26,6 +26,8 @@ export type JobFormValues = Required<JobFormInitial> & {
   labourCharge: string
   waterWash: string
   discount: string
+  /** Empty until the user picks one, so that saving cannot undo what a payment has set since */
+  paymentMode: string
 }
 
 export type SetJobValue = (field: keyof JobFormValues, value: string) => void
@@ -49,6 +51,7 @@ const blank = (): JobFormValues => ({
   labourCharge: '0',
   waterWash: '0',
   discount: '0',
+  paymentMode: '',
 })
 
 const day = (date?: string) => date?.split('T')[0] ?? ''
@@ -72,6 +75,7 @@ const valuesOf = (job: JobCard): JobFormValues => ({
   labourCharge: String(job.labourCharge),
   waterWash: String(job.waterWash),
   discount: String(job.discount),
+  paymentMode: '',
 })
 
 export const startingValues = (initial: JobFormInitial, job?: JobCard): JobFormValues => ({
@@ -94,7 +98,17 @@ export function missingField(values: JobFormValues, needsBranch: boolean) {
 
 /** The fields every job form sends; charges and work done only when the form shows them */
 export function toJobInput(values: JobFormValues, withService: boolean): JobInput {
-  const { branch: _branch, kmReading, engineOil, workDone, labourCharge, waterWash, discount, ...intake } = values
+  const {
+    branch: _branch,
+    kmReading,
+    engineOil,
+    workDone,
+    labourCharge,
+    waterWash,
+    discount,
+    paymentMode,
+    ...intake
+  } = values
   const input: JobInput = {
     ...intake,
     kmReading: kmReading ? Number(kmReading) : undefined,
@@ -102,7 +116,7 @@ export function toJobInput(values: JobFormValues, withService: boolean): JobInpu
     expectedDelivery: intake.expectedDelivery || undefined,
   }
   if (!withService) return input
-  return { ...input, engineOil, workDone, ...charges(values) }
+  return { ...input, engineOil, workDone, ...charges(values), ...(paymentMode && { paymentMode }) }
 }
 
 export const spareCount = (lines: SpareItem[]) => lines.reduce((sum, line) => sum + line.qty, 0)
