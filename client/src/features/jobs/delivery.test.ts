@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import type { JobCard } from '@/shared/types'
 import { startingValues, toJobInput } from './components/jobFormValues'
-import { owesOnDelivery } from './delivery'
+import { heldStatus, owesOnDelivery } from './delivery'
 
 const job = (extra: Partial<JobCard>) =>
   ({ status: 'Ready', paymentMode: 'Cash', labourCharge: 100, paidAmount: 0, ...extra }) as JobCard
@@ -28,4 +28,10 @@ test('the payment mode is sent only once it has been chosen', () => {
   expect(toJobInput(values, true)).not.toHaveProperty('paymentMode')
   expect(toJobInput({ ...values, paymentMode: 'Credit' }, true).paymentMode).toBe('Credit')
   expect(toJobInput({ ...values, paymentMode: 'Credit' }, false)).not.toHaveProperty('paymentMode')
+})
+
+test('a job that cannot take a payment yet waits for delivery as Ready', () => {
+  expect(heldStatus(undefined)).toBe('Ready')
+  expect(heldStatus(job({ status: 'Cancelled' }))).toBe('Ready')
+  expect(heldStatus(job({ status: 'In Progress' }))).toBeUndefined()
 })
