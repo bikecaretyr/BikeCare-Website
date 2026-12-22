@@ -28,7 +28,7 @@ export function Field({
     >
       <label id={labelId} className="form-label" htmlFor={control ? id : undefined}>
         {label}
-        {required && <span className="text-red-400 ml-0.5">*</span>}
+        {required && <span className="ml-0.5 text-danger">*</span>}
       </label>
       {control ? cloneElement(control, { id }) : children}
     </div>

@@ -1,3 +1,4 @@
+import { FormActions } from './FormActions'
 import { Modal } from './Modal'
 
 export function Confirm({
@@ -17,12 +18,13 @@ export function Confirm({
 }) {
   return (
     <Modal open={open} onClose={onClose} title={title}>
-      <p className="text-sm text-gray-300 mb-5">{message}</p>
-      <div className="flex gap-3 justify-end">
-        <button className="btn-outline" onClick={onClose}>
+      <p className="mb-3 text-sm text-muted">{message}</p>
+      <FormActions>
+        <button type="button" className="btn-outline" onClick={onClose}>
           Cancel
         </button>
         <button
+          type="button"
           className={danger ? 'btn-danger' : 'btn-primary'}
           onClick={() => {
             onConfirm()
@@ -31,7 +33,7 @@ export function Confirm({
         >
           Confirm
         </button>
-      </div>
+      </FormActions>
     </Modal>
   )
 }

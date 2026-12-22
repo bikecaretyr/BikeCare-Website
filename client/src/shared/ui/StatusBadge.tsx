@@ -15,15 +15,15 @@ const BADGE_MAP: Record<string, string> = {
   Returned: 'badge-rejected',
   Active: 'badge-approved',
   Inactive: 'badge-rejected',
-  Cash: 'badge bg-green-500/10 text-green-400',
-  UPI: 'badge bg-blue-500/10 text-blue-400',
-  Card: 'badge bg-purple-500/10 text-purple-400',
+  Cash: 'badge-approved',
+  UPI: 'badge-received',
+  Card: 'badge bg-accent/10 text-accent',
   Credit: 'badge-pending',
   admin: 'badge-admin',
-  manager: 'badge bg-purple-500/10 text-purple-400',
+  manager: 'badge bg-accent/10 text-accent',
   employee: 'badge-employee',
-  superadmin: 'badge bg-red-500/10 text-red-400',
+  superadmin: 'badge-rejected',
 }
 export function StatusBadge({ status }: { status: string }) {
-  return <span className={BADGE_MAP[status] || 'badge bg-gray-500/10 text-gray-400'}>{status}</span>
+  return <span className={BADGE_MAP[status] || 'badge bg-surface-3 text-muted'}>{status}</span>
 }

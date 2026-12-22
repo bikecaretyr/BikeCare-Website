@@ -9,28 +9,28 @@ export function BarChart({
   valueKey: string
   prefix?: string
 }) {
-  if (!data.length) return <p className="text-xs text-gray-600 py-6 text-center">No data</p>
+  if (!data.length) return <p className="py-6 text-center text-xs text-subtle">No data</p>
   const max = Math.max(...data.map(d => Number(d[valueKey]) || 0))
   return (
-    <div className="space-y-2.5 mt-2">
+    <ul className="mt-2 space-y-2.5">
       {data.slice(0, 8).map((d, i) => {
         const val = Number(d[valueKey]) || 0
         return (
-          <div key={i} className="flex items-center gap-3 text-xs">
-            <div className="w-28 text-gray-400 truncate text-right">{String(d[labelKey] || '—')}</div>
-            <div className="flex-1 bg-surface-3 rounded h-2 overflow-hidden">
+          <li key={i} className="grid grid-cols-[minmax(0,7rem)_1fr_auto] items-center gap-3 text-xs">
+            <div className="truncate text-right text-muted">{String(d[labelKey] || '—')}</div>
+            <div aria-hidden className="h-2 overflow-hidden rounded bg-surface-3">
               <div
-                className="h-full bg-amber rounded transition-all duration-700"
+                className="h-full rounded bg-brand transition-all duration-700"
                 style={{ width: `${max ? (val / max) * 100 : 0}%` }}
               />
             </div>
-            <div className="w-20 text-right font-heading text-sm font-bold text-amber">
+            <div className="min-w-16 text-right font-semibold tabular-nums text-fg">
               {prefix}
               {val.toLocaleString()}
             </div>
-          </div>
+          </li>
         )
       })}
-    </div>
+    </ul>
   )
 }

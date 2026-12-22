@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
+import { activatable } from './activate'
 
 export function Tr({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
   return (
     <tr
-      onClick={onClick}
-      className={`border-b border-border/50 last:border-0 ${onClick ? 'cursor-pointer hover:bg-surface-2 transition-colors' : ''}`}
+      {...activatable(onClick)}
+      className={`border-b border-border last:border-0 hover:bg-surface-2/60 ${onClick ? 'cursor-pointer transition-colors' : ''}`}
     >
       {children}
     </tr>

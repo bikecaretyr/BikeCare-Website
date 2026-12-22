@@ -1,0 +1,111 @@
+@layer components {
+  /* ── Inputs ── */
+  .input {
+    @apply w-full rounded-lg border border-border bg-surface px-3 py-2.5 font-sans text-sm text-fg outline-none
+           transition-colors placeholder:text-subtle focus:border-brand focus:ring-2 focus:ring-brand/25
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 font-sans text-sm font-semibold
+           transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-black hover:bg-brand-strong active:scale-[0.98];
+  }
+  .btn-outline {
+    @apply btn border border-border-strong bg-surface text-fg hover:border-brand hover:text-brand-ink;
+  }
+  .btn-danger {
+    @apply btn bg-red-700 text-white hover:bg-red-800;
+  }
+  .btn-success {
+    @apply btn bg-green-700 text-white hover:bg-green-800;
+  }
+  .btn-ghost {
+    @apply btn text-muted hover:bg-surface-2 hover:text-fg;
+  }
+  .btn-icon {
+    @apply btn h-10 w-10 shrink-0 p-0 text-muted hover:bg-surface-2 hover:text-fg;
+  }
+
+  /* ── Cards ── */
+  .card {
+    @apply rounded-xl border border-border bg-surface shadow-card;
+  }
+  .card-header {
+    @apply flex items-center justify-between gap-3 border-b border-border px-4 py-3;
+  }
+  .card-title {
+    @apply font-heading text-base font-semibold uppercase tracking-wide text-fg;
+  }
+
+  /* ── Badges ── */
+  .badge {
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .badge-received {
+    @apply badge bg-info/10 text-info;
+  }
+  .badge-progress,
+  .badge-pending,
+  .badge-admin {
+    @apply badge bg-brand/15 text-brand-ink;
+  }
+  .badge-ready,
+  .badge-delivered,
+  .badge-approved {
+    @apply badge bg-success/10 text-success;
+  }
+  .badge-cancelled,
+  .badge-rejected {
+    @apply badge bg-danger/10 text-danger;
+  }
+  .badge-employee {
+    @apply badge bg-info/10 text-info;
+  }
+
+  /* ── Typography ── */
+  .page-title {
+    @apply mb-4 font-heading text-2xl font-bold uppercase tracking-wide text-fg;
+  }
+  .section-tag {
+    @apply mb-2 text-xs font-semibold uppercase tracking-widest text-brand-ink;
+  }
+  .section-title {
+    @apply mb-3 font-heading text-4xl font-bold uppercase leading-none md:text-5xl;
+  }
+  .form-label {
+    @apply mb-1 block text-xs font-semibold text-muted;
+  }
+
+  /* ── Stat cards ── */
+  .stat-card {
+    @apply card p-4;
+  }
+  .stat-val {
+    @apply font-heading text-3xl font-bold tabular-nums;
+  }
+  .stat-lbl {
+    @apply mt-1 text-xs font-medium uppercase tracking-wider text-subtle;
+  }
+
+  /* ── Dialogs: the buttons of a form stay in reach while it scrolls ── */
+  .dialog-body .form-actions {
+    @apply sticky -bottom-4 z-10 -mx-4 -mb-4 bg-surface px-4 py-3 sm:-mx-5 sm:px-5;
+  }
+}
+
+/* Fingers need bigger targets, and iOS zooms into inputs under 16px */
+@media (pointer: coarse) {
+  .btn,
+  .input {
+    min-height: 44px;
+  }
+  input.input,
+  select.input,
+  textarea.input {
+    font-size: 16px;
+  }
+}

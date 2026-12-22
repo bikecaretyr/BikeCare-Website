@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { activatable } from './activate'
 import { Table } from './Table'
 import { Td } from './Td'
 import { Tr } from './Tr'
@@ -34,12 +35,15 @@ export function DataList<T>({ rows, rowKey, columns, card, onRowClick, layout = 
         </div>
       )}
       {layout !== 'table' && (
-        <div className={`space-y-2 ${layout === 'auto' ? 'md:hidden' : ''}`}>
+        <div
+          className={`grid grid-cols-1 gap-2 ${layout === 'auto' ? 'sm:grid-cols-2 md:hidden' : 'lg:grid-cols-2 2xl:grid-cols-3'}`}
+        >
           {rows.map(row => (
             <div
               key={rowKey(row)}
-              onClick={click(row)}
-              className={`card p-3 ${onRowClick ? 'cursor-pointer hover:border-amber/40 transition-colors' : ''}`}
+              {...activatable(click(row))}
+              {...(onRowClick && { role: 'button' })}
+              className={`card min-w-0 p-3 ${onRowClick ? 'cursor-pointer transition-colors hover:border-brand/60' : ''}`}
             >
               {card(row)}
             </div>

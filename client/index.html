@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Balaji Motors Bike Care — Two-Wheeler Service Center, Trichy" />
-  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    // Before first paint, so the page doesn't flash the wrong theme
+    var fixedDark = /^\/(login|superadmin)?\/?$/.test(location.pathname);
+    if (fixedDark || localStorage.getItem('bms-theme') === 'dark') document.documentElement.classList.add('dark');
+  </script>
   <title>Balaji Motors Bike Care</title>
 </head>
 <body>

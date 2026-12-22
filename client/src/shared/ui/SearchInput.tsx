@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useDebounced } from '../hooks/useDebounced'
 
@@ -18,13 +19,20 @@ export function SearchInput({ value, onChange, placeholder = 'Search...', classN
   useEffect(() => report.current(debounced), [debounced])
 
   return (
-    <input
-      type="search"
-      className={`input ${className}`}
-      placeholder={placeholder}
-      aria-label={placeholder}
-      value={text}
-      onChange={e => setText(e.target.value)}
-    />
+    <div className={`relative ${className}`}>
+      <Search
+        size={16}
+        aria-hidden
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle"
+      />
+      <input
+        type="search"
+        className="input pl-9"
+        placeholder={placeholder}
+        aria-label={placeholder}
+        value={text}
+        onChange={e => setText(e.target.value)}
+      />
+    </div>
   )
 }
