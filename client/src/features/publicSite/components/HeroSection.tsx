@@ -1,53 +1,64 @@
+import { CalendarPlus, Search, Zap } from 'lucide-react'
+import { BikeArt } from '@/shared/ui'
+import { usePublicBranches } from '../queries'
 import { QuickTracker } from './QuickTracker'
 
-const STATS = [
-  ['2+', 'Branches'],
-  ['10K+', 'Bikes Serviced'],
-  ['15+', 'Mechanics'],
-  ['20+yr', 'Experience'],
-]
-
 export function HeroSection() {
+  const branches = usePublicBranches().data?.length
+  const stats = [
+    [branches ? String(branches) : '2+', 'Branches'],
+    ['10K+', 'Bikes Serviced'],
+    ['15+', 'Mechanics'],
+    ['20+yr', 'Experience'],
+  ]
+
   return (
-    <section className="min-h-[92vh] flex items-center relative overflow-hidden bg-gradient-to-br from-[#090b10] via-surface to-[#1a1200]">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_50%,rgba(245,158,11,0.07),transparent_60%)]" />
-      <div className="absolute right-[-2%] top-1/2 -translate-y-1/2 font-heading text-[clamp(120px,18vw,260px)] font-bold text-amber/[0.04] leading-none pointer-events-none select-none">
-        BMS
-      </div>
-      <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center w-full py-16 relative">
-        <div>
-          <div className="inline-flex items-center gap-2 bg-amber/10 border border-amber/25 text-amber px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide mb-5">
-            ⚡ Trichy's Trusted Bike Care
-          </div>
-          <h1 className="font-heading text-[clamp(36px,5vw,64px)] font-bold leading-tight mb-4">
+    <section className="relative overflow-hidden px-4 pb-20 pt-10 sm:px-6 sm:pt-16">
+      <div
+        aria-hidden
+        className="grid-glow absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]"
+      />
+      <div
+        aria-hidden
+        className="absolute -right-40 -top-40 h-[40rem] w-[40rem] rounded-full bg-orange-600/20 blur-[120px]"
+      />
+      <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <div className="animate-rise-in">
+          <p className="mb-5 inline-flex -skew-x-6 items-center gap-2 bg-brand px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-black">
+            <Zap size={14} aria-hidden />
+            Trichy's Trusted Bike Care
+          </p>
+          <h1 className="display text-[clamp(3.5rem,11vw,7.5rem)]">
             Expert Care
             <br />
-            for Your <span className="text-amber">Bike</span>
+            for Your{' '}
+            <span className="bg-gradient-to-r from-brand to-orange-500 bg-clip-text text-transparent">Bike</span>
           </h1>
-          <p className="text-gray-400 text-base leading-relaxed mb-7 max-w-md">
-            Certified mechanics, genuine parts, transparent pricing.
-          </p>
-          <div className="flex gap-3 flex-wrap">
+          <p className="mt-5 max-w-md text-lg text-muted">Certified mechanics, genuine parts, transparent pricing.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
             <a href="#booking" className="btn-primary px-7 py-3.5 text-base">
-              📅 Book a Service
+              <CalendarPlus size={18} aria-hidden />
+              Book a Service
             </a>
             <a href="#track" className="btn-outline px-7 py-3.5 text-base">
-              🔍 Track My Bike
+              <Search size={18} aria-hidden />
+              Track My Bike
             </a>
           </div>
-          <div className="flex gap-8 mt-10 flex-wrap">
-            {STATS.map(([value, label]) => (
-              <div key={label} className="text-center">
-                <div className="font-heading text-3xl font-bold text-amber">{value}</div>
-                <div className="text-xs text-gray-500 uppercase tracking-widest mt-1">{label}</div>
-              </div>
-            ))}
-          </div>
         </div>
-        <div className="hidden md:flex justify-center">
+        <div className="flex min-w-0 flex-col items-center gap-4">
+          <BikeArt className="w-full max-w-lg" />
           <QuickTracker />
         </div>
       </div>
+      <dl className="relative mx-auto mt-14 grid max-w-6xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-4">
+        {stats.map(([value, label]) => (
+          <div key={label} className="flex flex-col-reverse items-center bg-surface px-3 py-6">
+            <dt className="mt-1 text-center text-xs uppercase tracking-widest text-subtle">{label}</dt>
+            <dd className="display text-5xl text-brand-ink">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   )
 }

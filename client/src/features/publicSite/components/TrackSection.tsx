@@ -1,5 +1,7 @@
+import { Search } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Field, Spinner } from '@/shared/ui'
+import { SectionHeading } from './SectionHeading'
 import { TrackError } from './TrackError'
 import { TrackResult } from './TrackResult'
 import { useTrackVehicle } from './useTrackVehicle'
@@ -28,7 +30,7 @@ function TrackForm() {
             onChange={e => setVehicle(e.target.value.toUpperCase())}
           />
         </Field>
-        <div className="text-center text-xs text-gray-600 my-3">— or —</div>
+        <div className="my-3 text-center text-xs text-subtle">— or —</div>
         <Field label="Phone Number">
           <input
             className="input"
@@ -41,7 +43,14 @@ function TrackForm() {
           />
         </Field>
         <button type="submit" className="btn-primary w-full mt-4" disabled={isSearching}>
-          {isSearching ? <Spinner size="sm" /> : '🔍 Check Status'}
+          {isSearching ? (
+            <Spinner size="sm" />
+          ) : (
+            <>
+              <Search size={16} aria-hidden />
+              Check Status
+            </>
+          )}
         </button>
       </form>
       {missing ? (
@@ -62,14 +71,14 @@ function TrackForm() {
 
 export function TrackSection() {
   return (
-    <section id="track" className="py-20 px-6 bg-surface">
-      <div className="max-w-6xl mx-auto">
-        <div className="section-tag">Real-Time Status</div>
-        <h2 className="section-title">Track Your Vehicle</h2>
-        <p className="text-gray-400 text-base mb-8">
-          Enter your vehicle number or registered phone to see service status.
-        </p>
-        <div className="bg-[#090b10] border border-border rounded-xl p-5 sm:p-7 max-w-lg">
+    <section id="track" className="public-section slant relative bg-surface">
+      <div className="mx-auto grid max-w-6xl items-start gap-6 lg:grid-cols-2">
+        <SectionHeading
+          tag="Real-Time Status"
+          title="Track Your Vehicle"
+          intro="Enter your vehicle number or registered phone to see service status."
+        />
+        <div className="min-w-0 rounded-2xl border border-border bg-bg p-5 sm:p-7">
           <TrackForm />
         </div>
       </div>

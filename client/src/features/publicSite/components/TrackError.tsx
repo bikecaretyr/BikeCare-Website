@@ -6,7 +6,7 @@ interface TrackErrorProps {
 
 export function TrackError({ message, onRetry }: TrackErrorProps) {
   return (
-    <p role="alert" className="text-red-400 text-xs mt-3 text-center">
+    <p role="alert" className="text-danger text-xs mt-3 text-center">
       {message}
       {onRetry && (
         <button type="button" className="ml-2 underline font-semibold" onClick={onRetry}>

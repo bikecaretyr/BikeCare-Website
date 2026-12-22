@@ -1,4 +1,5 @@
 export { BarChart } from './BarChart'
+export { BikeArt } from './BikeArt'
 export { Confirm } from './Confirm'
 export { DataList } from './DataList'
 export { Overlay } from './Dialog'
