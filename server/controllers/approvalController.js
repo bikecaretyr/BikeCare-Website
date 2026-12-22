@@ -6,6 +6,7 @@ const audit = require('../utils/audit');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { assertBranch } = require('../utils/branch');
 const { actorId } = require('../utils/actor');
+const { heldSpares, moveStock } = require('../utils/stock');
 
 exports.getRequests = asyncHandler(async (req, res) => {
   const filter = {};
@@ -67,7 +68,11 @@ exports.reviewRequest = asyncHandler(async (req, res) => {
       await JobCard.findByIdAndUpdate(request.targetId, update);
     }
     if (request.type === 'job_delete') {
-      await JobCard.findByIdAndDelete(request.targetId);
+      const job = await JobCard.findById(request.targetId);
+      if (job) {
+        await moveStock(heldSpares(job), [], actorId(req));
+        await job.deleteOne();
+      }
     }
     if (request.type === 'part_edit') {
       const allowed = ['partName', 'brand', 'unitPrice', 'stock', 'minStock'];

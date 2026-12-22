@@ -7,6 +7,7 @@ const { notifyAdmins } = require('../utils/notification');
 const { asyncHandler, AppError } = require('../middleware/errorHandler');
 const { ownBranch, scopedBranch, assertBranch } = require('../utils/branch');
 const { actorId } = require('../utils/actor');
+const { heldSpares, moveStock } = require('../utils/stock');
 
 // Spare parts must come from the job's own branch. Checked before any stock moves.
 const assertPartsInBranch = async (items, branchId) => {
@@ -21,7 +22,7 @@ exports.createJobCard = asyncHandler(async (req, res) => {
   if (!branchId) throw new AppError('Branch is required.', 400);
 
   // sparesUsed comes in as an array of { partId, vendorBatchId, qty }
-  // We resolve names/prices here and deduct stock atomically
+  // Names and prices are resolved here; stock is taken after the card validates
   let resolvedSpares = [];
   if (Array.isArray(req.body.sparesUsed) && req.body.sparesUsed.length > 0) {
     await assertPartsInBranch(req.body.sparesUsed, branchId);
@@ -32,22 +33,8 @@ exports.createJobCard = asyncHandler(async (req, res) => {
       if (!part) continue;
 
       const batch = part.vendorBatches.id(item.vendorBatchId);
-      if (!batch || !batch.isActive) {
-        throw new AppError(`Batch for part "${part.partName}" is no longer active.`, 400);
-      }
-
+      if (!batch) throw new AppError(`Batch for part "${part.partName}" is no longer available.`, 400);
       const qty = parseInt(item.qty) || 1;
-      if (batch.stock < qty) {
-        throw new AppError(
-          `Not enough stock for "${part.partName}" from vendor "${batch.vendorName}". Available: ${batch.stock}.`,
-          400
-        );
-      }
-
-      // Deduct stock from the specific batch
-      batch.stock -= qty;
-      part.lastModifiedBy = actorId(req);
-      await part.save(); // pre-save recalculates totalStock
 
       resolvedSpares.push({
         partNumber:   part.partNumber,
@@ -61,15 +48,17 @@ exports.createJobCard = asyncHandler(async (req, res) => {
     }
   }
 
-  const jobData = {
+  const job = new JobCard({
     ...req.body,
     branch: branchId,
     createdBy: actorId(req),
     sparesUsed: resolvedSpares,
+    stockReturned: req.body.status === 'Cancelled',
     // sparesCost is recalculated by the pre-save hook from resolvedSpares
-  };
-
-  const job = await JobCard.create(jobData);
+  });
+  await job.validate();
+  await moveStock([], heldSpares(job), actorId(req));
+  await job.save();
   await job.populate('branch', 'name code');
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'CREATE_JOB', targetModel: 'JobCard', targetId: job._id, req });
   res.status(201).json({ success: true, message: `Job card ${job.jobNo} created.`, job });
@@ -154,6 +143,9 @@ exports.updateJob = asyncHandler(async (req, res) => {
     throw new AppError('Employees may update jobs until Ready only.', 403);
   }
 
+  const previousStatus = job.status;
+  const before = heldSpares(job);
+
   const allowed = [
     'vehicleNumber', 'brand', 'model', 'customerName', 'customerPhone', 'kmReading',
     'serviceInDate', 'expectedDelivery', 'actualDelivery', 'serviceMode', 'mechanic',
@@ -163,107 +155,48 @@ exports.updateJob = asyncHandler(async (req, res) => {
   ];
   allowed.forEach((f) => { if (req.body[f] !== undefined) job[f] = req.body[f]; });
 
-  // ── sparesUsed: full reconciliation ──────────────────────
-  // Handles additions, qty increases, qty decreases (stock restore),
-  // sellingPrice edits, and removals (items no longer in the payload).
+  // ── sparesUsed: the payload replaces the list; stock moves below ──
   if (Array.isArray(req.body.sparesUsed)) {
-    const added = req.body.sparesUsed.filter((item) => {
-      const current = job.sparesUsed.find((s) =>
-        String(s.partId) === String(item?.partId) && String(s.vendorBatchId) === String(item?.vendorBatchId));
-      return !current || Number(item.qty) > current.qty;
-    });
-    await assertPartsInBranch(added, job.branch);
-
-    const existingSpares = Array.isArray(job.sparesUsed)
-      ? job.sparesUsed.filter(item => item && typeof item === 'object')
-      : [];
-
-    // Build a lookup of incoming items keyed by partId|vendorBatchId
-    const incomingMap = new Map();
+    const existing = new Map(job.sparesUsed.map((s) => [`${s.partId}|${s.vendorBatchId}`, s]));
+    const incoming = new Map();
     for (const item of req.body.sparesUsed) {
-      if (!item || !item.partId || !item.vendorBatchId) continue;
-      const key = `${item.partId.toString()}|${item.vendorBatchId.toString()}`;
-      incomingMap.set(key, item);
+      if (item?.partId && item.vendorBatchId) incoming.set(`${item.partId}|${item.vendorBatchId}`, item);
     }
+    const added = [...incoming].filter(([key, item]) => Number(item.qty) > (existing.get(key)?.qty || 0));
+    await assertPartsInBranch(added.map(([, item]) => item), job.branch);
 
-    // Track which existing spares are still present in the payload
-    const keptKeys = new Set();
     const merged = [];
+    for (const [key, item] of incoming) {
+      const qty = parseInt(item.qty, 10) || 0;
+      if (qty < 1) continue;
 
-    // Process incoming items: add new or update existing (qty + sellingPrice)
-    for (const [key, item] of incomingMap) {
-      const desiredQty = parseInt(item.qty, 10) || 0;
-      if (desiredQty < 1) continue;
-
+      const current = existing.get(key);
       const part = await Part.findById(item.partId);
-      if (!part) throw new AppError('Part not found.', 404);
+      const batch = part?.vendorBatches.id(item.vendorBatchId);
+      if (!current && !batch) throw new AppError('Selected part or vendor batch was not found.', 400);
 
-      const batch = part.vendorBatches.id(item.vendorBatchId);
-      if (!batch || !batch.isActive) {
-        throw new AppError(`Selected vendor batch is no longer available for part ${part.partName}.`, 400);
-      }
-
-      const matching = existingSpares.find(spare =>
-        spare.partId?.toString() === item.partId.toString() &&
-        spare.vendorBatchId?.toString() === item.vendorBatchId.toString()
-      );
-      const currentQty = matching?.qty || 0;
-      const delta = desiredQty - currentQty;
-
-      if (delta > 0) {
-        // Qty increased — deduct additional stock
-        if (batch.stock < delta) {
-          throw new AppError(`Not enough stock for ${part.partName}. Available: ${batch.stock}.`, 400);
-        }
-        batch.stock -= delta;
-        part.lastModifiedBy = actorId(req);
-        await part.save();
-      } else if (delta < 0) {
-        // Qty decreased — restore stock difference
-        batch.stock += Math.abs(delta);
-        part.lastModifiedBy = actorId(req);
-        await part.save();
-      }
-
-      keptKeys.add(key);
-
-      // Use sellingPrice from the request if provided (allows invoice price edits),
-      // otherwise fall back to the batch's current selling price
+      // Use sellingPrice from the request if provided (allows invoice price edits)
       const sellingPrice = Number(item.sellingPrice) > 0
         ? Number(item.sellingPrice)
-        : (matching?.sellingPrice ?? batch.sellingPrice);
+        : (current?.sellingPrice ?? batch.sellingPrice);
 
       merged.push({
-        partId: part._id,
-        partNumber: part.partNumber,
-        partName: part.partName,
-        vendorBatchId: batch._id,
-        vendorName: batch.vendorName,
+        partId: item.partId,
+        partNumber: part?.partNumber ?? current?.partNumber,
+        partName: part?.partName ?? current?.partName,
+        vendorBatchId: item.vendorBatchId,
+        vendorName: batch?.vendorName ?? current?.vendorName,
         sellingPrice,
-        qty: desiredQty,
+        qty,
       });
     }
-
-    // Process removals: items in existingSpares but not in the incoming payload
-    for (const spare of existingSpares) {
-      if (!spare.partId || !spare.vendorBatchId) continue;
-      const key = `${spare.partId.toString()}|${spare.vendorBatchId.toString()}`;
-      if (keptKeys.has(key)) continue;
-
-      // Restore full stock for removed items
-      const part = await Part.findById(spare.partId);
-      if (part) {
-        const batch = part.vendorBatches.id(spare.vendorBatchId);
-        if (batch && batch.isActive) {
-          batch.stock += Number(spare.qty) || 0;
-          part.lastModifiedBy = actorId(req);
-          await part.save();
-        }
-      }
-    }
-
     job.sparesUsed = merged;
   }
+
+  // Cancelling returns the spares; reopening takes them again
+  job.stockReturned = job.status === 'Cancelled' && (job.stockReturned || previousStatus !== 'Cancelled');
+  await job.validate();
+  await moveStock(before, heldSpares(job), actorId(req));
 
   job.lastModifiedBy = actorId(req);
   await job.save();
@@ -300,14 +233,6 @@ exports.addJobSpares = asyncHandler(async (req, res) => {
 
     const qty = parseInt(item.qty, 10) || 0;
     if (qty < 1) throw new AppError('Quantity must be at least 1.', 400);
-    if (batch.stock < qty) {
-      throw new AppError(`Not enough stock for ${part.partName}. Available: ${batch.stock}.`, 400);
-    }
-
-    batch.stock -= qty;
-    part.lastModifiedBy = actorId(req);
-    await part.save();
-
     additions.push({
       partId: part._id,
       partNumber: part.partNumber,
@@ -322,7 +247,8 @@ exports.addJobSpares = asyncHandler(async (req, res) => {
   const normalizedExisting = Array.isArray(job.sparesUsed)
     ? job.sparesUsed.filter(item => item && typeof item === 'object')
     : [];
-  const merged = [...normalizedExisting];
+  const before = heldSpares(job);
+  const merged = normalizedExisting.map((spare) => spare.toObject());
   for (const item of additions) {
     const existingIndex = merged.findIndex(spare =>
       spare.partId?.toString() === item.partId.toString() &&
@@ -336,6 +262,8 @@ exports.addJobSpares = asyncHandler(async (req, res) => {
   }
 
   job.sparesUsed = merged;
+  await job.validate();
+  await moveStock(before, heldSpares(job), actorId(req));
   job.lastModifiedBy = actorId(req);
   await job.save();
 
@@ -370,7 +298,8 @@ exports.deleteJob = asyncHandler(async (req, res) => {
     return res.status(202).json({ success: true, message: 'Delete request submitted for admin approval.' });
   }
 
-  await JobCard.findByIdAndDelete(req.params.id);
+  await moveStock(heldSpares(job), [], actorId(req));
+  await job.deleteOne();
   await audit({ actor: req.user.id, actorRole: req.user.role, action: 'DELETE_JOB', targetModel: 'JobCard', targetId: req.params.id, req, severity: 'high' });
   res.json({ success: true, message: 'Job deleted.' });
 });

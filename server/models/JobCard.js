@@ -40,6 +40,8 @@ const jobCardSchema = new mongoose.Schema(
     assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     engineOil: { type: String, trim: true },
     sparesUsed: [spareItemSchema],
+    // true once a cancelled job's spares have gone back into stock
+    stockReturned: { type: Boolean, default: false },
     workDone: { type: String, trim: true },
     status: {
       type: String,
