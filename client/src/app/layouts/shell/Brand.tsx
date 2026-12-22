@@ -1,12 +1,10 @@
-import { Bike } from 'lucide-react'
 import { BUSINESS } from '@/shared/constants'
+import { LogoMark } from '@/shared/ui'
 
 export function Brand({ subtitle, compact }: { subtitle: string; compact?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-orange-600 text-black">
-        <Bike size={20} aria-hidden />
-      </div>
+      <LogoMark className="h-9 w-11" />
       {!compact && (
         <div className="min-w-0">
           <div className="truncate font-heading text-lg font-bold uppercase leading-none">{BUSINESS.shortName}</div>

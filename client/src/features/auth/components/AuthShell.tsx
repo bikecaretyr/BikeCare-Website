@@ -2,7 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useForcedTheme } from '@/shared/theme'
-import { BikeArt } from '@/shared/ui'
+import { BikeArt, LogoFull } from '@/shared/ui'
 
 /** The frame of both sign-in pages */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -16,10 +16,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
           aria-hidden
           className="absolute -bottom-40 -left-40 h-[36rem] w-[36rem] rounded-full bg-orange-600/20 blur-[120px]"
         />
-        <p className="display relative text-7xl">
-          Balaji Motors
-          <span className="block text-brand-ink">Bike Care</span>
-        </p>
+        <LogoFull className="relative w-48" />
         <BikeArt className="relative mx-auto w-full max-w-xl" />
         <div aria-hidden className="hazard relative h-2 w-40" />
       </div>
@@ -29,6 +26,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
             <ArrowLeft size={16} aria-hidden />
             Customer site
           </Link>
+          <LogoFull className="mb-6 w-28 lg:hidden" />
           <h1 className="display text-5xl">{title}</h1>
           <p className="mb-8 mt-2 text-sm text-muted">{subtitle}</p>
           {children}

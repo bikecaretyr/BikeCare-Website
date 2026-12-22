@@ -1,5 +1,7 @@
 export { BarChart } from './BarChart'
 export { BikeArt } from './BikeArt'
+export { LogoFull } from './LogoFull'
+export { LogoMark } from './LogoMark'
 export { Confirm } from './Confirm'
 export { DataList } from './DataList'
 export { Overlay } from './Dialog'
