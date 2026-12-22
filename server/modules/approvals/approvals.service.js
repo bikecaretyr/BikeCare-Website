@@ -45,8 +45,8 @@ const getRequest = async (ctx, id) => {
   return request;
 };
 
-const countUnseen = (ctx, { branch }) =>
-  ApprovalRequest.countDocuments(inScope(ctx.user, branch, { status: 'Pending', adminSeen: false }));
+const countPending = (ctx, { branch }) =>
+  ApprovalRequest.countDocuments(inScope(ctx.user, branch, { status: 'Pending' }));
 
 const notifyRequester = (request, note) => {
   const approved = request.status === 'Approved';
@@ -90,4 +90,4 @@ const reviewRequest = async (ctx, id, { action, note }) => {
   return OUTCOMES[action];
 };
 
-module.exports = { listRequests, listOwnRequests, getRequest, countUnseen, reviewRequest };
+module.exports = { listRequests, listOwnRequests, getRequest, countPending, reviewRequest };

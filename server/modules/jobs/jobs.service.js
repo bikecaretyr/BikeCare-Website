@@ -3,7 +3,7 @@ const ApprovalRequest = require('../approvals/approval.model');
 const { newLines, addLines, replaceLines } = require('./job-spares');
 const { creationFields, assertMayChange, moneyValues, moneyChanges } = require('./job-rules');
 const { audit } = require('../../shared/audit');
-const { notifyAdmins } = require('../../shared/notify');
+const { notifyApprovers } = require('../../shared/notify');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch, assertBranch } = require('../../shared/branch');
 const { actorId } = require('../../shared/actor');
@@ -122,7 +122,15 @@ const addSpares = (ctx, { id, sparesUsed }) =>
     return job;
   });
 
+const assertNotAskedYet = async (job) => {
+  // Writing to the job makes a second request made at the same moment wait and then see the first
+  await JobCard.updateOne({ _id: job._id }, { $inc: { __v: 1 } }, { timestamps: false });
+  const waiting = { type: 'job_delete', targetId: job._id, status: 'Pending' };
+  if (await ApprovalRequest.exists(waiting)) throw new AppError('A deletion request is already waiting.', 409);
+};
+
 const requestDeletion = async (ctx, job, reason) => {
+  await assertNotAskedYet(job);
   const request = await ApprovalRequest.create({
     type: 'job_delete',
     requestedBy: ctx.user.id,
@@ -132,7 +140,7 @@ const requestDeletion = async (ctx, job, reason) => {
     currentData: job.toObject(),
     reason: reason || '',
   });
-  await notifyAdmins({
+  await notifyApprovers(job.branch, {
     type: 'approval_request',
     title: '🗑 Job Delete Request',
     message: `${ctx.user.name} requested to delete ${job.jobNo}`,

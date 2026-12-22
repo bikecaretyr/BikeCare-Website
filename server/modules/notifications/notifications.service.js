@@ -19,9 +19,7 @@ const pendingCounts = async (ctx, requestedBranch) => {
   const branch = scopedBranch(ctx.user, requestedBranch);
   const inScope = branch ? { branch } : {};
   const [pendingApprovals, pendingBookings] = await Promise.all([
-    ctx.user.role === 'employee'
-      ? 0
-      : ApprovalRequest.countDocuments({ ...inScope, status: 'Pending', adminSeen: false }),
+    ctx.user.role === 'employee' ? 0 : ApprovalRequest.countDocuments({ ...inScope, status: 'Pending' }),
     Booking.countDocuments({ ...inScope, status: 'Pending' }),
   ]);
   return { pendingApprovals, pendingBookings };

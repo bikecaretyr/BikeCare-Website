@@ -22,7 +22,7 @@ exports.getRequest = asyncHandler(async (req, res) => {
 });
 
 exports.getPendingCount = asyncHandler(async (req, res) => {
-  res.json({ success: true, count: await approvals.countUnseen(contextOf(req), req.query) });
+  res.json({ success: true, count: await approvals.countPending(contextOf(req), req.query) });
 });
 
 exports.reviewRequest = asyncHandler(async (req, res) => {

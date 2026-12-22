@@ -1,6 +1,6 @@
 // Employees change parts only through approval requests
 const ApprovalRequest = require('../approvals/approval.model');
-const { notifyAdmins } = require('../../shared/notify');
+const { notifyApprovers } = require('../../shared/notify');
 
 const submit = async (ctx, { title, message, ...details }) => {
   const request = await ApprovalRequest.create({
@@ -9,7 +9,7 @@ const submit = async (ctx, { title, message, ...details }) => {
     branch: ctx.user.branch,
     targetModel: 'Part',
   });
-  await notifyAdmins({
+  await notifyApprovers(ctx.user.branch, {
     type: 'approval_request',
     title,
     message,

@@ -263,5 +263,6 @@ test('an employee delete only asks for approval', async () => {
   assert.ok(await JobCard().exists({ _id: job._id }));
   const request = await t.model('ApprovalRequest').findOne({ targetId: job._id });
   assert.equal(request.reason, 'duplicate');
-  assert.equal(await t.model('Notification').countDocuments({ relatedId: String(request._id) }), 1);
+  // The admin and the branch's manager
+  assert.equal(await t.model('Notification').countDocuments({ relatedId: String(request._id) }), 2);
 });

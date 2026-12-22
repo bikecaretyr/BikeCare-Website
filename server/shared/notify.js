@@ -12,14 +12,20 @@ const notify = (notification) =>
     }
   });
 
-const notifyAdmins = (notification) =>
+const sendTo = (filter, notification) =>
   afterCommit(async () => {
     try {
-      const admins = await User.find({ role: 'admin', isActive: true }).select('_id');
-      await Notification.insertMany(admins.map((admin) => ({ ...notification, recipient: admin._id })));
+      const users = await User.find({ ...filter, isActive: true }).select('_id');
+      await Notification.insertMany(users.map((user) => ({ ...notification, recipient: user._id })));
     } catch (err) {
-      logger.error(`notifyAdmins failed: ${err.message}`);
+      logger.error(`Notifying failed: ${err.message}`);
     }
   });
 
-module.exports = { notify, notifyAdmins };
+const notifyAdmins = (notification) => sendTo({ role: 'admin' }, notification);
+
+// Everyone who can decide a request from that branch
+const notifyApprovers = (branch, notification) =>
+  sendTo({ $or: [{ role: 'admin' }, { role: 'manager', branch }] }, notification);
+
+module.exports = { notify, notifyAdmins, notifyApprovers };
