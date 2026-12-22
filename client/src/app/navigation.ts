@@ -7,7 +7,6 @@ export interface NavItem {
   /** Header text, when it differs from the menu label */
   title?: string
   badge?: 'pendingApprovals' | 'pendingBookings'
-  hidden?: boolean
 }
 
 export interface Navigation {
@@ -42,7 +41,7 @@ function staffNavigation(role: 'admin' | 'manager' | 'superadmin'): Navigation {
           item('bookings', '📅', 'Bookings', { badge: 'pendingBookings' }),
           ...adminOnly(item('credits', '💳', 'Credit Manager')),
           item('inventory', '📦', 'Inventory'),
-          item('sales', '🧾', 'Counter Sales', { hidden: true }),
+          item('sales', '🧾', 'Counter Sales'),
         ],
       },
       {
@@ -71,7 +70,7 @@ const portalNavigation: Navigation = {
         { path: '/portal/bookings', icon: '📅', label: 'Bookings', title: '📅 Bookings' },
         { path: '/portal/jobs', icon: '📋', label: 'Jobs', title: '📋 Job List' },
         { path: '/portal/parts', icon: '📦', label: 'Parts', title: '📦 Inventory' },
-        { path: '/portal/sales', icon: '🧾', label: 'Sales', title: '🧾 Counter Sales', hidden: true },
+        { path: '/portal/sales', icon: '🧾', label: 'Sales', title: '🧾 Counter Sales' },
         { path: '/portal/requests', icon: '📝', label: 'Requests', title: '📝 My Requests' },
       ],
     },

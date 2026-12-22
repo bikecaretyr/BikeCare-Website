@@ -48,7 +48,12 @@ export default function PublicLayout() {
             <a href="/login" className="hidden md:inline-flex btn-outline text-sm px-4 py-2">
               Staff Login
             </a>
-            <button className="md:hidden btn-ghost p-2 text-xl" onClick={() => setDrawerOpen(true)}>
+            <button
+              type="button"
+              aria-label="Open menu"
+              className="md:hidden btn-ghost p-2 text-xl"
+              onClick={() => setDrawerOpen(true)}
+            >
               ☰
             </button>
           </div>
@@ -60,7 +65,12 @@ export default function PublicLayout() {
       <div
         className={`fixed top-0 right-0 h-full w-72 bg-surface border-l border-border z-50 flex flex-col p-6 transition-transform duration-300 ${drawerOpen ? 'translate-x-0' : 'translate-x-full'}`}
       >
-        <button className="self-end text-gray-400 text-2xl mb-6" onClick={() => setDrawerOpen(false)}>
+        <button
+          type="button"
+          aria-label="Close menu"
+          className="self-end text-gray-400 text-2xl mb-6"
+          onClick={() => setDrawerOpen(false)}
+        >
           ✕
         </button>
         {links.map(l => (

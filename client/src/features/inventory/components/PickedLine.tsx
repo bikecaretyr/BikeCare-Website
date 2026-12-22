@@ -10,8 +10,8 @@ interface PickedLineProps {
 
 export function PickedLine({ line, canEditPrice, onChange, onRemove }: PickedLineProps) {
   return (
-    <div className="flex items-center gap-3 bg-surface-2 border border-border rounded-lg px-3 py-2">
-      <div className="flex-1 min-w-0">
+    <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2 bg-surface-2 border border-border rounded-lg px-3 py-2">
+      <div className="basis-full sm:basis-0 sm:flex-1 min-w-0 break-words">
         <div>
           <span className="font-heading font-bold text-amber text-sm">{line.partNumber}</span>
           <span className="text-xs text-gray-400 ml-1.5">{line.partName}</span>
@@ -35,13 +35,14 @@ export function PickedLine({ line, canEditPrice, onChange, onRemove }: PickedLin
         <input
           type="number"
           min="0"
+          step="any"
           aria-label="Price"
           className="input w-20 text-xs py-1 text-center"
           value={line.sellingPrice}
           onChange={e => onChange({ sellingPrice: Math.max(0, Number(e.target.value) || 0) })}
         />
       )}
-      <div className="text-sm font-bold text-green-400 shrink-0 w-16 text-right">
+      <div className="text-sm font-bold text-green-400 shrink-0 min-w-16 ml-auto text-right">
         ₹{lineTotal(line.sellingPrice, line.qty).toLocaleString()}
       </div>
       <button

@@ -5,7 +5,7 @@ import { navigationFor, pageTitle } from '../navigation'
 import { PageOutlet } from '../PageOutlet'
 
 const navigation = navigationFor('employee')
-const NAV = navigation.sections.flatMap(s => s.items).filter(i => !i.hidden)
+const NAV = navigation.sections.flatMap(s => s.items)
 
 export default function PortalLayout() {
   const { user } = useAuth()
@@ -22,6 +22,7 @@ export default function PortalLayout() {
         <div className="flex items-center gap-1">
           <NotificationBell />
           <button
+            type="button"
             onClick={() => navigate(navigation.profile.path)}
             className="flex items-center gap-2 bg-surface-2 border border-border rounded-lg px-3 py-1.5 hover:border-amber/40 transition-colors"
           >
@@ -46,6 +47,7 @@ export default function PortalLayout() {
           const active = location.pathname === item.path
           return (
             <button
+              type="button"
               key={item.path}
               onClick={() => navigate(item.path)}
               className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${active ? 'text-amber' : 'text-gray-600 hover:text-gray-300'}`}

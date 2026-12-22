@@ -17,7 +17,6 @@ export default function StaffLayout() {
   if (!user) return null // signed out, the route guard redirects next
 
   const navigation = navigationFor(user.role)
-  const sections = navigation.sections.map(s => ({ ...s, items: s.items.filter(i => !i.hidden) }))
 
   return (
     <div className="flex h-full overflow-hidden">
@@ -45,14 +44,16 @@ export default function StaffLayout() {
         </div>
 
         <button
+          type="button"
           onClick={() => setCollapsed(c => !c)}
+          aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}
           className="lg:block hidden absolute -right-3 top-[18px] w-6 h-6 bg-surface border border-border rounded-full flex items-center justify-center text-[10px] text-gray-400 hover:text-amber transition-colors z-30"
         >
           {collapsed ? '›' : '‹'}
         </button>
 
         <nav className="flex-1 overflow-y-auto py-2 px-2 space-y-0.5">
-          {sections.map(section => (
+          {navigation.sections.map(section => (
             <div key={section.label}>
               {!collapsed && (
                 <div className="text-[9px] font-bold uppercase tracking-widest text-gray-600 px-2 py-2">
@@ -64,7 +65,9 @@ export default function StaffLayout() {
                 const badgeCount = item.badge ? (summary?.[item.badge] ?? 0) : 0
                 return (
                   <button
+                    type="button"
                     key={item.path}
+                    title={collapsed ? item.label : undefined}
                     onClick={() => {
                       navigate(item.path)
                       setMobileOpen(false)
@@ -90,6 +93,7 @@ export default function StaffLayout() {
 
         <div className="border-t border-border p-2">
           <button
+            type="button"
             onClick={() => navigate(navigation.profile.path)}
             className="w-full flex items-center gap-2 p-2 rounded-lg hover:bg-surface-2 transition-colors"
           >
@@ -105,19 +109,25 @@ export default function StaffLayout() {
           </button>
         </div>
 
-        <button className="lg:hidden absolute top-3 right-3 text-gray-400" onClick={() => setMobileOpen(false)}>
+        <button
+          type="button"
+          aria-label="Close menu"
+          className="lg:hidden absolute top-3 right-3 text-gray-400"
+          onClick={() => setMobileOpen(false)}
+        >
           ✕
         </button>
       </aside>
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <header className="h-14 bg-surface border-b border-border flex items-center px-5 gap-3 shrink-0">
-          <button className="lg:hidden mr-2" onClick={() => setMobileOpen(true)}>
+          <button type="button" aria-label="Open menu" className="lg:hidden mr-2" onClick={() => setMobileOpen(true)}>
             ☰
           </button>
           <h1 className="font-heading text-lg font-bold flex-1 truncate">{pageTitle(navigation, location.pathname)}</h1>
           <NotificationBell />
           <button
+            type="button"
             onClick={() => setLogoutConfirm(true)}
             className="btn-ghost px-3 py-1.5 text-xs text-gray-500 hover:text-red-400"
           >

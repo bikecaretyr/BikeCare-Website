@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import { useDebounced } from '@/shared/hooks/useDebounced'
 import { QueryState, toast } from '@/shared/ui'
 import type { Part, SpareItem, VendorBatch } from '@/shared/types'
@@ -20,6 +20,11 @@ const sellable = (part: Part, search: string) =>
   part.isActive &&
   part.totalStock > 0 &&
   `${part.partNumber} ${part.partName} ${part.brand ?? ''}`.toLowerCase().includes(search.toLowerCase())
+
+// The picker sits inside forms: Enter in one of its boxes, or from a barcode scanner, must not save the form
+const ignoreEnter = (e: KeyboardEvent) => {
+  if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault()
+}
 
 export function PartsPicker({ branchId, lines, onChange, canEditPrice }: PartsPickerProps) {
   const [search, setSearch] = useState('')
@@ -63,7 +68,7 @@ export function PartsPicker({ branchId, lines, onChange, canEditPrice }: PartsPi
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" onKeyDown={ignoreEnter}>
       {lines.length > 0 && (
         <div className="space-y-1.5">
           {lines.map((line, i) => (
