@@ -1,12 +1,30 @@
+import {
+  BarChart3,
+  CalendarDays,
+  ClipboardCheck,
+  ClipboardList,
+  CreditCard,
+  LayoutDashboard,
+  Package,
+  ReceiptText,
+  ScrollText,
+  Settings2,
+  Store,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react'
 import type { Role } from '@/shared/types'
 
 export interface NavItem {
   path: string
-  icon: string
+  icon: LucideIcon
   label: string
   /** Header text, when it differs from the menu label */
   title?: string
   badge?: 'pendingApprovals' | 'pendingBookings'
+  /** Kept in the bottom bar on phones; the rest go under "More" */
+  primary?: boolean
 }
 
 export interface Navigation {
@@ -20,7 +38,7 @@ export interface Navigation {
 function staffNavigation(role: 'admin' | 'manager' | 'superadmin'): Navigation {
   const isGlobal = role !== 'manager'
   const base = isGlobal ? '/admin' : '/manager'
-  const item = (page: string, icon: string, label: string, extra?: Partial<NavItem>): NavItem => ({
+  const item = (page: string, icon: LucideIcon, label: string, extra?: Partial<NavItem>): NavItem => ({
     path: `${base}/${page}`,
     icon,
     label,
@@ -33,26 +51,29 @@ function staffNavigation(role: 'admin' | 'manager' | 'superadmin'): Navigation {
     logoSubtitle: isGlobal ? 'BMS Admin' : 'BMS Manager',
     profile: { path: `${base}/profile`, title: 'My Profile' },
     sections: [
-      { label: 'Overview', items: [item('dashboard', '📊', 'Dashboard'), item('jobs', '📋', 'Job Cards')] },
+      {
+        label: 'Overview',
+        items: [item('dashboard', LayoutDashboard, 'Dashboard'), item('jobs', ClipboardList, 'Job Cards')],
+      },
       {
         label: 'Operations',
         items: [
-          item('approvals', '📝', 'Approvals', { badge: 'pendingApprovals' }),
-          item('bookings', '📅', 'Bookings', { badge: 'pendingBookings' }),
-          ...adminOnly(item('credits', '💳', 'Credit Manager')),
-          item('inventory', '📦', 'Inventory'),
-          item('sales', '🧾', 'Counter Sales'),
+          item('approvals', ClipboardCheck, 'Approvals', { badge: 'pendingApprovals' }),
+          item('bookings', CalendarDays, 'Bookings', { badge: 'pendingBookings' }),
+          ...adminOnly(item('credits', CreditCard, 'Credit Manager')),
+          item('inventory', Package, 'Inventory'),
+          item('sales', ReceiptText, 'Counter Sales'),
         ],
       },
       {
         label: 'Management',
         items: [
-          item('employees', '👥', 'Employees'),
-          ...adminOnly(item('branches', '🏪', 'Branches'), item('services', '⚙️', 'Services')),
+          item('employees', Users, 'Employees'),
+          ...adminOnly(item('branches', Store, 'Branches'), item('services', Settings2, 'Services')),
         ],
       },
-      { label: 'Analytics', items: [item('reports', '📈', 'Reports')] },
-      ...(role === 'superadmin' ? [{ label: 'Developer', items: [item('audit', '🔍', 'Audit Logs')] }] : []),
+      { label: 'Analytics', items: [item('reports', BarChart3, 'Reports')] },
+      ...(role === 'superadmin' ? [{ label: 'Developer', items: [item('audit', ScrollText, 'Audit Logs')] }] : []),
     ],
   }
 }
@@ -60,18 +81,18 @@ function staffNavigation(role: 'admin' | 'manager' | 'superadmin'): Navigation {
 const portalNavigation: Navigation = {
   title: 'BMS Portal',
   logoSubtitle: 'BMS Portal',
-  profile: { path: '/portal/profile', title: '👤 Profile' },
+  profile: { path: '/portal/profile', title: 'Profile' },
   sections: [
     {
       label: 'Menu',
       items: [
-        { path: '/portal/dashboard', icon: '📊', label: 'Home', title: '📊 Dashboard' },
-        { path: '/portal/new-job', icon: '🔧', label: 'New Job', title: '🔧 New Job Card' },
-        { path: '/portal/bookings', icon: '📅', label: 'Bookings', title: '📅 Bookings' },
-        { path: '/portal/jobs', icon: '📋', label: 'Jobs', title: '📋 Job List' },
-        { path: '/portal/parts', icon: '📦', label: 'Parts', title: '📦 Inventory' },
-        { path: '/portal/sales', icon: '🧾', label: 'Sales', title: '🧾 Counter Sales' },
-        { path: '/portal/requests', icon: '📝', label: 'Requests', title: '📝 My Requests' },
+        { path: '/portal/dashboard', icon: LayoutDashboard, label: 'Home', title: 'Dashboard', primary: true },
+        { path: '/portal/new-job', icon: Wrench, label: 'New Job', title: 'New Job Card', primary: true },
+        { path: '/portal/jobs', icon: ClipboardList, label: 'Jobs', title: 'Job List', primary: true },
+        { path: '/portal/bookings', icon: CalendarDays, label: 'Bookings', primary: true },
+        { path: '/portal/parts', icon: Package, label: 'Parts', title: 'Inventory' },
+        { path: '/portal/sales', icon: ReceiptText, label: 'Sales', title: 'Counter Sales' },
+        { path: '/portal/requests', icon: ClipboardCheck, label: 'Requests', title: 'My Requests' },
       ],
     },
   ],
@@ -81,8 +102,12 @@ export function navigationFor(role: Role): Navigation {
   return role === 'employee' ? portalNavigation : staffNavigation(role)
 }
 
-export function pageTitle(navigation: Navigation, path: string) {
-  if (path === navigation.profile.path) return navigation.profile.title
-  const item = navigation.sections.flatMap(s => s.items).find(i => i.path === path)
-  return item?.title ?? item?.label ?? navigation.title
+/** The menu section and title of a path, for the breadcrumbs */
+export function pageCrumbs(navigation: Navigation, path: string): string[] {
+  if (path === navigation.profile.path) return [navigation.profile.title]
+  for (const section of navigation.sections) {
+    const item = section.items.find(i => i.path === path)
+    if (item) return [section.label, item.title ?? item.label]
+  }
+  return [navigation.title]
 }
