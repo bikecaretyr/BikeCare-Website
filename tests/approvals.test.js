@@ -129,6 +129,10 @@ test('requests are limited by role and branch', async () => {
   assert.deepEqual(await ids(t.admin, `?branch=${t.B._id}`), [String(other._id)]);
   assert.equal((await ids('superadmin')).length, 2);
   assert.equal((await get('superadmin', `/approvals/${other._id}`)).status, 200);
+  await t.model('ApprovalRequest').updateOne({ _id: own._id }, { status: 'Rejected' });
+  assert.deepEqual(await ids(t.manager), []);
+  assert.deepEqual(await ids(t.manager, '?status=All'), [String(own._id)]);
+  await t.model('ApprovalRequest').updateOne({ _id: own._id }, { status: 'Pending' });
   assert.equal((await get('superadmin', '/approvals/my')).body.count, 0);
   assert.equal((await get(t.employee, '/approvals/my')).body.count, 2);
   assert.equal((await get(t.manager, `/approvals/${other._id}`)).status, 403);

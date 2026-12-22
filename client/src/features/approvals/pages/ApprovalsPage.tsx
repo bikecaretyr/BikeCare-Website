@@ -5,12 +5,12 @@ import { fmtDate } from '@/shared/utils/format'
 import { APPROVAL_STATUSES } from '../components/request'
 import { RequestCard } from '../components/RequestCard'
 import { ReviewModal } from '../components/ReviewModal'
-import { useReviewQueue } from '../components/useReviewQueue'
+import { useApprovals } from '../queries'
 
 export function ApprovalsPage() {
-  const [status, setStatus] = useState<ApprovalRequest['status'] | ''>('Pending')
+  const [status, setStatus] = useState('Pending')
   const [selected, setSelected] = useState<ApprovalRequest | null>(null)
-  const { requests, isLoading, error, refetch } = useReviewQueue(status)
+  const { data: requests = [], isLoading, error, refetch } = useApprovals(status)
 
   return (
     <div className="space-y-4 max-w-4xl">
@@ -20,14 +20,14 @@ export function ApprovalsPage() {
           className="input w-auto text-xs"
           aria-label="Status"
           value={status}
-          onChange={e => setStatus(e.target.value as ApprovalRequest['status'] | '')}
+          onChange={e => setStatus(e.target.value)}
         >
           {APPROVAL_STATUSES.map(s => (
             <option key={s}>{s}</option>
           ))}
-          <option value="">All</option>
+          <option>All</option>
         </select>
-        <button type="button" className="btn-outline px-3 text-xs" aria-label="Refresh" onClick={refetch}>
+        <button type="button" className="btn-outline px-3 text-xs" aria-label="Refresh" onClick={() => refetch()}>
           ↺
         </button>
       </div>

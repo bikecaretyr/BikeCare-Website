@@ -15,9 +15,9 @@ const inScope = (user, requested, filter) => {
   return branch ? { ...filter, branch } : filter;
 };
 
-// Listing requests marks them as seen
+// Listing requests marks them as seen. `status=All` lists every status.
 const listRequests = async (ctx, { status = 'Pending', branch }) => {
-  const requests = await ApprovalRequest.find(inScope(ctx.user, branch, { status }))
+  const requests = await ApprovalRequest.find(inScope(ctx.user, branch, status === 'All' ? {} : { status }))
     .populate('requestedBy', 'name email role')
     .populate('branch', 'name code')
     .populate('reviewedBy', 'name')
