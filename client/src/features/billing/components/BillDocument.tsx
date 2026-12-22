@@ -42,7 +42,7 @@ export function BillDocument({ bill }: { bill: Bill }) {
   return (
     <div
       id="bms-invoice"
-      className="mx-auto w-full max-w-[190mm] overflow-x-auto bg-white p-3 text-[11px] leading-snug text-black sm:p-6"
+      className="mx-auto w-full max-w-[190mm] overflow-x-auto bg-white p-3 font-print text-[11px] leading-snug text-black sm:p-6"
     >
       <BillHeader bill={bill} />
       <Lines lines={bill.lines} showHsn={!!bill.gstin} />

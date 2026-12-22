@@ -40,7 +40,7 @@ export function SheetFront({ job }: { job: JobCard }) {
   return (
     <div
       id="job-intake-sheet"
-      className="mx-auto max-w-5xl bg-white text-black p-5 rounded-lg shadow-xl text-[11px] font-sans"
+      className="mx-auto max-w-5xl bg-white text-black p-5 rounded-lg shadow-xl text-[11px] font-print"
     >
       <div className="text-center border-b-2 border-black pb-2">
         <h1 className="text-2xl font-bold">BALAJI MOTORS BIKE CARE</h1>

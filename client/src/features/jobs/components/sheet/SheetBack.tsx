@@ -19,7 +19,7 @@ export function SheetBack({ job }: { job: JobCard }) {
   return (
     <div
       id="job-intake-back"
-      className="mx-auto mt-4 max-w-5xl bg-white text-black p-5 rounded-lg shadow-xl text-[11px] font-sans print:mt-0 print:shadow-none print:rounded-none"
+      className="mx-auto mt-4 max-w-5xl bg-white text-black p-5 rounded-lg shadow-xl text-[11px] font-print print:mt-0 print:shadow-none print:rounded-none"
     >
       <div className="text-center border-b-2 border-black pb-2">
         <h2 className="text-xl font-bold">WORKSHOP BACK SIDE / FINAL CHECK</h2>
