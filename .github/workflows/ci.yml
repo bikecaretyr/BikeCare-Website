@@ -47,7 +47,8 @@ jobs:
           cache: npm
           cache-dependency-path: client/package-lock.json
       - run: npm ci
-      - run: npm audit --omit=dev --audit-level=high
+      # Build tools included: they run on developers' machines and here
+      - run: npm audit --audit-level=high
       - run: npm test
       - run: npm run build
 
