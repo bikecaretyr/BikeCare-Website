@@ -13,23 +13,39 @@ before(async () => {
   pB = await t.makePart(t.B._id, 'PB');
   jA = await t.makeJob(t.A._id, 'AAA');
   jB = await t.makeJob(t.B._id, 'BBB');
-  booking = await t.model('Booking').create({ branch: t.B._id, customerName: 'c', customerPhone: '9876543210', preferredDate: new Date() });
+  booking = await t
+    .model('Booking')
+    .create({ branch: t.B._id, customerName: 'c', customerPhone: '9876543210', preferredDate: new Date() });
   purchase = await t.model('Purchase').create({ vendor: t.shared._id, branch: t.B._id, totalCost: 1 });
-  approval = await t.model('ApprovalRequest').create({ type: 'job_delete', requestedBy: t.employee._id, branch: t.B._id, targetModel: 'JobCard', targetId: jB._id });
+  approval = await t.model('ApprovalRequest').create({
+    type: 'job_delete',
+    requestedBy: t.employee._id,
+    branch: t.B._id,
+    targetModel: 'JobCard',
+    targetId: jB._id,
+  });
 });
 after(() => t.teardown());
 
-const onlyBranchA = (rows) => rows.length > 0 && rows.every((r) => String(r.branch?._id || r.branch) === String(t.A._id));
+const onlyBranchA = (rows) =>
+  rows.length > 0 && rows.every((r) => String(r.branch?._id || r.branch) === String(t.A._id));
 const spare = (part, qty = 1) => ({ partId: part._id, vendorBatchId: part.vendorBatches[0]._id, qty });
 
-test('?branch= cannot override a manager\'s branch', async () => {
+test("?branch= cannot override a manager's branch", async () => {
   await t.makePart(t.A._id, 'PA2');
-  for (const [url, key] of [['/jobs', 'jobs'], ['/parts', 'parts'], ['/users', 'users']]) {
+  for (const [url, key] of [
+    ['/jobs', 'jobs'],
+    ['/parts', 'parts'],
+    ['/users', 'users'],
+  ]) {
     const res = await t.call(t.manager, 'GET', `${url}?branch=${t.B._id}`);
     assert.equal(res.status, 200, url);
     assert.ok(onlyBranchA(res.body[key]), url);
   }
-  for (const [url, key] of [['/bookings', 'bookings'], ['/purchases', 'purchases']]) {
+  for (const [url, key] of [
+    ['/bookings', 'bookings'],
+    ['/purchases', 'purchases'],
+  ]) {
     const res = await t.call(t.manager, 'GET', `${url}?branch=${t.B._id}`);
     assert.deepEqual(res.body[key], [], url);
   }
@@ -37,7 +53,7 @@ test('?branch= cannot override a manager\'s branch', async () => {
   assert.equal(revenue.body.totals.totalJobs, 1);
 });
 
-test('another branch\'s records cannot be read or changed', async () => {
+test("another branch's records cannot be read or changed", async () => {
   const line = { qty: 1, purchasePrice: 1, sellingPrice: 1 };
   const attempts = [
     ['GET', `/parts/${pB._id}`],
@@ -77,7 +93,12 @@ test('spare parts from another branch are rejected without moving stock', async 
 });
 
 test('records a manager creates are forced into their own branch', async () => {
-  const job = await t.call(t.manager, 'POST', '/jobs', { branch: t.B._id, vehicleNumber: 'N2', brand: 'x', mechanic: 'm' });
+  const job = await t.call(t.manager, 'POST', '/jobs', {
+    branch: t.B._id,
+    vehicleNumber: 'N2',
+    brand: 'x',
+    mechanic: 'm',
+  });
   assert.equal(job.body.job.branch._id, String(t.A._id));
   const part = await t.call(t.manager, 'POST', '/parts', { branch: t.B._id, partNumber: 'NEW', partName: 'n' });
   assert.equal(part.body.part.branch, String(t.A._id));

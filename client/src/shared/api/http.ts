@@ -13,7 +13,6 @@ export class ApiError extends Error {
 }
 
 let token = ''
-export const getToken = () => token
 export const setToken = (next: string) => {
   token = next
 }

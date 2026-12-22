@@ -15,7 +15,7 @@ const notify = (notification) =>
 const notifyAdmins = (notification) =>
   afterCommit(async () => {
     try {
-      const admins = await User.find({ role: { $in: ['admin', 'branch_admin'] }, isActive: true }).select('_id');
+      const admins = await User.find({ role: 'admin', isActive: true }).select('_id');
       await Notification.insertMany(admins.map((admin) => ({ ...notification, recipient: admin._id })));
     } catch (err) {
       logger.error(`notifyAdmins failed: ${err.message}`);

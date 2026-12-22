@@ -19,6 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       # Transactions need a replica set; one member is enough
       - name: Start MongoDB
         run: |

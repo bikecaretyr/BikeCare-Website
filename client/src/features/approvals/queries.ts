@@ -6,6 +6,3 @@ export const useApprovals = (status?: string) =>
 
 export const useMyApprovals = (status?: string) =>
   useQuery({ queryKey: ['approvals', 'mine', status], queryFn: () => api.listMyApprovals(status) })
-
-export const useApproval = (id?: string) =>
-  useQuery({ queryKey: ['approvals', 'detail', id], queryFn: () => api.getApproval(id!), enabled: !!id })

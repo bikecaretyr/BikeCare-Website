@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const { setup } = require('./helpers');
 
 let t;
-before(async () => { t = await setup(); });
+before(async () => {
+  t = await setup();
+});
 after(() => t.teardown());
 
 let n = 0;
@@ -11,7 +13,14 @@ const newPart = (stock = 10) => t.makePart(t.A._id, `P${++n}`, stock);
 const stockOf = async (part) => (await t.model('Part').findById(part._id)).totalStock;
 const spare = (part, qty) => ({ partId: part._id, vendorBatchId: part.vendorBatches[0]._id, qty });
 const createJob = async (spares, extra = {}) => {
-  const res = await t.call(t.admin, 'POST', '/jobs', { branch: t.A._id, vehicleNumber: 'V', brand: 'x', mechanic: 'm', sparesUsed: spares, ...extra });
+  const res = await t.call(t.admin, 'POST', '/jobs', {
+    branch: t.A._id,
+    vehicleNumber: 'V',
+    brand: 'x',
+    mechanic: 'm',
+    sparesUsed: spares,
+    ...extra,
+  });
   assert.equal(res.status, 201, res.body.message);
   return res.body.job._id;
 };
@@ -82,7 +91,10 @@ test('a failed change moves no stock', async () => {
 
 test('a job cancelled before this change is not restocked by editing it', async () => {
   const part = await newPart();
-  const old = await t.makeJob(t.A._id, 'OLD', { status: 'Cancelled', sparesUsed: [{ ...spare(part, 3), sellingPrice: 2 }] });
+  const old = await t.makeJob(t.A._id, 'OLD', {
+    status: 'Cancelled',
+    sparesUsed: [{ ...spare(part, 3), sellingPrice: 2 }],
+  });
   await update(old._id, { workDone: 'note' });
   assert.equal(await stockOf(part), 10);
 });

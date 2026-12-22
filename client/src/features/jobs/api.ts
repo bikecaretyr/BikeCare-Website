@@ -42,15 +42,10 @@ export interface JobInput {
 export const listJobs = (params: JobListParams = {}) =>
   http.get<Paged<'jobs', JobCard>>(`/jobs${qs(params)}`).then(d => toPage(d, 'jobs'))
 
-export const getJob = (id: string) => http.get<{ job: JobCard }>(`/jobs/${id}`).then(d => d.job)
-
 export const createJob = (input: JobInput) => http.post<{ message: string; job: JobCard }>('/jobs', input)
 
 export const updateJob = (id: string, input: JobInput) =>
   http.patch<{ message: string; job?: JobCard }>(`/jobs/${id}`, input)
-
-/** For employees this files an approval request */
-export const removeJob = (id: string) => http.del<{ message: string }>(`/jobs/${id}`)
 
 export const lookupVehicle = (vehicle: string) =>
   http.get<{ found: boolean; data?: JobCard }>(`/jobs/vehicle-lookup${qs({ vehicle })}`)

@@ -16,7 +16,7 @@ test('two branches at the same count get different job numbers', () => {
   assert.match(second.jobNo, /^JC-B-\d{8}-0001$/);
 });
 
-test('vehicle lookup is reachable and limited to the user\'s branch', async () => {
+test("vehicle lookup is reachable and limited to the user's branch", async () => {
   const lookup = (user, vehicle) => t.call(user, 'GET', `/jobs/vehicle-lookup?vehicle=${vehicle}`);
   for (const user of [t.manager, t.employee]) {
     assert.equal((await lookup(user, 'aaa')).body.found, true);

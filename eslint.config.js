@@ -6,18 +6,21 @@ const reactHooks = require('eslint-plugin-react-hooks');
 const noSilentErrors = [
   { selector: 'CatchClause[body.body.length=0]', message: 'Handle the error: show it, log it or rethrow it.' },
   {
-    selector: 'CallExpression[callee.property.name="catch"] > ArrowFunctionExpression[body.type="BlockStatement"][body.body.length=0]',
+    selector:
+      'CallExpression[callee.property.name="catch"] > ArrowFunctionExpression[body.type="BlockStatement"][body.body.length=0]',
     message: 'Handle the error: show it, log it or rethrow it.',
   },
 ];
 
-// Warnings while the restructure is under way; they become errors at the end of it
 const shared = {
-  'max-lines': ['warn', { max: 250, skipBlankLines: true, skipComments: true }],
-  'no-restricted-syntax': ['warn', ...noSilentErrors],
+  'max-lines': ['error', { max: 250, skipBlankLines: true, skipComments: true }],
+  'no-restricted-syntax': ['error', ...noSilentErrors],
   eqeqeq: ['error', 'always', { null: 'ignore' }],
 };
-const unused = ['warn', { argsIgnorePattern: '^_|^next$', varsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true }];
+const unused = [
+  'error',
+  { argsIgnorePattern: '^_|^next$', varsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true },
+];
 
 module.exports = tseslint.config(
   { ignores: ['**/node_modules/**', '**/dist/**', 'logs/**'] },
@@ -32,8 +35,11 @@ module.exports = tseslint.config(
   {
     files: ['server/modules/**/*.service.js'],
     rules: {
-      'no-restricted-syntax': ['warn', ...noSilentErrors,
-        { selector: 'Identifier[name=/^(req|res)$/]', message: 'Services take (ctx, input), not req or res.' }],
+      'no-restricted-syntax': [
+        'error',
+        ...noSilentErrors,
+        { selector: 'Identifier[name=/^(req|res)$/]', message: 'Services take (ctx, input), not req or res.' },
+      ],
     },
   },
   {
@@ -51,18 +57,24 @@ module.exports = tseslint.config(
       ...shared,
       ...reactHooks.configs.recommended.rules,
       '@typescript-eslint/no-unused-vars': unused,
-      '@typescript-eslint/no-explicit-any': 'warn',
-      'no-restricted-imports': ['error', {
-        patterns: [{ group: ['@/features/*/*'], message: "Import from the feature's index: '@/features/<name>'." }],
-      }],
+      '@typescript-eslint/no-explicit-any': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [{ group: ['@/features/*/*'], message: "Import from the feature's index: '@/features/<name>'." }],
+        },
+      ],
     },
   },
   {
     files: ['client/src/shared/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': ['error', {
-        patterns: [{ group: ['@/features/*', '@/app/*'], message: 'shared must not depend on features or app.' }],
-      }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [{ group: ['@/features/*', '@/app/*'], message: 'shared must not depend on features or app.' }],
+        },
+      ],
     },
   },
   {

@@ -4,7 +4,9 @@ const { setup } = require('./helpers');
 const { financialYear } = require('../server/shared/numbering');
 
 let t;
-before(async () => { t = await setup(); });
+before(async () => {
+  t = await setup();
+});
 after(() => t.teardown());
 
 const GSTIN = '33ABCDE1234F1Z5';

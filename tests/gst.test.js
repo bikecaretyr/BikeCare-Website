@@ -25,5 +25,8 @@ test('discounted rows still add up exactly to the total', { skip }, async () => 
 test('amounts are written in the Indian system', { skip }, async () => {
   const { amountInWords } = await load();
   assert.equal(amountInWords(0), 'Rupees Zero Only');
-  assert.equal(amountInWords(12345678.5), 'Rupees One Crore Twenty Three Lakh Forty Five Thousand Six Hundred Seventy Eight and Fifty Paise Only');
+  assert.equal(
+    amountInWords(12345678.5),
+    'Rupees One Crore Twenty Three Lakh Forty Five Thousand Six Hundred Seventy Eight and Fifty Paise Only'
+  );
 });

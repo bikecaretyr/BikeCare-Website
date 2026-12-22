@@ -6,6 +6,3 @@ export const useDashboardReport = (params: api.ReportParams = {}) =>
 
 export const useRevenueReport = (params: api.ReportParams = {}) =>
   useQuery({ queryKey: ['reports', 'revenue', params], queryFn: () => api.getRevenueReport(params) })
-
-export const useInventoryReport = (params: api.ReportParams = {}) =>
-  useQuery({ queryKey: ['reports', 'inventory', params], queryFn: () => api.getInventoryReport(params) })

@@ -29,10 +29,5 @@ export const listApprovals = (params: { status?: string; branch?: string } = {})
 
 export const listMyApprovals = (status?: string) => read(`/approvals/my${qs({ status })}`)
 
-export const getApproval = (id: string) =>
-  http.get<{ request: RawRequest }>(`/approvals/${id}`).then(d => normalizeApproval(d.request))
-
-export const countPendingApprovals = () => http.get<{ count: number }>('/approvals/count').then(d => d.count)
-
 export const reviewApproval = (id: string, action: 'approve' | 'reject', note?: string) =>
   http.post<{ message: string }>(`/approvals/${id}/review`, { action, note })

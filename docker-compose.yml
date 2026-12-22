@@ -20,7 +20,7 @@ services:
         chmod 400 /data/configdb/keyfile && chown mongodb:mongodb /data/configdb/keyfile
         exec docker-entrypoint.sh mongod --replSet rs0 --bind_ip_all --keyFile /data/configdb/keyfile
     ports:
-      - "127.0.0.1:27017:27017"
+      - '127.0.0.1:27017:27017'
     volumes:
       - mongo_data:/data/db
       - mongo_config:/data/configdb
@@ -52,7 +52,7 @@ services:
       MONGO_URI: mongodb://${MONGO_APP_USER}:${MONGO_APP_PASS}@mongo:27017/${MONGO_DB}?authSource=${MONGO_DB}&replicaSet=rs0
       NODE_ENV: production
     ports:
-      - "5000:5000"
+      - '5000:5000'
     volumes:
       - ./logs:/app/logs
 
