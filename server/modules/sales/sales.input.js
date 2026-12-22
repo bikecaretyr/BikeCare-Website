@@ -1,8 +1,8 @@
 // Checks and cleans what clients send to the sales endpoints
 const { AppError } = require('../../shared/errors');
 const { roundMoney } = require('../../shared/money');
+const { PAYMENT_MODES } = require('../../shared/payments');
 
-const PAYMENT_MODES = ['Cash', 'UPI', 'Card'];
 const CUSTOMER_PHONE = /^[6-9]\d{9}$/;
 
 const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
@@ -49,4 +49,4 @@ const parseCustomer = (input) => {
   };
 };
 
-module.exports = { PAYMENT_MODES, text, toPrice, parseLines, parsePayment, parseCustomer };
+module.exports = { text, toPrice, parseLines, parsePayment, parseCustomer };

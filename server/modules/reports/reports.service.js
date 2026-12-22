@@ -1,4 +1,3 @@
-const mongoose = require('mongoose');
 const JobCard = require('../jobs/job.model');
 const Sale = require('../sales/sale.model');
 const Part = require('../inventory/part.model');
@@ -6,18 +5,9 @@ const notifications = require('../notifications/notifications.service');
 const { TIMEZONE, startOfToday, daysAgo, dateRange } = require('./period');
 const { LOW_STOCK, UNPAID_JOB, UNPAID_SALE } = require('../../shared/filters');
 const { roundMoney } = require('../../shared/money');
-const { AppError } = require('../../shared/errors');
-const { scopedBranch } = require('../../shared/branch');
+const { branchMatch } = require('../../shared/branch');
 
 const LIST_LIMIT = 100;
-
-// aggregate() does not cast strings, so the ID is converted here
-const branchMatch = (user, requested) => {
-  const branch = scopedBranch(user, requested);
-  if (!branch) return {};
-  if (!mongoose.isValidObjectId(branch)) throw new AppError('Invalid branch.', 400);
-  return { branch: new mongoose.Types.ObjectId(String(branch)) };
-};
 
 const sumOf = async (Model, match, field) => {
   const [row] = await Model.aggregate([{ $match: match }, { $group: { _id: null, total: { $sum: `$${field}` } } }]);

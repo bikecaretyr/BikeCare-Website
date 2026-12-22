@@ -1,4 +1,5 @@
 // The single source of branch isolation: only admin and superadmin may cross branches
+const mongoose = require('mongoose');
 const { AppError } = require('./errors');
 
 const isGlobal = (user) => ['superadmin', 'admin'].includes(user?.role);
@@ -19,4 +20,12 @@ const assertBranch = (user, branch) => {
   if (own && String(branch?._id || branch) !== String(own)) throw new AppError('Access denied.', 403);
 };
 
-module.exports = { isGlobal, ownBranch, scopedBranch, assertBranch };
+// The same limit for aggregate(), which does not cast strings to IDs
+const branchMatch = (user, requested) => {
+  const branch = scopedBranch(user, requested);
+  if (!branch) return {};
+  if (!mongoose.isObjectIdOrHexString(branch)) throw new AppError('Invalid branch.', 400);
+  return { branch: new mongoose.Types.ObjectId(String(branch)) };
+};
+
+module.exports = { isGlobal, ownBranch, scopedBranch, assertBranch, branchMatch };

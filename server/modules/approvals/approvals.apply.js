@@ -1,6 +1,7 @@
 // What approving each type of request does. Runs inside the review's transaction.
 const JobCard = require('../jobs/job.model');
 const Part = require('../inventory/part.model');
+const { assertNumberFree } = require('../inventory/inventory.service');
 const { rememberShelf } = require('../shelves/shelves.service');
 const { AppError } = require('../../shared/errors');
 const { pick } = require('../../shared/pick');
@@ -19,12 +20,6 @@ const JOB_FIELDS = [
   'paymentMode',
 ];
 const PART_FIELDS = ['partNumber', 'partName', 'brand', 'shelf', 'minStock'];
-
-const assertPartNumberFree = async (partNumber, branch, ignoreId) => {
-  const number = String(partNumber).toUpperCase().trim();
-  if (await Part.exists({ partNumber: number, branch, _id: { $ne: ignoreId } }))
-    throw new AppError(`Part number ${number} already exists in this branch.`, 409);
-};
 
 const findPart = async (id) => {
   const part = await Part.findById(id);
@@ -49,14 +44,14 @@ const deleteJob = async ({ targetId }, userId) => {
 };
 
 const addPart = async ({ branch, requestedBy, requestedData = {} }) => {
-  await assertPartNumberFree(requestedData.partNumber, branch);
+  await assertNumberFree(requestedData.partNumber, branch);
   const part = await Part.create({ ...pick(requestedData, PART_FIELDS), branch, createdBy: requestedBy });
   await rememberShelf(part.branch, part.shelf);
 };
 
 const editPart = async ({ targetId, requestedData = {} }, userId) => {
   const part = await findPart(targetId);
-  if (requestedData.partNumber) await assertPartNumberFree(requestedData.partNumber, part.branch, part._id);
+  if (requestedData.partNumber) await assertNumberFree(requestedData.partNumber, part.branch, part._id);
   part.set(pick(requestedData, PART_FIELDS));
   part.lastModifiedBy = userId;
   await part.save();

@@ -1,12 +1,11 @@
 const Sale = require('./sale.model');
 const CreditNote = require('./credit-note.model');
 const Branch = require('../branches/branch.model');
-const Part = require('../inventory/part.model');
 const { parseLines, parsePayment, parseCustomer, toPrice, text } = require('./sales.input');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch, assertBranch } = require('../../shared/branch');
 const { actorId } = require('../../shared/actor');
-const { resolveItems, moveStock } = require('../../shared/stock');
+const { lineKey, assertActiveParts, resolveItems, moveStock } = require('../../shared/stock');
 const { withTransaction } = require('../../shared/transaction');
 const { nextInvoiceNumber } = require('../../shared/numbering');
 const { pageParams, searchFilter, pageOf } = require('../../shared/paginate');
@@ -16,8 +15,6 @@ const { audit } = require('../../shared/audit');
 const LIST_BRANCH = 'name code';
 const BILL_BRANCH = 'name code address phone whatsapp email gst';
 const SEARCH_FIELDS = ['saleNo', 'invoice.number', 'customerName', 'customerPhone'];
-
-const lineKey = (line) => `${line.partId}|${line.vendorBatchId}`;
 
 // The price asked for each part and batch, where the client gave one
 const askedPrices = (lines) => {
@@ -30,11 +27,6 @@ const askedPrices = (lines) => {
     prices.set(key, line.sellingPrice);
   }
   return prices;
-};
-
-const assertActiveParts = async (lines) => {
-  const inactive = await Part.findOne({ _id: { $in: lines.map((line) => line.partId) }, isActive: false });
-  if (inactive) throw new AppError(`Part ${inactive.partName} is no longer active.`, 400);
 };
 
 const priceLines = async (user, lines, branchId) => {
@@ -103,15 +95,15 @@ const createSale = async (ctx, input) => {
     await created.validate();
     await moveStock([], items, actorId(user));
     created.invoice = await invoiceFor(branch);
-    return created.save();
-  });
-
-  await audit(ctx, {
-    action: 'CREATE_SALE',
-    targetModel: 'Sale',
-    targetId: sale._id,
-    branch: sale.branch,
-    meta: { saleNo: sale.saleNo, totalAmount: sale.totalAmount },
+    await created.save();
+    await audit(ctx, {
+      action: 'CREATE_SALE',
+      targetModel: 'Sale',
+      targetId: created._id,
+      branch: created.branch,
+      meta: { saleNo: created.saleNo, totalAmount: created.totalAmount },
+    });
+    return created;
   });
   return sale.populate('branch', LIST_BRANCH);
 };
@@ -182,15 +174,15 @@ const addPayment = async (ctx, id, input) => {
       note: payment.note || 'Credit balance collected',
       receivedBy: actorId(ctx.user),
     });
-    return current.save();
-  });
-
-  await audit(ctx, {
-    action: 'ADD_SALE_PAYMENT',
-    targetModel: 'Sale',
-    targetId: sale._id,
-    branch: sale.branch,
-    meta: { amount: payment.amount, mode: payment.mode },
+    await current.save();
+    await audit(ctx, {
+      action: 'ADD_SALE_PAYMENT',
+      targetModel: 'Sale',
+      targetId: current._id,
+      branch: current.branch,
+      meta: { amount: payment.amount, mode: payment.mode },
+    });
+    return current;
   });
   return sale.populate('branch', LIST_BRANCH);
 };

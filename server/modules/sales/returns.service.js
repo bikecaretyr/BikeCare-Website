@@ -1,15 +1,14 @@
 const CreditNote = require('./credit-note.model');
 const { findSale, LIST_BRANCH } = require('./sales.service');
-const { parseLines, text, PAYMENT_MODES } = require('./sales.input');
+const { parseLines, text } = require('./sales.input');
 const { returnAmounts } = require('./refund');
 const { AppError } = require('../../shared/errors');
 const { actorId } = require('../../shared/actor');
-const { moveStock } = require('../../shared/stock');
+const { lineKey, moveStock } = require('../../shared/stock');
+const { PAYMENT_MODES } = require('../../shared/payments');
 const { withTransaction } = require('../../shared/transaction');
 const { toPaise } = require('../../shared/money');
 const { audit } = require('../../shared/audit');
-
-const lineKey = (line) => `${line.partId}|${line.vendorBatchId}`;
 
 const mergeQuantities = (lines) => {
   const quantities = new Map();
@@ -83,16 +82,16 @@ const returnItems = async (ctx, saleId, input) => {
 
   const { sale, creditNote } = await withTransaction(async () => {
     const current = await findSale(ctx.user, saleId);
-    return { sale: current, creditNote: await applyReturn(ctx, current, quantities, details) };
-  });
-
-  await audit(ctx, {
-    action: 'RETURN_SALE',
-    targetModel: 'Sale',
-    targetId: sale._id,
-    branch: sale.branch,
-    severity: 'medium',
-    meta: { creditNote: creditNote.number, totalAmount: creditNote.totalAmount },
+    const note = await applyReturn(ctx, current, quantities, details);
+    await audit(ctx, {
+      action: 'RETURN_SALE',
+      targetModel: 'Sale',
+      targetId: current._id,
+      branch: current.branch,
+      severity: 'medium',
+      meta: { creditNote: note.number, totalAmount: note.totalAmount },
+    });
+    return { sale: current, creditNote: note };
   });
   return { sale: await sale.populate('branch', LIST_BRANCH), creditNote };
 };

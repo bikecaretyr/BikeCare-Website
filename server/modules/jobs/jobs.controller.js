@@ -5,8 +5,7 @@ const { contextOf } = require('../../shared/context');
 const { asyncHandler } = require('../../shared/errors');
 
 exports.createJobCard = asyncHandler(async (req, res) => {
-  const job = await jobs.createJob(contextOf(req), req.body);
-  await job.populate('branch', 'name code address phone whatsapp');
+  const job = await jobs.createJobForSheet(contextOf(req), req.body);
   res.status(201).json({ success: true, message: `Job card ${job.jobNo} created.`, job });
 });
 

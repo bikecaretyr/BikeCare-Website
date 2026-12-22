@@ -2,9 +2,9 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const server = require('../server/modules/sales/refund');
 
-// refund.ts is loaded directly, which needs a Node version that strips types (22.18+)
+// money.ts is loaded directly, which needs a Node version that strips types (22.18+)
 const skip = !process.features.typescript;
-const load = () => import('../client/src/features/sales/refund.ts');
+const load = () => import('../client/src/shared/utils/money.ts');
 
 // Seeded, so a failure can be repeated
 const randomFrom = (seed) => () => (seed = (seed * 48271) % 2147483647) / 2147483647;
