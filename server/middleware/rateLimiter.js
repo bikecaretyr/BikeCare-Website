@@ -1,8 +1,8 @@
-const { createHash } = require('node:crypto');
 const rateLimit = require('express-rate-limit');
 const RateLimit = require('./rate-limit.model');
 const { env } = require('../config/env');
 const logger = require('../shared/logger');
+const { verifyAccessToken, verifySuperAdminToken } = require('../shared/jwt');
 
 // Shared by all server instances, unlike the default in-memory store
 class MongoStore {
@@ -67,9 +67,22 @@ const storedLimiter = (message, prefix, options) =>
 
 const textOr = (value, fallback) => (typeof value === 'string' && value.trim().toLowerCase()) || fallback;
 
+// Signed-in users are counted by account, so a shared office address is not one visitor.
+// Only a token that verifies counts, or made-up headers would each get a fresh allowance
+const payloadOf = (verify, token) => {
+  try {
+    return verify(token);
+  } catch (err) {
+    logger.debug(`Token not accepted for rate limiting: ${err.message}`);
+    return null;
+  }
+};
+
 const sessionKey = (req) => {
-  const { authorization } = req.headers;
-  return authorization ? createHash('sha256').update(authorization).digest('hex') : req.ip;
+  const [scheme, token] = req.headers.authorization?.split(' ') || [];
+  if (scheme !== 'Bearer' || !token) return req.ip;
+  const payload = payloadOf(verifyAccessToken, token) || payloadOf(verifySuperAdminToken, token);
+  return payload ? `user:${payload.id}` : req.ip;
 };
 
 const globalLimiter = limiter('Too many requests. Please try again later.', {
@@ -79,6 +92,12 @@ const globalLimiter = limiter('Too many requests. Please try again later.', {
 });
 
 const publicApiLimiter = limiter('Too many requests from this IP.', { windowMs: 60 * 1000, limit: 120 });
+
+// Tracking takes a vehicle and phone number, so guessing them is kept slow on every instance
+const trackLimiter = storedLimiter('Too many searches. Please try again later.', 'track-ip:', {
+  windowMs: 15 * 60 * 1000,
+  limit: 60,
+});
 
 const LOGIN_MESSAGE = 'Too many login attempts. Please wait 15 minutes.';
 const loginWindow = { windowMs: 15 * 60 * 1000, skipSuccessfulRequests: true };
@@ -104,4 +123,4 @@ const bookingLimiter = [
   }),
 ];
 
-module.exports = { MongoStore, globalLimiter, publicApiLimiter, loginLimiter, bookingLimiter };
+module.exports = { MongoStore, globalLimiter, publicApiLimiter, trackLimiter, loginLimiter, bookingLimiter };

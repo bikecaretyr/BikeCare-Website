@@ -1,6 +1,6 @@
 const express = require('express');
 const { ROLES, protect, authorize, branchScope } = require('../../middleware/auth');
-const { publicApiLimiter } = require('../../middleware/rateLimiter');
+const { trackLimiter } = require('../../middleware/rateLimiter');
 const jobs = require('./jobs.controller');
 
 const router = express.Router();
@@ -8,7 +8,7 @@ const router = express.Router();
 const staff = [protect, authorize(...ROLES.staff), branchScope];
 const managers = [protect, authorize(...ROLES.managers), branchScope];
 
-router.get('/public/track', publicApiLimiter, jobs.trackVehicle);
+router.get('/public/track', trackLimiter, jobs.trackVehicle);
 router.post('/jobs', staff, jobs.createJobCard);
 router.get('/jobs', staff, jobs.getJobs);
 // Must stay above /jobs/:id, which would otherwise capture it
