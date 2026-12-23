@@ -1,6 +1,6 @@
 const ApprovalRequest = require('./approval.model');
 const { applyRequest } = require('./approvals.apply');
-const { notifyRequester } = require('./close-requests');
+const { notifyRequester } = require('../../shared/close-requests');
 const { actorId } = require('../../shared/actor');
 const { audit } = require('../../shared/audit');
 const { scopedBranch, assertBranch } = require('../../shared/branch');

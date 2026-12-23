@@ -1,6 +1,6 @@
 // How a request ends without anyone reviewing it, and how the requester hears of any outcome
-const ApprovalRequest = require('./approval.model');
-const { notify } = require('../../shared/notify');
+const ApprovalRequest = require('../modules/approvals/approval.model');
+const { notify } = require('./notify');
 
 const DELETIONS = ['job_delete', 'part_delete'];
 
