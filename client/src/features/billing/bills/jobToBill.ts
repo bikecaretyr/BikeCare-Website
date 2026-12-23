@@ -6,9 +6,15 @@ import type { Bill } from './types'
 
 // A job gets a tax invoice once it has been issued, or can be (Ready/Delivered with a GSTIN);
 // before that it is an estimate.
+const isBillable = (job: JobCard) => job.status === 'Ready' || job.status === 'Delivered'
+
+/** Whether printing could still go either way: a tax invoice is due, and none has been issued */
+export const canChooseBillType = (job: JobCard) =>
+  !job.invoice?.number && isBillable(job) && typeof job.branch === 'object' && !!job.branch.gst?.number
+
 function heading(job: JobCard, gstin?: string) {
   const issued = job.invoice?.number
-  const billable = job.status === 'Ready' || job.status === 'Delivered'
+  const billable = isBillable(job)
   const number = issued ?? (billable && gstin ? 'Assigned on print' : job.jobNo)
 
   if (job.status === 'Cancelled') return { title: issued ? 'Tax Invoice — Cancelled' : 'Cancelled', number }
@@ -54,7 +60,10 @@ const vehicleOf = (job: JobCard): Bill['vehicle'] => ({
   ],
 })
 
-export function jobToBill(job: JobCard): Bill {
+/** `plain` leaves GST off a job that has no invoice number yet; prices include it, so the total is the same */
+export function jobToBill(source: JobCard, plain = false): Bill {
+  const unregistered = plain && !source.invoice?.number && typeof source.branch === 'object'
+  const job = unregistered ? { ...source, branch: { ...(source.branch as Branch), gst: undefined } } : source
   const branch = typeof job.branch === 'object' ? job.branch : undefined
   const issued = job.invoice?.number ? job.invoice : undefined
   const gstin = issued?.gstin ?? branch?.gst?.number

@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom'
 import { useSave } from '@/shared/api/useSave'
 import type { JobCard } from '@/shared/types'
 import { getBillJob, issueJobInvoice, updateJobBill, type BillEdit } from '../api'
+import { canChooseBillType } from '../bills/jobToBill'
 
 const draftOf = (job: JobCard): BillEdit => ({
   labourCharge: job.labourCharge,
@@ -26,6 +27,8 @@ export function useJobBill(jobId: string) {
   })
   const [written, setWritten] = useState<JobCard>()
   const [edits, setEdits] = useState<BillEdit | null>(null)
+  // Not saved: each printing starts as a tax invoice again
+  const [plain, setPlain] = useState(false)
 
   const saved = written ?? query.data
   const draft = edits ?? (saved && draftOf(saved))
@@ -63,6 +66,9 @@ export function useJobBill(jobId: string) {
     busy: save.isPending || print.isPending,
     change: (changes: Partial<BillEdit>) => draft && setEdits({ ...draft, ...changes }),
     save: () => draft && save.mutate(draft),
-    print: () => print.mutate(),
+    plain,
+    setPlain,
+    // A plain bill must not give the job an invoice number
+    print: () => (saved && plain && canChooseBillType(saved) ? window.print() : print.mutate()),
   }
 }
