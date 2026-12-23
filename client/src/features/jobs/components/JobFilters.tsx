@@ -1,13 +1,14 @@
 import { RotateCw } from 'lucide-react'
 import { useAccess } from '@/features/auth'
-import { JOB_STATUSES } from '@/shared/constants'
+import { JOB_STATUSES, PAYMENT_MODES } from '@/shared/constants'
 import { FilterBar, SearchInput } from '@/shared/ui'
-import type { JobCard, JobStatus } from '@/shared/types'
+import type { JobCard, JobStatus, StoredPaymentMode } from '@/shared/types'
 
 export interface JobFilterValues {
   search: string
   status?: JobStatus
   paymentStatus?: JobCard['paymentStatus']
+  payment?: StoredPaymentMode
 }
 
 const PAYMENT_STATUSES = ['Paid', 'Partial', 'Pending'] as const
@@ -45,17 +46,32 @@ export function JobFilters({ filters, onChange, onRefresh }: JobFiltersProps) {
           Refresh
         </button>
       ) : (
-        <select
-          className="input"
-          aria-label="Payment status"
-          value={filters.paymentStatus ?? ''}
-          onChange={e => onChange({ paymentStatus: (e.target.value || undefined) as JobFilterValues['paymentStatus'] })}
-        >
-          <option value="">All Payment</option>
-          {PAYMENT_STATUSES.map(status => (
-            <option key={status}>{status}</option>
-          ))}
-        </select>
+        <>
+          <select
+            className="input"
+            aria-label="Payment status"
+            value={filters.paymentStatus ?? ''}
+            onChange={e =>
+              onChange({ paymentStatus: (e.target.value || undefined) as JobFilterValues['paymentStatus'] })
+            }
+          >
+            <option value="">All Payment</option>
+            {PAYMENT_STATUSES.map(status => (
+              <option key={status}>{status}</option>
+            ))}
+          </select>
+          <select
+            className="input"
+            aria-label="Payment mode"
+            value={filters.payment ?? ''}
+            onChange={e => onChange({ payment: (e.target.value || undefined) as StoredPaymentMode | undefined })}
+          >
+            <option value="">All Modes</option>
+            {[...PAYMENT_MODES, 'Credit'].map(mode => (
+              <option key={mode}>{mode}</option>
+            ))}
+          </select>
+        </>
       )}
     </FilterBar>
   )
