@@ -104,3 +104,22 @@ test('removing a part closes its requests, directly or by approval', async () =>
   const part = await t.model('Part').findById(second._id);
   assert.deepEqual([part.isActive, String(part.lastModifiedBy)], [false, String(t.admin._id)]);
 });
+
+test('an edit that makes a part inactive closes its requests; other edits close nothing', async () => {
+  const part = await t.makePart(t.A._id, 'GONE3');
+  const asked = [await ask('part_delete', part, 'Part'), await ask('part_edit', part, 'Part')];
+  const told = await inbox(t.employee);
+  const edit = (body) => t.call(t.manager, 'PATCH', `/parts/${part._id}`, body);
+
+  assert.equal((await edit({ partName: 'renamed', isActive: true })).status, 200);
+  assert.deepEqual(await outcomes(...asked), [
+    ['Pending', ''],
+    ['Pending', ''],
+  ]);
+  assert.equal((await edit({ isActive: false })).status, 200);
+  assert.deepEqual(await outcomes(...asked), [
+    ['Approved', ''],
+    ['Rejected', 'The part was removed'],
+  ]);
+  assert.equal(await inbox(t.employee), told + 2);
+});

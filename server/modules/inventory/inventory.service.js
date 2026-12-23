@@ -1,7 +1,7 @@
 const Part = require('./part.model');
 const requests = require('./part-requests');
 const { rememberShelf } = require('../shelves/shelves.service');
-const { closeRequestsFor } = require('../approvals/close-requests');
+const { closeRequestsFor } = require('../../shared/close-requests');
 const { audit } = require('../../shared/audit');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch, assertBranch } = require('../../shared/branch');
@@ -96,9 +96,13 @@ const updatePart = (ctx, id, input) =>
     if (ctx.user.role === 'employee') return { request: await requests.requestEdit(ctx, part, fields, input.reason) };
 
     if (fields.partNumber) await assertNumberFree(fields.partNumber, part.branch, part._id);
+    const wasActive = part.isActive;
     part.set(fields);
     part.lastModifiedBy = actorId(ctx.user);
     await part.save();
+    // Making it inactive removes it, so it settles what was asked about it
+    if (wasActive && !part.isActive)
+      await closeRequestsFor(part._id, { by: actorId(ctx.user), reason: 'The part was removed' });
     if (fields.shelf !== undefined) await rememberShelf(part.branch, part.shelf);
     await audit(ctx, { action: 'UPDATE_PART', targetModel: 'Part', targetId: part._id });
     return { part };

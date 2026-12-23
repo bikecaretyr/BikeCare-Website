@@ -1,6 +1,6 @@
 const JobCard = require('./job.model');
 const ApprovalRequest = require('../approvals/approval.model');
-const { closeRequestsFor } = require('../approvals/close-requests');
+const { closeRequestsFor } = require('../../shared/close-requests');
 const { newLines, addLines, replaceLines } = require('./job-spares');
 const { creationFields, assertMayChange, moneyValues, moneyChanges } = require('./job-rules');
 const { audit } = require('../../shared/audit');
