@@ -3,12 +3,10 @@ import { useVendors } from '@/features/vendors'
 interface VendorSelectProps {
   value: string
   onChange: (vendorId: string) => void
-  /** Offers only shared vendors and this branch's own */
-  branch?: string
 }
 
-export function VendorSelect({ value, onChange, branch }: VendorSelectProps) {
-  const { data: vendors = [], error } = useVendors(branch)
+export function VendorSelect({ value, onChange }: VendorSelectProps) {
+  const { data: vendors = [], error } = useVendors()
 
   return (
     <>

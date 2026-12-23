@@ -345,7 +345,7 @@ Each part now supports:
 
 ## Features
 
-* Multi-branch vendor mapping
+* One vendor list for every branch, kept by admins and managers; the branches a vendor usually supplies are a note
 * Vendor due tracking
 * Vehicle specialization mapping
 * Vendor purchase history

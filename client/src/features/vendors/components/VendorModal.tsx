@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react'
-import { useAccess } from '@/features/auth'
 import { useBranches } from '@/features/branches'
 import { useErrorToast } from '@/shared/hooks/useErrorToast'
 import { useSave } from '@/shared/api/useSave'
@@ -8,7 +7,6 @@ import type { Vendor } from '@/shared/types'
 import { createVendor, updateVendor } from '../api'
 
 export function VendorModal({ vendor, onClose }: { vendor?: Vendor; onClose: () => void }) {
-  const { isGlobal } = useAccess()
   const { data: branches = [], error } = useBranches()
   useErrorToast(error)
   const [form, setForm] = useState({
@@ -71,22 +69,20 @@ export function VendorModal({ vendor, onClose }: { vendor?: Vendor; onClose: () 
               placeholder="Comma separated"
             />
           </Field>
-          {isGlobal && (
-            <Field label="Branches" span>
-              <select
-                multiple
-                className="input h-28"
-                value={form.branches}
-                onChange={e => set({ branches: Array.from(e.target.selectedOptions, option => option.value) })}
-              >
-                {branches.map(b => (
-                  <option key={b._id} value={b._id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          )}
+          <Field label="Usually supplies (a note only: every branch can buy)" span>
+            <select
+              multiple
+              className="input h-28"
+              value={form.branches}
+              onChange={e => set({ branches: Array.from(e.target.selectedOptions, option => option.value) })}
+            >
+              {branches.map(b => (
+                <option key={b._id} value={b._id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </Field>
         </FormGrid>
         <FormActions>
           <button type="button" className="btn-outline" onClick={onClose}>

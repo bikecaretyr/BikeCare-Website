@@ -1,4 +1,4 @@
-import { http, qs } from '@/shared/api/http'
+import { http } from '@/shared/api/http'
 import type { Vendor } from '@/shared/types'
 
 export interface VendorInput {
@@ -10,8 +10,7 @@ export interface VendorInput {
   isActive?: boolean
 }
 
-export const listVendors = (params: { branch?: string } = {}) =>
-  http.get<{ vendors: Vendor[] }>(`/vendors${qs(params)}`).then(d => d.vendors)
+export const listVendors = () => http.get<{ vendors: Vendor[] }>('/vendors').then(d => d.vendors)
 
 export const createVendor = (input: VendorInput) => http.post<{ vendor: Vendor }>('/vendors', input)
 

@@ -100,16 +100,16 @@ test('only managers of the branch deactivate batches, and a removed part leaves 
   assert.equal((await list(t.manager, '?search=GONE')).body.total, 0);
 });
 
-test("a new vendor keeps only the allowed fields and stays in the creator's branch", async () => {
+test('a new vendor keeps only the allowed fields, and employees see its name', async () => {
   const input = { name: 'allowed', isLegacy: true, isActive: false, branches: [t.B._id] };
   const mine = await t.call(t.manager, 'POST', '/vendors', input);
   assert.equal(mine.status, 201);
   const { isLegacy, isActive, branches } = mine.body.vendor;
-  assert.deepEqual([isLegacy, isActive, branches], [false, true, [String(t.A._id)]]);
+  assert.deepEqual([isLegacy, isActive, branches], [false, true, [String(t.B._id)]]);
 
   const global = await t.call('superadmin', 'POST', '/vendors', { name: 'theirs', branches: [t.B._id] });
   assert.deepEqual(global.body.vendor.branches, [String(t.B._id)]);
   assert.equal((await t.call(t.employee, 'POST', '/vendors', { name: 'no' })).status, 403);
   const visible = (await t.call(t.employee, 'GET', '/vendors')).body.vendors.map((v) => v.name);
-  assert.deepEqual(visible.sort(), ['allowed', 'shared']);
+  assert.deepEqual(visible.sort(), ['allowed', 'shared', 'theirs']);
 });

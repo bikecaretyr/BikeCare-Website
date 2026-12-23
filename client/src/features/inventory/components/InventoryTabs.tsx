@@ -1,5 +1,4 @@
 import { Factory, Package, PackagePlus, type LucideIcon } from 'lucide-react'
-import { useAccess } from '@/features/auth'
 import { usePurchases } from '@/features/purchases'
 import { useVendors } from '@/features/vendors'
 import { useErrorToast } from '@/shared/hooks/useErrorToast'
@@ -14,17 +13,16 @@ interface InventoryTabsProps {
 
 /** The tabs of the staff view, each with its number of records */
 export function InventoryTabs({ tab, onChange }: InventoryTabsProps) {
-  const { isGlobal } = useAccess()
   const parts = useParts({ limit: 1 })
   const vendors = useVendors()
   const purchases = usePurchases({ limit: 1 })
   useErrorToast(parts.error)
-  useErrorToast(isGlobal ? vendors.error : null)
+  useErrorToast(vendors.error)
   useErrorToast(purchases.error)
 
   const tabs: { key: InventoryTab; label: string; icon: LucideIcon; count?: number }[] = [
     { key: 'parts', label: 'Parts', icon: Package, count: parts.data?.total },
-    ...(isGlobal ? [{ key: 'vendors' as const, label: 'Vendors', icon: Factory, count: vendors.data?.length }] : []),
+    { key: 'vendors', label: 'Vendors', icon: Factory, count: vendors.data?.length },
     { key: 'purchases', label: 'Purchases', icon: PackagePlus, count: purchases.data?.total },
   ]
 
