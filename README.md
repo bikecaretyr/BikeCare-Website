@@ -454,6 +454,7 @@ Supports:
 * Managers and admins can mark a job **Credit**; it stays Credit until nothing is owed
 * Delivering a job with money owed asks to collect it or to deliver on credit
 * Credit Manager lists credit jobs and delivered jobs with a balance, and sales with a balance
+* A Ready or Delivered job without an invoice number can be printed as a tax invoice (the default) or as a plain bill, which issues no number
 
 ---
 
