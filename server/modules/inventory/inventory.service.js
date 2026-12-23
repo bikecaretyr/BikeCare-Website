@@ -1,6 +1,7 @@
 const Part = require('./part.model');
 const requests = require('./part-requests');
 const { rememberShelf } = require('../shelves/shelves.service');
+const { closeRequestsFor } = require('../approvals/close-requests');
 const { audit } = require('../../shared/audit');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch, assertBranch } = require('../../shared/branch');
@@ -114,14 +115,31 @@ const deactivateBatch = async (ctx, partId, batchId) => {
   return part;
 };
 
-const deletePart = async (ctx, id, input) => {
-  const part = await loadPart(ctx.user, id);
-  if (ctx.user.role === 'employee') return { request: await requests.requestDelete(ctx, part, input?.reason) };
-
+// Parts are kept for the records that name them
+const retirePart = async (part, userId) => {
   part.isActive = false;
+  part.lastModifiedBy = userId;
   await part.save();
-  await audit(ctx, { action: 'DELETE_PART', targetModel: 'Part', targetId: part._id, severity: 'medium' });
-  return { part };
+  await closeRequestsFor(part._id, { by: userId, reason: 'The part was removed' });
 };
 
-module.exports = { assertNumberFree, listParts, getPart, createPart, updatePart, deactivateBatch, deletePart };
+const deletePart = (ctx, id, input) =>
+  withTransaction(async () => {
+    const part = await loadPart(ctx.user, id);
+    if (ctx.user.role === 'employee') return { request: await requests.requestDelete(ctx, part, input?.reason) };
+
+    await retirePart(part, actorId(ctx.user));
+    await audit(ctx, { action: 'DELETE_PART', targetModel: 'Part', targetId: part._id, severity: 'medium' });
+    return { part };
+  });
+
+module.exports = {
+  retirePart,
+  assertNumberFree,
+  listParts,
+  getPart,
+  createPart,
+  updatePart,
+  deactivateBatch,
+  deletePart,
+};

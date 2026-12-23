@@ -1,11 +1,11 @@
 // What approving each type of request does. Runs inside the review's transaction.
 const JobCard = require('../jobs/job.model');
 const Part = require('../inventory/part.model');
-const { assertNumberFree } = require('../inventory/inventory.service');
+const { assertNumberFree, retirePart } = require('../inventory/inventory.service');
+const { removeJob } = require('../jobs/jobs.service');
 const { rememberShelf } = require('../shelves/shelves.service');
 const { AppError } = require('../../shared/errors');
 const { pick } = require('../../shared/pick');
-const { heldSpares, moveStock } = require('../../shared/stock');
 
 // Spares and status are left out of job edits, as they must move stock
 const JOB_FIELDS = [
@@ -38,9 +38,7 @@ const editJob = async ({ targetId, requestedData }, userId) => {
 
 const deleteJob = async ({ targetId }, userId) => {
   const job = await JobCard.findById(targetId);
-  if (!job) return;
-  await moveStock(heldSpares(job), [], userId);
-  await job.deleteOne();
+  if (job) await removeJob(job, userId);
 };
 
 const addPart = async ({ branch, requestedBy, requestedData = {} }) => {
@@ -58,12 +56,7 @@ const editPart = async ({ targetId, requestedData = {} }, userId) => {
   if (requestedData.shelf !== undefined) await rememberShelf(part.branch, part.shelf);
 };
 
-const deletePart = async ({ targetId }, userId) => {
-  const part = await findPart(targetId);
-  part.isActive = false;
-  part.lastModifiedBy = userId;
-  await part.save();
-};
+const deletePart = async ({ targetId }, userId) => retirePart(await findPart(targetId), userId);
 
 // credit_collect has no action
 const ACTIONS = {
