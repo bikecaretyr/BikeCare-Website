@@ -183,3 +183,16 @@ test('a conversion that fails leaves no job and the booking unchanged', async ()
   const saved = await reload(booking);
   assert.deepEqual([saved.status, saved.convertedToJobCard], ['Pending', null]);
 });
+
+test('converting a booking nobody confirmed mails the customer, once', async () => {
+  const mailed = async (extra) => {
+    const booking = await makeBooking({ customerEmail: 'a@test.in', ...extra });
+    const before = sent.mock.callCount();
+    assert.equal((await convert(t.employee, booking)).status, 201);
+    assert.equal((await convert(t.employee, booking)).status, 409);
+    return sent.mock.callCount() - before;
+  };
+  assert.equal(await mailed({}), 1);
+  assert.equal(await mailed({ status: 'Confirmed' }), 0);
+  assert.equal(await mailed({ customerEmail: undefined }), 0);
+});

@@ -134,18 +134,24 @@ const jobInput = (booking, input) => {
   };
 };
 
-const convertBooking = (ctx, id, input) =>
-  withTransaction(async () => {
+// Accepting a booking confirms it, so one that nobody confirmed first is mailed then
+const convertBooking = async (ctx, id, input) => {
+  let unconfirmed;
+  const job = await withTransaction(async () => {
     const booking = await findBooking(ctx.user, id);
     if (booking.convertedToJobCard) throw new AppError('Already converted to job card.', 409);
     if (UNCONVERTIBLE.includes(booking.status))
       throw new AppError(`A ${booking.status.toLowerCase()} booking cannot be converted.`, 400);
 
     const job = await createJob(ctx, jobInput(booking, input));
+    unconfirmed = booking.status === 'Pending' && booking.customerEmail ? booking : null;
     booking.convertedToJobCard = job._id;
     booking.status = 'Completed';
     await booking.save();
     return job;
   });
+  if (unconfirmed) await sendConfirmation(unconfirmed);
+  return job;
+};
 
 module.exports = { createBooking, listBookings, updateBooking, convertBooking };
