@@ -7,7 +7,7 @@ export function HeroSection() {
   const branches = usePublicBranches().data?.length
   const stats = [
     [branches ? String(branches) : '2+', 'Branches'],
-    ['10K+', 'Bikes Serviced'],
+    ['80K+', 'Bikes Serviced'],
     ['15+', 'Mechanics'],
     ['20+yr', 'Experience'],
   ]
