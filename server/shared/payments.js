@@ -4,6 +4,8 @@ const { text, toNumber } = require('./input');
 const { roundMoney } = require('./money');
 
 const PAYMENT_MODES = ['Cash', 'UPI', 'Card'];
+// What a job can be marked with
+const JOB_PAYMENT_MODES = [...PAYMENT_MODES, 'Credit'];
 
 // A payment a client sends, for a job or a sale
 const parsePayment = (input) => {
@@ -13,4 +15,4 @@ const parsePayment = (input) => {
   return { amount, mode: input.mode, note: text(input.note) || undefined };
 };
 
-module.exports = { PAYMENT_MODES, parsePayment };
+module.exports = { PAYMENT_MODES, JOB_PAYMENT_MODES, parsePayment };

@@ -13,6 +13,8 @@ export const SERVICE_MODES = [
 export const JOB_STATUSES = ['Received', 'In Progress', 'Ready', 'Delivered', 'Cancelled'] as const
 
 export const PAYMENT_MODES = ['Cash', 'UPI', 'Card'] as const
+/** What a job can be marked with */
+export const JOB_PAYMENT_MODES = [...PAYMENT_MODES, 'Credit'] as const
 
 export const BOOKING_STATUSES = ['Pending', 'Confirmed', 'Rejected', 'Completed', 'Cancelled'] as const
 
