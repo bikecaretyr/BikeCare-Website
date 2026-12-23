@@ -1,0 +1,38 @@
+/* Colours as "r g b". Light is the default; .dark on <html> switches the whole page */
+:root {
+  --c-bg: 244 245 247;
+  --c-surface: 255 255 255;
+  --c-surface-2: 241 243 246;
+  --c-surface-3: 228 232 238;
+  --c-border: 220 224 231;
+  --c-border-strong: 189 196 207;
+  --c-fg: 17 24 39;
+  --c-muted: 65 74 90;
+  --c-subtle: 95 104 120;
+  --c-brand: 245 158 11;
+  --c-brand-strong: 217 119 6;
+  --c-brand-ink: 161 72 6;
+  --c-success: 17 113 54;
+  --c-danger: 185 28 28;
+  --c-info: 29 78 216;
+  --c-accent: 126 34 206;
+  color-scheme: light;
+}
+
+.dark {
+  --c-bg: 9 11 16;
+  --c-surface: 18 21 29;
+  --c-surface-2: 26 30 41;
+  --c-surface-3: 36 41 56;
+  --c-border: 42 48 64;
+  --c-border-strong: 66 74 95;
+  --c-fg: 243 244 246;
+  --c-muted: 176 183 196;
+  --c-subtle: 138 146 163;
+  --c-brand-ink: 251 191 36;
+  --c-success: 74 222 128;
+  --c-danger: 248 113 113;
+  --c-info: 96 165 250;
+  --c-accent: 192 132 252;
+  color-scheme: dark;
+}

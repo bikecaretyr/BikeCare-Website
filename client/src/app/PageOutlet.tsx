@@ -1,0 +1,18 @@
+import { Suspense } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import { SkeletonList } from '@/shared/ui'
+import { ErrorBoundary } from './ErrorBoundary'
+
+const loading = <SkeletonList rows={6} />
+
+/** The current page. The layout stays up while it loads or if it fails */
+export function PageOutlet() {
+  const { pathname } = useLocation()
+  return (
+    <ErrorBoundary key={pathname}>
+      <Suspense fallback={loading}>
+        <Outlet />
+      </Suspense>
+    </ErrorBoundary>
+  )
+}

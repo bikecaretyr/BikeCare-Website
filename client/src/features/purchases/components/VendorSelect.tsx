@@ -1,0 +1,24 @@
+import { useVendors } from '@/features/vendors'
+
+interface VendorSelectProps {
+  value: string
+  onChange: (vendorId: string) => void
+}
+
+export function VendorSelect({ value, onChange }: VendorSelectProps) {
+  const { data: vendors = [], error } = useVendors()
+
+  return (
+    <>
+      <select className="input" aria-label="Vendor" value={value} onChange={e => onChange(e.target.value)}>
+        <option value="">Select vendor</option>
+        {vendors.map(v => (
+          <option key={v._id} value={v._id}>
+            {v.name}
+          </option>
+        ))}
+      </select>
+      {error && <p className="mt-1 text-xs text-danger">{error.message}</p>}
+    </>
+  )
+}

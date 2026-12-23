@@ -1,0 +1,8 @@
+node_modules
+dist
+logs
+package-lock.json
+*.md
+*.html
+test-results
+playwright-report
