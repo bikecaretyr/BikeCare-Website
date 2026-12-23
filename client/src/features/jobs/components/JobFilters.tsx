@@ -1,6 +1,6 @@
 import { RotateCw } from 'lucide-react'
 import { useAccess } from '@/features/auth'
-import { JOB_STATUSES, PAYMENT_MODES } from '@/shared/constants'
+import { JOB_STATUSES, JOB_PAYMENT_MODES } from '@/shared/constants'
 import { FilterBar, SearchInput } from '@/shared/ui'
 import type { JobCard, JobStatus, StoredPaymentMode } from '@/shared/types'
 
@@ -67,7 +67,7 @@ export function JobFilters({ filters, onChange, onRefresh }: JobFiltersProps) {
             onChange={e => onChange({ payment: (e.target.value || undefined) as StoredPaymentMode | undefined })}
           >
             <option value="">All Modes</option>
-            {[...PAYMENT_MODES, 'Credit'].map(mode => (
+            {JOB_PAYMENT_MODES.map(mode => (
               <option key={mode}>{mode}</option>
             ))}
           </select>

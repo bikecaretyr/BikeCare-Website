@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { JOB_PAYMENT_MODES } = require('../../shared/payments');
 const { nextJobNumber } = require('../../shared/numbering');
 const { roundMoney } = require('../../shared/money');
 
@@ -90,7 +91,7 @@ const jobCardSchema = new mongoose.Schema(
     totalAmount: { type: Number, default: 0, min: 0 },
     paymentMode: {
       type: String,
-      enum: ['Cash', 'UPI', 'Card', 'Credit'],
+      enum: JOB_PAYMENT_MODES,
       default: 'Cash',
     },
     paymentStatus: {
@@ -115,7 +116,7 @@ const jobCardSchema = new mongoose.Schema(
         amount: { type: Number, required: true, min: 0 },
         mode: {
           type: String,
-          enum: ['Cash', 'UPI', 'Card', 'Credit'],
+          enum: JOB_PAYMENT_MODES,
           required: true,
         },
         paidAt: {

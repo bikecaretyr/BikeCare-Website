@@ -1,5 +1,6 @@
 const JobCard = require('./job.model');
 const { istDayRange } = require('../../shared/days');
+const { text } = require('../../shared/input');
 const { AppError } = require('../../shared/errors');
 const { ownBranch, scopedBranch, CONTACT_FIELDS } = require('../../shared/branch');
 const { pageParams, searchFilter, pageOf } = require('../../shared/paginate');
@@ -14,9 +15,6 @@ const EXACT_FILTERS = {
   brand: 'brand',
   phone: 'customerPhone',
 };
-
-// A query value may arrive as an object or array; only text is usable
-const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
 const listFilter = (user, query) => {
   const filter = {
