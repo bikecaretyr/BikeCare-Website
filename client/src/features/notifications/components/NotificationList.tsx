@@ -8,6 +8,14 @@ export function NotificationList() {
   return (
     // A failed poll keeps showing what was already loaded
     <QueryState isLoading={isLoading} error={data ? null : error} onRetry={refetch}>
+      {data && error && (
+        <div role="alert" className="flex items-center gap-3 border-b border-border px-4 py-2 text-xs text-danger">
+          <span className="flex-1">{error.message}</span>
+          <button type="button" className="btn-outline text-xs" onClick={() => refetch()}>
+            Retry
+          </button>
+        </div>
+      )}
       {notifications.length === 0 ? (
         <div className="py-8 text-center text-xs text-subtle">No notifications</div>
       ) : (
