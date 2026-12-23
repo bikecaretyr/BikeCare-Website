@@ -59,7 +59,6 @@ test("another branch's records cannot be read or changed", async () => {
     ['GET', `/parts/${pB._id}`],
     ['PATCH', `/parts/${pB._id}`, { partName: 'x' }],
     ['POST', `/parts/${pB._id}/purchase`, { vendorId: t.shared._id, ...line }],
-    ['POST', `/parts/${pA._id}/purchase`, { vendorId: vendorB._id, ...line }],
     ['PATCH', `/parts/${pB._id}/batches/${pB.vendorBatches[0]._id}/deactivate`, {}],
     ['DELETE', `/parts/${pB._id}`, {}],
     ['GET', `/jobs/${jB._id}`],
@@ -69,9 +68,6 @@ test("another branch's records cannot be read or changed", async () => {
     ['PATCH', `/purchases/${purchase._id}/paid`, {}],
     ['GET', `/approvals/${approval._id}`],
     ['POST', `/approvals/${approval._id}/review`, { action: 'approve' }],
-    ['GET', `/vendors/${vendorB._id}`],
-    ['PATCH', `/vendors/${vendorB._id}`, { name: 'x' }],
-    ['PATCH', `/vendors/${t.shared._id}`, { name: 'x' }],
   ];
   for (const [method, url, body] of attempts) {
     const res = await t.call(t.manager, method, url, body);
@@ -102,8 +98,26 @@ test('records a manager creates are forced into their own branch', async () => {
   assert.equal(job.body.job.branch._id, String(t.A._id));
   const part = await t.call(t.manager, 'POST', '/parts', { branch: t.B._id, partNumber: 'NEW', partName: 'n' });
   assert.equal(part.body.part.branch, String(t.A._id));
-  const vendor = await t.call(t.manager, 'POST', '/vendors', { name: 'mine', branches: [t.B._id] });
-  assert.deepEqual(vendor.body.vendor.branches, [String(t.A._id)]);
+});
+
+test('vendors belong to no branch: a manager can see, buy from, change and remove any of them', async () => {
+  const line = { qty: 1, purchasePrice: 1, sellingPrice: 1 };
+  const listed = (await t.call(t.manager, 'GET', `/vendors?branch=${t.A._id}`)).body.vendors.map((v) => v.name);
+  assert.ok(listed.includes('vB'));
+  const noted = await t.call(t.manager, 'POST', '/vendors', { name: 'mine', branches: [t.B._id] });
+  assert.deepEqual(noted.body.vendor.branches, [String(t.B._id)]);
+
+  const url = `/vendors/${vendorB._id}`;
+  const single = await t.call(t.manager, 'POST', `/parts/${pA._id}/purchase`, { vendorId: vendorB._id, ...line });
+  assert.equal(single.status, 201);
+  const item = { partId: pA._id, qty: 1, purchaseCost: 1, sellingPrice: 1 };
+  const bulk = await t.call(t.manager, 'POST', '/purchases', { vendorId: vendorB._id, items: [item] });
+  assert.equal(bulk.status, 201);
+  assert.equal((await t.call(t.manager, 'GET', url)).status, 200);
+  assert.equal((await t.call(t.manager, 'PATCH', url, { name: 'vB renamed' })).status, 200);
+  assert.equal((await t.call(t.employee, 'PATCH', url, { name: 'x' })).status, 403);
+  assert.equal((await t.call(t.employee, 'DELETE', url)).status, 403);
+  assert.equal((await t.call(t.manager, 'DELETE', url)).status, 200);
 });
 
 test('legitimate access still works', async () => {

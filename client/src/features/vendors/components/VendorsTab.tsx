@@ -5,8 +5,7 @@ import type { Vendor } from '@/shared/types'
 import { useVendors } from '../queries'
 import { VendorModal } from './VendorModal'
 
-const branchNames = (vendor: Vendor) =>
-  vendor.branches.map(b => (typeof b === 'object' ? b.name : b)).join(', ') || 'All'
+const branchNames = (vendor: Vendor) => vendor.branches.map(b => (typeof b === 'object' ? b.name : b)).join(', ') || '—'
 
 export function VendorsTab() {
   const { data: vendors = [], isLoading, error, refetch } = useVendors()
@@ -41,7 +40,7 @@ export function VendorsTab() {
             { header: 'Phone', className: 'text-sm text-muted', cell: v => v.phone || '—' },
             { header: 'Due Days', className: 'text-xs text-muted', cell: v => v.paymentDueDays },
             { header: 'Models', className: 'text-xs text-muted', cell: v => v.vehicleModels.join(', ') || '—' },
-            { header: 'Branches', className: 'text-xs text-muted', cell: branchNames },
+            { header: 'Usually supplies', className: 'text-xs text-muted', cell: branchNames },
             { header: 'Actions', cell: editButton },
           ]}
           card={vendor => (
@@ -52,7 +51,7 @@ export function VendorsTab() {
                   {vendor.phone || '—'} · Due days: {vendor.paymentDueDays}
                 </div>
                 <div>Models: {vendor.vehicleModels.join(', ') || '—'}</div>
-                <div>Branches: {branchNames(vendor)}</div>
+                <div>Usually supplies: {branchNames(vendor)}</div>
               </div>
               {editButton(vendor)}
             </div>

@@ -10,6 +10,6 @@ router.get('/vendors', protect, authorize(...ROLES.staff), vendors.getVendors);
 router.post('/vendors', managers, vendors.createVendor);
 router.get('/vendors/:id', managers, vendors.getVendor);
 router.patch('/vendors/:id', managers, vendors.updateVendor);
-router.delete('/vendors/:id', protect, authorize(...ROLES.admins), vendors.deleteVendor);
+router.delete('/vendors/:id', managers, vendors.deleteVendor);
 
 module.exports = router;

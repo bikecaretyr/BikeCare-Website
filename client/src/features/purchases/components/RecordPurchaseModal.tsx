@@ -45,11 +45,7 @@ export function RecordPurchaseModal({ part, onClose }: { part: Part; onClose: ()
       <form onSubmit={submit}>
         <FormGrid>
           <Field label="Vendor" required>
-            <VendorSelect
-              value={form.vendorId}
-              onChange={vendorId => set({ vendorId })}
-              branch={typeof part.branch === 'object' ? part.branch._id : part.branch}
-            />
+            <VendorSelect value={form.vendorId} onChange={vendorId => set({ vendorId })} />
           </Field>
           <Field label="Quantity" required>
             {number('qty', 1)}

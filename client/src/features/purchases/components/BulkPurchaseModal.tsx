@@ -32,9 +32,9 @@ export function BulkPurchaseModal({ onClose }: { onClose: () => void }) {
     onSuccess: onClose,
   })
 
-  // Parts and vendors belong to a branch, so another branch starts over
+  // Parts belong to a branch, so another branch starts over
   const changeBranch = (branch: string) => {
-    set({ branch, vendorId: '' })
+    set({ branch })
     setItems([emptyBulkItem()])
   }
 
@@ -58,11 +58,7 @@ export function BulkPurchaseModal({ onClose }: { onClose: () => void }) {
             </Field>
           )}
           <Field label="Vendor" required>
-            <VendorSelect
-              value={form.vendorId}
-              onChange={vendorId => set({ vendorId })}
-              branch={form.branch || undefined}
-            />
+            <VendorSelect value={form.vendorId} onChange={vendorId => set({ vendorId })} />
           </Field>
           <Field label="Payment Due Date">
             <input
