@@ -1,5 +1,6 @@
 const JobCard = require('./job.model');
 const ApprovalRequest = require('../approvals/approval.model');
+const { closeRequestsFor } = require('../approvals/close-requests');
 const { newLines, addLines, replaceLines } = require('./job-spares');
 const { creationFields, assertMayChange, moneyValues, moneyChanges } = require('./job-rules');
 const { audit } = require('../../shared/audit');
@@ -155,6 +156,13 @@ const requestDeletion = async (ctx, job, reason) => {
   });
 };
 
+// Removing a job returns its spares to stock and settles whatever was asked about it
+const removeJob = async (job, userId) => {
+  await moveStock(heldSpares(job), [], userId);
+  await job.deleteOne();
+  await closeRequestsFor(job._id, { by: userId, reason: 'The job was deleted' });
+};
+
 // Employees only ask for the deletion; `pending` says which happened
 const deleteJob = (ctx, { id, reason }) =>
   withTransaction(async () => {
@@ -164,10 +172,9 @@ const deleteJob = (ctx, { id, reason }) =>
       return { pending: true };
     }
 
-    await moveStock(heldSpares(job), [], actorId(ctx.user));
-    await job.deleteOne();
+    await removeJob(job, actorId(ctx.user));
     await audit(ctx, { action: 'DELETE_JOB', targetModel: 'JobCard', targetId: job._id, severity: 'high' });
     return { pending: false };
   });
 
-module.exports = { findJob, getJob, createJob, createJobForSheet, updateJob, addSpares, deleteJob };
+module.exports = { findJob, getJob, createJob, createJobForSheet, updateJob, addSpares, removeJob, deleteJob };

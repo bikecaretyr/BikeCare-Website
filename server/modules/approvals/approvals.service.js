@@ -1,10 +1,10 @@
 const ApprovalRequest = require('./approval.model');
 const { applyRequest } = require('./approvals.apply');
+const { notifyRequester } = require('./close-requests');
 const { actorId } = require('../../shared/actor');
 const { audit } = require('../../shared/audit');
 const { scopedBranch, assertBranch } = require('../../shared/branch');
 const { AppError } = require('../../shared/errors');
-const { notify } = require('../../shared/notify');
 const { withTransaction } = require('../../shared/transaction');
 
 const NEWEST_FIRST = { createdAt: -1, _id: -1 };
@@ -47,19 +47,6 @@ const getRequest = async (ctx, id) => {
 
 const countPending = (ctx, { branch }) =>
   ApprovalRequest.countDocuments(inScope(ctx.user, branch, { status: 'Pending' }));
-
-const notifyRequester = (request, note) => {
-  const approved = request.status === 'Approved';
-  const subject = `Your ${request.type.replace('_', ' ')} request was ${request.status.toLowerCase()}.`;
-  return notify({
-    recipient: request.requestedBy,
-    type: approved ? 'approval_approved' : 'approval_rejected',
-    title: approved ? '✅ Request Approved' : '❌ Request Rejected',
-    message: approved ? subject : `${subject} ${note ? 'Reason: ' + note : ''}`,
-    relatedId: request._id.toString(),
-    relatedModel: 'ApprovalRequest',
-  });
-};
 
 const reviewRequest = async (ctx, id, { action, note }) => {
   if (!Object.hasOwn(OUTCOMES, action)) throw new AppError('Action must be approve or reject.', 400);
