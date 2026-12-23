@@ -40,7 +40,8 @@ const protect = asyncHandler(async (req, res, next) => {
 
   const user = await User.findById(decoded.id).select('+passwordChangedAt');
   if (!user) throw new AppError('User no longer exists.', 401);
-  if (!user.isActive) throw new AppError('Account is deactivated.', 403);
+  // 401, not 403: the session is over, and the website signs out on it
+  if (!user.isActive) throw new AppError('Account is deactivated.', 401);
   if (user.changedPasswordAfter(decoded.iat)) throw new AppError('Password changed. Please log in again.', 401);
 
   req.user = user;
