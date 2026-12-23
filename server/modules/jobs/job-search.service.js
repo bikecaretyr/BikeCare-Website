@@ -1,4 +1,5 @@
 const JobCard = require('./job.model');
+const { istDayRange } = require('../../shared/days');
 const { AppError } = require('../../shared/errors');
 const { ownBranch, scopedBranch, CONTACT_FIELDS } = require('../../shared/branch');
 const { pageParams, searchFilter, pageOf } = require('../../shared/paginate');
@@ -17,11 +18,6 @@ const EXACT_FILTERS = {
 // A query value may arrive as an object or array; only text is usable
 const text = (value) => (typeof value === 'string' ? value.trim() : '');
 
-const serviceDates = (from, to) => ({
-  ...(from && { $gte: new Date(from) }),
-  ...(to && { $lte: new Date(`${to}T23:59:59`) }),
-});
-
 const listFilter = (user, query) => {
   const filter = {
     $and: [
@@ -35,7 +31,7 @@ const listFilter = (user, query) => {
   for (const [param, field] of Object.entries(EXACT_FILTERS)) {
     if (text(query[param])) filter[field] = text(query[param]);
   }
-  const dates = serviceDates(text(query.dateFrom), text(query.dateTo));
+  const dates = istDayRange(text(query.dateFrom), text(query.dateTo));
   if (Object.keys(dates).length) filter.serviceInDate = dates;
   return filter;
 };

@@ -2,6 +2,7 @@ const Sale = require('./sale.model');
 const CreditNote = require('./credit-note.model');
 const Branch = require('../branches/branch.model');
 const { parseLines, parsePayment, parseCustomer, toPrice, text } = require('./sales.input');
+const { istDayRange } = require('../../shared/days');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch, assertBranch, BILL_FIELDS } = require('../../shared/branch');
 const { actorId } = require('../../shared/actor');
@@ -107,15 +108,8 @@ const createSale = async (ctx, input) => {
   return sale.populate('branch', LIST_BRANCH);
 };
 
-const dayRange = (from, to) => {
-  const range = {};
-  // Days are Indian days, whatever the server's time zone
-  if (from) range.$gte = new Date(`${from}T00:00:00+05:30`);
-  if (to) range.$lte = new Date(`${to}T23:59:59.999+05:30`);
-  return from || to ? { createdAt: range } : {};
-};
-
 const listFilter = (user, query) => {
+  const [from, to] = [text(query.dateFrom), text(query.dateTo)];
   const branch = scopedBranch(user, text(query.branch));
   const status = text(query.status);
   const paymentStatus = text(query.paymentStatus);
@@ -123,7 +117,7 @@ const listFilter = (user, query) => {
     ...(branch && { branch }),
     ...(status && { status }),
     ...(paymentStatus && { paymentStatus }),
-    ...dayRange(text(query.dateFrom), text(query.dateTo)),
+    ...((from || to) && { createdAt: istDayRange(from, to) }),
     ...searchFilter(query.search, SEARCH_FIELDS),
   };
 };
