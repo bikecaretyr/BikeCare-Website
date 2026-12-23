@@ -1,6 +1,7 @@
 const CreditNote = require('./credit-note.model');
 const { findSale, LIST_BRANCH } = require('./sales.service');
-const { parseLines, text } = require('./sales.input');
+const { parseLines } = require('./sales.input');
+const { text } = require('../../shared/input');
 const { returnAmounts } = require('./refund');
 const { AppError } = require('../../shared/errors');
 const { actorId } = require('../../shared/actor');

@@ -1,11 +1,11 @@
 const mongoose = require('mongoose');
+const { PAYMENT_MODES } = require('../../shared/payments');
 const { gstinField } = require('../../shared/gstin');
 const { nextSaleNumber } = require('../../shared/numbering');
 const { toPaise } = require('../../shared/money');
 
 const ref = (model) => ({ type: mongoose.Schema.Types.ObjectId, ref: model });
 const money = { type: Number, default: 0, min: 0 };
-const PAYMENT_MODES = ['Cash', 'UPI', 'Card'];
 
 const saleItemSchema = new mongoose.Schema(
   {
