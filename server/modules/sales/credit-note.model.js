@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { PAYMENT_MODES } = require('../../shared/payments');
 const { nextCreditNoteNumber } = require('../../shared/numbering');
 
 const ref = (model) => ({ type: mongoose.Schema.Types.ObjectId, ref: model });
@@ -27,7 +28,7 @@ const creditNoteSchema = new mongoose.Schema(
     totalAmount: money,
     balanceReduced: money,
     refundAmount: money,
-    refundMode: { type: String, enum: ['Cash', 'UPI', 'Card'] },
+    refundMode: { type: String, enum: PAYMENT_MODES },
     reason: { type: String, trim: true },
     gstin: String,
     partsHsn: String,

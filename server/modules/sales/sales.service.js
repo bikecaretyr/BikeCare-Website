@@ -1,14 +1,16 @@
 const Sale = require('./sale.model');
 const CreditNote = require('./credit-note.model');
 const Branch = require('../branches/branch.model');
-const { parseLines, parsePayment, parseCustomer, toPrice, text } = require('./sales.input');
+const { parseLines, parseCustomer, toPrice } = require('./sales.input');
+const { text } = require('../../shared/input');
+const { gstInvoice } = require('../../shared/invoice');
+const { parsePayment } = require('../../shared/payments');
 const { istDayRange } = require('../../shared/days');
 const { AppError } = require('../../shared/errors');
 const { scopedBranch, assertBranch, BILL_FIELDS } = require('../../shared/branch');
 const { actorId } = require('../../shared/actor');
 const { lineKey, assertActiveParts, resolveItems, moveStock } = require('../../shared/stock');
 const { withTransaction } = require('../../shared/transaction');
-const { nextInvoiceNumber } = require('../../shared/numbering');
 const { pageParams, searchFilter, pageOf } = require('../../shared/paginate');
 const { toPaise } = require('../../shared/money');
 const { audit } = require('../../shared/audit');
@@ -53,19 +55,6 @@ const assertPayable = ({ items, discount, payment, customer }) => {
     throw new AppError('Customer name and phone number are required when a balance is due.', 400);
 };
 
-// Only a branch with a GSTIN issues tax invoices
-const invoiceFor = async ({ code, gst }) => {
-  if (!gst?.number) return undefined;
-  const issuedAt = new Date();
-  return {
-    number: await nextInvoiceNumber(code, issuedAt),
-    issuedAt,
-    gstin: gst.number,
-    partsHsn: gst.partsHsn,
-    partsRate: gst.partsRate,
-  };
-};
-
 const createSale = async (ctx, input) => {
   const { user } = ctx;
   const branchId = scopedBranch(user, text(input.branch));
@@ -94,7 +83,8 @@ const createSale = async (ctx, input) => {
     });
     await created.validate();
     await moveStock([], items, actorId(user));
-    created.invoice = await invoiceFor(branch);
+    // Only a branch with a GSTIN issues tax invoices
+    if (branch.gst?.number) created.invoice = await gstInvoice(branch);
     await created.save();
     await audit(ctx, {
       action: 'CREATE_SALE',

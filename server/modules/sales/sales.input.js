@@ -1,16 +1,9 @@
 // Checks and cleans what clients send to the sales endpoints
 const { AppError } = require('../../shared/errors');
+const { text, toNumber } = require('../../shared/input');
 const { roundMoney } = require('../../shared/money');
-const { PAYMENT_MODES } = require('../../shared/payments');
 
 const CUSTOMER_PHONE = /^[6-9]\d{9}$/;
-
-const text = (value) => (typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '');
-
-const toNumber = (value) => {
-  const isNumeric = typeof value === 'number' || (typeof value === 'string' && value.trim() !== '');
-  return isNumeric ? Number(value) : NaN;
-};
 
 const toPrice = (value, label) => {
   const amount = toNumber(value);
@@ -31,13 +24,6 @@ const parseLines = (items) => {
   return items.map(parseLine);
 };
 
-const parsePayment = (input) => {
-  const amount = roundMoney(toNumber(input?.amount));
-  if (!(amount > 0 && Number.isFinite(amount))) throw new AppError('Valid payment amount required.', 400);
-  if (!PAYMENT_MODES.includes(input.mode)) throw new AppError('Valid collection mode required.', 400);
-  return { amount, mode: input.mode, note: text(input.note) || undefined };
-};
-
 const parseCustomer = (input) => {
   const customerPhone = text(input.customerPhone);
   if (customerPhone && !CUSTOMER_PHONE.test(customerPhone))
@@ -49,4 +35,4 @@ const parseCustomer = (input) => {
   };
 };
 
-module.exports = { text, toPrice, parseLines, parsePayment, parseCustomer };
+module.exports = { toPrice, parseLines, parseCustomer };

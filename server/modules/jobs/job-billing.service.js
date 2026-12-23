@@ -5,24 +5,9 @@ const { audit } = require('../../shared/audit');
 const { AppError } = require('../../shared/errors');
 const { BILL_FIELDS } = require('../../shared/branch');
 const { actorId } = require('../../shared/actor');
-const { roundMoney } = require('../../shared/money');
-const { nextInvoiceNumber } = require('../../shared/numbering');
-const { PAYMENT_MODES } = require('../../shared/payments');
+const { gstInvoice } = require('../../shared/invoice');
+const { parsePayment } = require('../../shared/payments');
 const { withTransaction } = require('../../shared/transaction');
-
-// The GST details are frozen on the job together with the number
-const newInvoice = async ({ code, gst }) => {
-  const issuedAt = new Date();
-  return {
-    number: await nextInvoiceNumber(code, issuedAt),
-    issuedAt,
-    gstin: gst.number,
-    partsHsn: gst.partsHsn,
-    labourSac: gst.labourSac,
-    partsRate: gst.partsRate,
-    labourRate: gst.labourRate,
-  };
-};
 
 // Does nothing for jobs that are not billable yet or whose branch has no GST number
 const issueInvoice = async (ctx, { id }) => {
@@ -32,7 +17,7 @@ const issueInvoice = async (ctx, { id }) => {
     const branch = await Branch.findById(job.branch);
     if (!branch.gst?.number) return;
 
-    const invoice = await newInvoice(branch);
+    const invoice = await gstInvoice(branch);
     // Not job.save(): printing must not recalculate the job's totals
     await JobCard.updateOne({ _id: job._id }, { $set: { invoice } });
     await audit(ctx, {
@@ -51,10 +36,8 @@ const assertPayable = (job, amount) => {
   if (amount > job.balanceAmount) throw new AppError(`Amount exceeds balance due (${job.balanceAmount}).`, 400);
 };
 
-const addPayment = async (ctx, { id, amount: received, mode, note }) => {
-  const amount = roundMoney(Number(received));
-  if (!(amount > 0)) throw new AppError('Valid payment amount required.', 400);
-  if (!PAYMENT_MODES.includes(mode)) throw new AppError('Valid collection mode required.', 400);
+const addPayment = async (ctx, { id, ...input }) => {
+  const { amount, mode, note } = parsePayment(input);
 
   return withTransaction(async () => {
     const job = await findJob(ctx, id);
