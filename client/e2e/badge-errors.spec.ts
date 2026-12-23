@@ -5,6 +5,14 @@ import { ADMIN, expectUsable, signIn } from './helpers'
 test.use({ serviceWorkers: 'block' })
 
 const SUMMARY = '**/api/notifications/summary'
+// A fixed reply, as other tests leave notifications of their own
+const LOADED = {
+  unreadCount: 1,
+  pendingApprovals: 0,
+  pendingBookings: 0,
+  overduePurchases: 0,
+  notifications: [{ _id: 'n1', title: 'Loaded earlier', message: 'Still here', isRead: false }],
+}
 
 test('the bell says when its check is failing, and keeps what it had', async ({ page }) => {
   await page.route(SUMMARY, route => route.abort())
@@ -16,8 +24,9 @@ test('the bell says when its check is failing, and keeps what it had', async ({ 
   await expectUsable(page)
 
   await page.unroute(SUMMARY)
+  await page.route(SUMMARY, route => route.fulfill({ json: LOADED }))
   await page.getByRole('button', { name: 'Retry' }).click()
-  await expect(page.getByText('No notifications')).toBeVisible()
+  await expect(page.getByText('Loaded earlier')).toBeVisible()
   await expect(failing).toHaveCount(0)
 
   // Failing again after a good load
@@ -26,6 +35,6 @@ test('the bell says when its check is failing, and keeps what it had', async ({ 
   await expect(failing).toBeVisible()
   await failing.click()
   await expect(page.getByRole('alert')).toContainText('Cannot reach the server')
-  await expect(page.getByText('No notifications')).toBeVisible()
+  await expect(page.getByText('Loaded earlier')).toBeVisible()
   await expectUsable(page)
 })
